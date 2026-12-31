@@ -58,3 +58,10 @@ if "--check" in sys.argv:
 else:
     matrix_path.write_text(expected)
 print(f"{len(entries)} registered operations, {len(decls)} theorem declarations")
+
+for doc in [*base.glob("*.md"), *research.glob("*.md"), *(base / "docs").glob("*.md")]:
+    for href in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
+        if href.startswith(("https://", "http://", "#")):
+            continue
+        if not (doc.parent / href.split("#")[0]).exists():
+            raise SystemExit(f"Broken documentation link in {doc}: {href}")

@@ -1,0 +1,52 @@
+# Reproducing the proof chain
+
+## Environment
+
+Use rustup, Python 3.11 or later, GNU Make, Git, curl, tar and [elan](https://github.com/leanprover/elan). Place rustup and elan proxies on PATH. The scripts support Linux x86-64, Linux AArch64 and macOS Apple Silicon release archives. CI evidence currently covers Ubuntu 24.04 x86-64 only.
+
+| Role | Pin |
+|---|---|
+| Cargo tests | Rust 1.85.1 |
+| Extraction | nightly-2026-11-25 with rustc-dev, llvm-tools, rust-src and Miri |
+| Charon | bea3fcc27f625ee05ffe2a1acd1d761e8d2f32b9 |
+| Aeneas | f06cd91e15348b9f52dd41a932ba96f5c3cfbb95 |
+| Lean | leanprover/lean4:v4.38.0-rc2 |
+| Mathlib | 3b556f815b813d7d43e156c4ffc2c07abb413ce0 |
+
+The matched release includes Charon and Aeneas along with the Lean backend. The installer checks the archive SHA-256 before unpacking and checks the backend Lean version, extractor compiler and dependency revisions. Reused local tool directories are trusted. The stored digest marker is not an integrity check of every expanded file.
+
+## Clean reproduction
+
+Run from the repository root.
+
+```bash
+make setup
+make check
+make simulate
+make variations
+make proof-variation
+make benchmark
+```
+
+Setup extracts the ledger before asking the Mathlib cache for the transitive imports of Aeneas and LeanDeFi. A network connection is necessary for installation. Examples use only synthetic values. Cargo itself needs no third-party crates. For an ordinary Rust-only loop run `make build test`.
+
+The precise extraction call from the ledger crate is `charon cargo --preset=aeneas --sysroot=default --dest-file=… -- --lib --locked`. The next step is `aeneas -backend lean … -dest … -namespace Ledger`. See [the driver](../scripts/translate.py) for path resolution and both invocations. The source directory is the same Cargo dependency the AMM uses. Charon uses its own matched nightly.
+
+The extractor runs twice in fresh directories, compares output bytes and compares the result with the snapshot after trimming trailing whitespace. It requires all seven definitions and rejects opaque declarations. It writes the generated module under verification/LeanDeFi/Generated. CI retains the LLBC, generated source and audit output for 14 days. The snapshot is for review only.
+
+After setup, use `make verify` to repeat translation and proofs. For conventional Lake builds use `cd verification && lake build`. The faster script checks modules in dependency order using the same Lean compiler under Lake, with release backend artifacts. A missing Aeneas build triggers a source build. Use `make audit` after compilation to report theorem dependencies. The checker rejects project placeholders, scans generated definitions and allows only propext, Classical.choice and Quot.sound in the reported transitive axiom sets. This check complements review of the statement and named assumptions.
+
+## Reading one result
+
+Start with [the ledger contract](../verification/LeanDeFi/Specifications/Ledger.lean). Then compare the [Rust kernel](../crates/ledger/src/lib.rs), [snapshot](../verification/snapshots/Ledger.lean) and [refinement](../verification/LeanDeFi/Refinement/Ledger.lean).
+
+For debit, a financial refusal is `ok none`. The outer result records that execution completed. A successful debit produces `ok (some z)` with a precise natural value. The proof cases on the checked primitive and uses the scalar library lemma to recover either the rejected inequality or the exact stored difference. Matching the option after projecting each register to its value proves both directions together.
+
+The transfer proof combines two such witnesses. A transition selects the returned pair or the old pair on rejection. Induction makes the number of requests arbitrary. The swap proof additionally needs a positive denominator, a safe numerator and a strict output bound. These assumptions are visible in the theorem statement.
+
+## Failure triage
+
+- Missing generated import means extraction did not complete. Run `make translate` and inspect the first error.
+- A changed snapshot requires checking the Rust diff, generated definitions and pins. Refresh it only from reviewed extractor output.
+- A dependency revision mismatch requires a coordinated update of versions, the backend and both lock files. Avoid an unconstrained Lake update.
+- A failed theorem check invalidates its status for that revision. Publish evidence only from a green run. Locally generated evidence may come from a previous revision. Reproduce from a clean checkout before citing it.
