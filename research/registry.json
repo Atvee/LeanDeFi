@@ -236,12 +236,15 @@
     "source": "crates/ledger/src/lib.rs",
     "preconditions": "both exponents ≤ 19 and result fits",
     "theorems": [
+      "LeanDeFi.rescale_refines",
+      "LeanDeFi.power10_exact",
+      "LeanDeFi.mul_div_refines",
       "LeanDeFi.scale_round_trip"
     ],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Awaiting generated-code proof for this revision.",
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar models. Exact smallest units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Both decimal counts must be at most 19. The token metadata itself is supplied by the caller.",
     "tests": [
       "tests/differential.py",
       "crates/ledger/tests/conversions.rs"
@@ -273,11 +276,15 @@
     "specification": "fit(x) if x ≥ 0",
     "source": "crates/ledger/src/lib.rs",
     "preconditions": "i128 input in u64 range",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Awaiting generated-code proof for this revision.",
+    "theorems": [
+      "LeanDeFi.unsigned_refines",
+      "LeanDeFi.signed_cast_exact",
+      "LeanDeFi.narrow_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar models. Exact smallest units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Signed values are rejected below zero. This conversion does not represent liabilities.",
     "tests": [
       "tests/differential.py",
       "crates/ledger/tests/conversions.rs"
@@ -360,6 +367,24 @@
     "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
     "tests": [
       "crates/ledger/tests/ledger.rs",
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "trade",
+    "specification": "tradeSpec(x,y,f,reverse,order)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "positive reserves, valid fee, price, capacity, positive payout and limit",
+    "theorems": [],
+    "method": "Direct Rust and public pool tests",
+    "assumptions": "Synthetic amounts and positive initial reserves.",
+    "status": "implemented",
+    "limitations": "Settlement under evaluation.",
+    "tests": [
+      "crates/ledger/tests/settlement.rs",
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py"
     ],

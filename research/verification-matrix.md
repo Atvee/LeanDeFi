@@ -15,12 +15,13 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | ledger | `fixed_div` | fit(round(a×10^9/b)) | b > 0 and result fits | implementation_refinement_proved | `fixed_div_refines` |
 | ledger | `percent` | round(a×p/100) | p ≤ 100 | implementation_refinement_proved | `percent_refines` |
 | ledger | `bps` | round(a×p/10000) | p ≤ 10000 | implementation_refinement_proved | `bps_refines` |
-| ledger | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | tested | `scale_round_trip` |
+| ledger | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | implementation_refinement_proved | `rescale_refines`, `power10_exact`, `mul_div_refines`, `scale_round_trip` |
 | ledger | `narrow` | fit(x) | u128 input fits u64 | implementation_refinement_proved | `narrow_refines` |
-| ledger | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
+| ledger | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | implementation_refinement_proved | `unsigned_refines`, `signed_cast_exact`, `narrow_refines` |
 | ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, x+g fits | implementation_refinement_proved | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines`, `pool_step_valid`, `pool_history`, `mul_div_refines` |
 | ledger | `swap_input` | inputSpec(x,y,g,fee,minimum) | positive reserves, fee < 10000, sum fits, output positive and ≥ minimum | implementation_refinement_proved | `fee_rounding`, `swap_input_refines`, `effective_refines`, `settle_fill_refines`, `refused`, `input_filled`, `input_step`, `pool_step_valid`, `pool_history` |
 | ledger | `exact_cost` | costSpec(x,y,w,fee,maximum) | 0 < w < y, fee < 10000, required input fits and ≤ maximum | implementation_refinement_proved | `exact_cost_refines`, `exact_cost_minimal`, `divide_up`, `inverse_quote_iff`, `inverse_feasible`, `gross_covers_net` |
+| ledger | `trade` | tradeSpec(x,y,f,reverse,order) | positive reserves, valid fee, price, capacity, positive payout and limit | implemented | — |
 | leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | tested | — |
 | leandefi-amm | `state` | (x,y,supply,fee) | valid pool | tested | — |
 | leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding`, `swap_input_refines`, `input_step` |
