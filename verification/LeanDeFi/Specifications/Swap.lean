@@ -26,4 +26,23 @@ def inputSpec (x y g f minimum : Nat) : Answer :=
     decideFill x y g (quote x y e) (g - e) minimum
   else .capacity
 
+/-- Invert a successful receipt to recover the admission conditions and every field. -/
+theorem input_filled {x y g f m a b o p : Nat}
+    (h : inputSpec x y g f m = .filled a b o p) :
+    f < 10000 ∧ x + g ≤ limit ∧ 0 < o ∧ m ≤ o ∧
+      a = x + g ∧ b = y - quote x y (netInput g f) ∧
+      o = quote x y (netInput g f) ∧ p = g - netInput g f := by
+  unfold inputSpec at h
+  split at h
+  · contradiction
+  · split at h
+    · simp only [decideFill] at h
+      split at h
+      · contradiction
+      · split at h
+        · contradiction
+        · cases h
+          exact ⟨by omega, by assumption, by omega, by omega, rfl, rfl, rfl, rfl⟩
+    · contradiction
+
 end LeanDeFi

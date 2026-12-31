@@ -1,4 +1,4 @@
-import LeanDeFi.AMM.Refinement
+import LeanDeFi.AMM.Input
 import Mathlib.Logic.Relation
 
 open Aeneas Aeneas.Std Result
@@ -19,6 +19,33 @@ inductive PoolStep : Accounts → Accounts → Prop
       (result : Ledger.swap_core p.1 p.2 g e = ok (some q)) : PoolStep p q
   | reverse (p : Accounts) : PoolStep p (p.2, p.1)
   | reject (p : Accounts) : PoolStep p p
+
+/-- A rejected proposal has no state to commit. -/
+def commitSwap (p : Accounts) : Ledger.Swap → Accounts
+  | .Filled a b _ _ => (a, b)
+  | _ => p
+
+/-- Every evaluated request, even a refusal, belongs to the history relation. -/
+theorem input_step {p : Accounts} (g f m : U64) (s : Ledger.Swap)
+    (hp : Live p) (result : Ledger.swap_input p.1 p.2 g f m = ok s) :
+    PoolStep p (commitSwap p s) := by
+  obtain ⟨t, ht, spec⟩ := swap_input_refines p.1 p.2 g f m hp.1 hp.2.1
+  have same : t = s := Result.ok_injective (ht.symm.trans result)
+  subst t
+  cases s with
+  | Invalid | Capacity | Dust | Slippage => exact .reject p
+  | Filled a b o paid =>
+    simp only [readSwap] at spec
+    obtain ⟨hf, cap, _, _, ea, eb, _, _⟩ := input_filled spec.symm
+    obtain ⟨_, net, _, _, en⟩ := effective_refines g f hf
+    have he : net.val ≤ g.val := by rw [en]; exact net_le _ _
+    obtain ⟨u, v, eq, eu, ev, _, _, _⟩ :=
+      swap_core_refines p.1 p.2 g net hp.1 hp.2.1 he cap
+    rw [en] at ev
+    have ua : u = a := (UScalar.eq_equiv u a).mpr (eu.trans ea.symm)
+    have vb : v = b := (UScalar.eq_equiv v b).mpr (ev.trans eb.symm)
+    rw [ua, vb] at eq
+    exact PoolStep.fill g net he cap eq
 
 theorem pool_step_valid {p q : Accounts} (h : PoolStep p q) (hp : Live p) :
     Live q ∧ invariantK p ≤ invariantK q := by
