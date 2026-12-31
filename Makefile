@@ -5,8 +5,9 @@ export CARGO_BUILD_JOBS ?= 2
 .PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs
 
 setup:
-	$(PYTHON) scripts/setup.py
+	$(PYTHON) scripts/setup.py --extract-only
 	$(MAKE) translate
+	cd verification && elan toolchain install "$(cat lean-toolchain)"
 	$(MAKE) cache
 
 translate:

@@ -22,7 +22,11 @@ def digest(path):
 def extract(work):
     work.mkdir()
     llbc = work / "ledger.llbc"
-    sp.run([BIN / "charon", "cargo", "--preset=aeneas", "--sysroot=default",
+    names = re.findall(r"^pub fn (\w+)", (SRC / "src/lib.rs").read_text(), re.M)
+    if not names:
+        raise SystemExit("No public ledger functions")
+    roots = [f"--start-from=crate::{name}" for name in names]
+    sp.run([BIN / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
             f"--dest-file={llbc}", "--", "--lib", "--locked"], cwd=SRC, check=True)
     sp.run([BIN / "aeneas", "-backend", "lean", llbc, "-dest", work,
             "-namespace", "Ledger"], cwd=ROOT, check=True)
@@ -30,11 +34,11 @@ def extract(work):
     if len(files) != 1:
         raise SystemExit(f"Expected one closed Lean module, got {files}")
     raw = files[0].read_text()
-    names = re.findall(r"^pub fn (\w+)", (SRC / "src/lib.rs").read_text(), re.M)
     for name in names:
         if not re.search(r"^def " + name + r"\b", raw, re.M):
             raise SystemExit(f"Missing definition {name}\n{raw[:5000]}")
     if re.search(r"\b(axiom|sorry|admit|opaque)\b", raw):
+        print(raw)
         raise SystemExit("Unexpected stub in translated code")
     return files[0], llbc
 

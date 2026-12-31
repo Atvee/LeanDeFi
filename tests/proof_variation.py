@@ -21,7 +21,9 @@ with TemporaryDirectory() as temp:
         raise SystemExit("Unexpected debit implementation")
     src.write_text(src.read_text().replace(old, "balance.checked_add(amount)"))
     llbc = work / "ledger.llbc"
-    sp.run([tools / "charon", "cargo", "--preset=aeneas", "--sysroot=default",
+    names = re.findall(r"^pub fn (\w+)", src.read_text(), re.M)
+    roots = [f"--start-from=crate::{name}" for name in names]
+    sp.run([tools / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
             f"--dest-file={llbc}", "--", "--lib", "--locked"], cwd=ledger, check=True)
     sp.run([tools / "aeneas", "-backend", "lean", llbc, "-dest", work,
             "-namespace", "Ledger"], cwd=work, check=True)

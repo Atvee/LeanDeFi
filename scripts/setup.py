@@ -64,7 +64,8 @@ def install():
     run(a / "aeneas", "-version")
     run("rustup", "toolchain", "install", VERSIONS["charonRust"], "--profile", "minimal",
         "--component", "rustc-dev,llvm-tools,rust-src,miri")
-    run("elan", "toolchain", "install", VERSIONS["lean"])
+    if sys.argv[1:] != ["--extract-only"]:
+        run("elan", "toolchain", "install", VERSIONS["lean"])
 
 
 if __name__ == "__main__":
