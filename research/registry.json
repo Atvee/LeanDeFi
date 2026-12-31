@@ -339,6 +339,24 @@
     "coverage": null
   },
   {
+    "component": "ledger",
+    "rust_function": "exact_cost",
+    "specification": "costSpec(x,y,w,fee,maximum)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "0 < w < y, fee < 10000, required input fits and ≤ maximum",
+    "theorems": [],
+    "method": "Rust integration tests and independent binary search",
+    "assumptions": "Synthetic units. Positive input reserve for economic interpretation.",
+    "status": "implemented",
+    "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
+    ],
+    "coverage": null
+  },
+  {
     "component": "leandefi-amm",
     "rust_function": "new",
     "specification": "shares=x, one locked",
@@ -422,7 +440,11 @@
     "specification": "g=ceil(10000 ceil(xw/(y−w))/(10000−fee))",
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "0<w<y, cost≤maximum, capacity",
-    "theorems": [],
+    "theorems": [
+      "LeanDeFi.inverse_quote_iff",
+      "LeanDeFi.inverse_feasible",
+      "LeanDeFi.roundUp_le_iff"
+    ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",

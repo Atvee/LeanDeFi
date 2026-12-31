@@ -106,15 +106,13 @@ impl Pool {
     /// Find the minimum gross input, retaining any discrete surplus in the pool.
     pub fn exact_out(self, side: Side, want: u64, max: u64) -> Result<Fill, Error> {
         let p = self.orient(side);
-        if want >= p.y || want == 0 {
-            return Err(Error::Invalid);
-        }
+        let gross = match ledger::exact_cost(p.x, p.y, want, p.fee, max) {
+            ledger::Cost::Gross(g) => g,
+            ledger::Cost::Invalid => return Err(Error::Invalid),
+            ledger::Cost::Capacity => return Err(Error::Capacity),
+            ledger::Cost::Slippage => return Err(Error::Slippage),
+        };
         let y = sub(p.y, want)?;
-        let net = ratio(p.x, want, y, Round::Up)?;
-        let gross = ratio(net, 10_000, sub(10_000, p.fee)?, Round::Up)?;
-        if gross > max {
-            return Err(Error::Slippage);
-        }
         let mut fill = self.swap(side, gross, want)?;
         fill.output = want;
         let x = add(p.x, gross)?;

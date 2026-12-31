@@ -59,3 +59,17 @@ fn fee_and_minimum_policy() {
     assert_eq!(swap_input(100, 100, 10, 30, 9), Slippage);
     assert_eq!(swap_input(100, 100, 10, 30, 8), Filled(110, 92, 8, 1));
 }
+
+#[test]
+fn inverse_limits_and_overflow() {
+    use ledger::{exact_cost, Cost::*};
+    let m = u64::MAX;
+    assert_eq!(exact_cost(100, 100, 0, 30, m), Invalid);
+    assert_eq!(exact_cost(100, 100, 100, 0, m), Invalid);
+    assert_eq!(exact_cost(100, 100, 1, 10_000, m), Invalid);
+    assert_eq!(exact_cost(100, 100, 8, 30, 10), Gross(10));
+    assert_eq!(exact_cost(100, 100, 8, 30, 9), Slippage);
+    assert_eq!(exact_cost(m, 3, 2, 0, m), Capacity);
+    assert_eq!(exact_cost(m, 2, 1, 1, m), Capacity);
+    assert_eq!(exact_cost(m, 2, 1, 0, m), Gross(m));
+}

@@ -176,3 +176,41 @@ pub fn swap_input(x: u64, y: u64, gross: u64, fee: u64, minimum: u64) -> Swap {
         _ => Swap::Capacity,
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Cost {
+    Invalid,
+    Capacity,
+    Slippage,
+    Gross(u64),
+}
+
+/// Price a positive output for a positive input reserve, before reserve settlement.
+/// The caller still checks whether x + gross can be stored.
+pub fn exact_cost(x: u64, y: u64, want: u64, fee: u64, maximum: u64) -> Cost {
+    if want == 0 {
+        return Cost::Invalid;
+    }
+    if want >= y {
+        return Cost::Invalid;
+    }
+    if fee >= 10_000 {
+        return Cost::Invalid;
+    }
+    match (debit(y, want), debit(10_000, fee)) {
+        (Some(left), Some(factor)) => match mul_div(x, want, left, Round::Up) {
+            Ok(net) => match mul_div(net, 10_000, factor, Round::Up) {
+                Ok(gross) => {
+                    if gross > maximum {
+                        Cost::Slippage
+                    } else {
+                        Cost::Gross(gross)
+                    }
+                }
+                Err(_) => Cost::Capacity,
+            },
+            Err(_) => Cost::Capacity,
+        },
+        _ => Cost::Invalid,
+    }
+}
