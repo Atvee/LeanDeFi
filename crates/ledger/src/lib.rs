@@ -24,11 +24,8 @@ pub fn quotient(units: u64, lots: u64) -> Option<u64> {
 
 /// Compute both new balances before committing either. None means no commit.
 pub fn transfer(src: u64, dst: u64, amount: u64) -> Option<(u64, u64)> {
-    match debit(src, amount) {
-        None => None,
-        Some(left) => match credit(dst, amount) {
-            None => None,
-            Some(right) => Some((left, right)),
-        },
+    match (debit(src, amount), credit(dst, amount)) {
+        (Some(left), Some(right)) => Some((left, right)),
+        _ => None,
     }
 }
