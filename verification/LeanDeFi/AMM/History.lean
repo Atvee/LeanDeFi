@@ -27,7 +27,7 @@ theorem pool_step_valid {p q : Accounts} (h : PoolStep p q) (hp : Live p) :
   | reverse =>
     rcases hp with ⟨ha, hb, hc, hd⟩
     exact ⟨⟨hb, ha, hd, hc⟩, le_of_eq (Nat.mul_comm _ _)⟩
-  | @fill p q g e he cap result =>
+  | @fill q g e he cap result =>
     rcases hp with ⟨hx, hy, _, cy⟩
     have cm : p.2.val * e.val ≤ limit := by
       apply le_trans (Nat.mul_le_mul cy (by omega : e.val ≤ 4294967295))

@@ -55,6 +55,12 @@ def install():
         raise SystemExit("Lean backend mismatch")
     if tomllib.loads((a / "rust-toolchain").read_text())["toolchain"]["channel"] != VERSIONS["charonRust"]:
         raise SystemExit("Charon compiler mismatch")
+    manifest = json.loads((a / "backends/lean/lake-manifest.json").read_text())
+    pinned = json.loads((ROOT / "verification/lake-manifest.json").read_text())
+    def revisions(data):
+        return {p["name"]: p["rev"] for p in data["packages"] if p["type"] == "git"}
+    if revisions(manifest) != revisions(pinned) or revisions(pinned)["mathlib"] != VERSIONS["mathlib"]:
+        raise SystemExit("Lean dependency revision mismatch")
     run(a / "aeneas", "-version")
     run("rustup", "toolchain", "install", VERSIONS["charonRust"], "--profile", "minimal",
         "--component", "rustc-dev,llvm-tools,rust-src,miri")

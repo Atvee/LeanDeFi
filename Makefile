@@ -31,6 +31,7 @@ lint:
 verify: translate
 	$(PYTHON) scripts/check_lean.py
 	$(MAKE) audit
+	$(PYTHON) scripts/registry.py --check --evidence
 
 audit:
 	$(PYTHON) scripts/audit.py
