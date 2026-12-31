@@ -1,6 +1,6 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! Small extraction target. Every operation has exactly one rejection channel.
+//! Small extraction target. Option handles single-cause rejections. Amount preserves typed errors.
 
 /// Reject credits that would exceed the register width.
 pub fn credit(balance: u64, amount: u64) -> Option<u64> {
@@ -51,4 +51,88 @@ pub fn issue(assets: u64, shares: u64, da: u64, ds: u64) -> Option<(u64, u64)> {
         (Some(a), Some(s)) => Some((a, s)),
         _ => None,
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Error {
+    Overflow,
+    Underflow,
+    ZeroDivisor,
+    InvalidRate,
+    InvalidScale,
+    Negative,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Round {
+    Down,
+    Up,
+}
+
+pub type Amount = Result<u64, Error>;
+pub const SCALE: u64 = 1_000_000_000;
+
+/// Narrow only after a comparison in the original width.
+pub fn narrow(x: u128) -> Amount {
+    if x > u64::MAX as u128 {
+        Err(Error::Overflow)
+    } else {
+        Ok(x as u64)
+    }
+}
+
+/// Apply the selected direction before the checked narrowing step.
+fn finish(q: u128, r: u128, round: Round) -> Amount {
+    match round {
+        Round::Down => narrow(q),
+        Round::Up => {
+            if r == 0 {
+                narrow(q)
+            } else {
+                match q.checked_add(1) {
+                    Some(z) => narrow(z),
+                    None => Err(Error::Overflow),
+                }
+            }
+        }
+    }
+}
+
+/// Evaluate a*b/d without truncating the intermediate product.
+pub fn mul_div(a: u64, b: u64, d: u64, round: Round) -> Amount {
+    let den = d as u128;
+    match (a as u128).checked_mul(b as u128) {
+        None => Err(Error::Overflow),
+        Some(p) => match (p.checked_div(den), p.checked_rem(den)) {
+            (Some(q), Some(r)) => finish(q, r, round),
+            _ => Err(Error::ZeroDivisor),
+        },
+    }
+}
+
+pub fn ceil_div(n: u64, d: u64) -> Amount {
+    mul_div(n, 1, d, Round::Up)
+}
+
+pub fn percent(value: u64, rate: u64, round: Round) -> Amount {
+    if rate > 100 {
+        return Err(Error::InvalidRate);
+    }
+    mul_div(value, rate, 100, round)
+}
+
+pub fn bps(value: u64, rate: u64, round: Round) -> Amount {
+    if rate > 10_000 {
+        return Err(Error::InvalidRate);
+    }
+    mul_div(value, rate, 10_000, round)
+}
+
+/// Both inputs and the result have nine decimal places.
+pub fn fixed_mul(a: u64, b: u64, round: Round) -> Amount {
+    mul_div(a, b, SCALE, round)
+}
+
+pub fn fixed_div(a: u64, b: u64, round: Round) -> Amount {
+    mul_div(a, SCALE, b, round)
 }

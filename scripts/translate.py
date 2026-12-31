@@ -30,7 +30,8 @@ def extract(work):
     if len(files) != 1:
         raise SystemExit(f"Expected one closed Lean module, got {files}")
     raw = files[0].read_text()
-    for name in ["credit", "debit", "product", "quotient", "transfer", "swap_core", "issue"]:
+    names = re.findall(r"^pub fn (\w+)", (SRC / "src/lib.rs").read_text(), re.M)
+    for name in names:
         if not re.search(r"^def " + name + r"\b", raw, re.M):
             raise SystemExit(f"Missing definition {name}\n{raw[:5000]}")
     if re.search(r"\b(axiom|sorry|admit|opaque)\b", raw):

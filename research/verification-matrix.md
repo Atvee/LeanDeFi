@@ -9,14 +9,14 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | ledger | `product` | fit(a×b) | product ≤ 2^64−1 | implementation_refinement_proved | `product_refines` |
 | ledger | `quotient` | floor(a/b) for b > 0 | b ≠ 0 | implementation_refinement_proved | `quotient_refines`, `quotient_bound`, `floor_bounds`, `floor_rational`, `monotone_floor` |
 | ledger | `transfer` | (a−n,b+n) or reject both | n ≤ a, b+n ≤ 2^64−1 | implementation_refinement_proved | `transfer_refines`, `rejected_iff`, `step_total`, `step_refines`, `post_valid`, `history_valid`, `trace_valid` |
-| leandefi-math | `mul_div` | fit(round(ab/d)) | d > 0 and rounded result fits | tested | `floor_bounds`, `ceil_bounds`, `exact_when_divisible`, `wide_product_fits` |
-| leandefi-math | `ceil_div` | fit(ceil(a/d)) | d > 0 | tested | `ceil_bounds` |
-| leandefi-math | `fixed_mul` | fit(round(ab/10^9)) | result fits | tested | — |
-| leandefi-math | `fixed_div` | fit(round(a×10^9/b)) | b > 0 and result fits | tested | — |
-| leandefi-math | `percent` | round(a×p/100) | p ≤ 100 | tested | — |
-| leandefi-math | `bps` | round(a×p/10000) | p ≤ 10000 | tested | — |
+| ledger | `mul_div` | fit(round(ab/d)) | d > 0 and rounded result fits | tested | `floor_bounds`, `ceil_bounds`, `exact_when_divisible`, `wide_product_fits` |
+| ledger | `ceil_div` | fit(ceil(a/d)) | d > 0 | tested | `ceil_bounds` |
+| ledger | `fixed_mul` | fit(round(ab/10^9)) | result fits | tested | — |
+| ledger | `fixed_div` | fit(round(a×10^9/b)) | b > 0 and result fits | tested | — |
+| ledger | `percent` | round(a×p/100) | p ≤ 100 | tested | — |
+| ledger | `bps` | round(a×p/10000) | p ≤ 10000 | tested | — |
 | leandefi-math | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | tested | `scale_round_trip` |
-| leandefi-math | `narrow` | fit(x) | u128 input fits u64 | tested | — |
+| ledger | `narrow` | fit(x) | u128 input fits u64 | tested | — |
 | leandefi-math | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
 | ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, ye and x+g fit | implementation_refinement_proved | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines`, `pool_step_valid`, `pool_history` |
 | leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | tested | — |
