@@ -105,104 +105,126 @@
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "mul_div",
     "specification": "fit(round(ab/d))",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "d > 0 and rounded result fits",
     "theorems": [
+      "LeanDeFi.mul_div_refines",
       "LeanDeFi.floor_bounds",
       "LeanDeFi.ceil_bounds",
       "LeanDeFi.exact_when_divisible",
-      "LeanDeFi.wide_product_fits"
+      "LeanDeFi.wide_product_fits",
+      "LeanDeFi.widen_exact",
+      "LeanDeFi.widened_product",
+      "LeanDeFi.divrem_agree",
+      "LeanDeFi.finish_refines"
     ],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
-      "tests/differential.py"
+      "crates/ledger/tests/wide.rs",
+      "tests/differential.py",
+      "crates/leandefi-math/tests/properties.rs",
+      "tests/proof_variation.py"
     ],
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "ceil_div",
     "specification": "fit(ceil(a/d))",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "d > 0",
     "theorems": [
+      "LeanDeFi.ceil_div_refines",
       "LeanDeFi.ceil_bounds"
     ],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
-      "crates/leandefi-math/src/lib.rs"
+      "crates/ledger/tests/wide.rs",
+      "tests/differential.py"
     ],
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "fixed_mul",
     "specification": "fit(round(ab/10^9))",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "result fits",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "theorems": [
+      "LeanDeFi.fixed_mul_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
+      "crates/ledger/tests/wide.rs",
       "tests/differential.py"
     ],
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "fixed_div",
     "specification": "fit(round(a×10^9/b))",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "b > 0 and result fits",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "theorems": [
+      "LeanDeFi.fixed_div_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
+      "crates/ledger/tests/wide.rs",
       "tests/differential.py"
     ],
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "percent",
     "specification": "round(a×p/100)",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "p ≤ 100",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "theorems": [
+      "LeanDeFi.percent_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
+      "crates/ledger/tests/wide.rs",
       "tests/differential.py"
     ],
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "bps",
     "specification": "round(a×p/10000)",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "p ≤ 10000",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "theorems": [
+      "LeanDeFi.bps_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
+      "crates/ledger/tests/wide.rs",
       "tests/differential.py"
     ],
     "coverage": null
@@ -219,25 +241,28 @@
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
     "tests": [
       "tests/differential.py"
     ],
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "narrow",
     "specification": "fit(x)",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "u128 input fits u64",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "theorems": [
+      "LeanDeFi.narrow_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar semantics. Synthetic units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Unsigned units only. No binary equivalence or external token semantics.",
     "tests": [
-      "crates/leandefi-math/src/lib.rs"
+      "crates/ledger/tests/wide.rs",
+      "tests/differential.py"
     ],
     "coverage": null
   },
@@ -251,7 +276,7 @@
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
     "tests": [
       "crates/leandefi-math/src/lib.rs"
     ],
@@ -262,7 +287,7 @@
     "rust_function": "swap_core",
     "specification": "(x+g, y−floor(ye/(x+e)))",
     "source": "crates/ledger/src/lib.rs",
-    "preconditions": "x,y positive, e≤g, ye and x+g fit",
+    "preconditions": "x,y positive, e≤g, x+g fits",
     "theorems": [
       "LeanDeFi.ideal_product",
       "LeanDeFi.quote_lt",
@@ -273,7 +298,8 @@
       "LeanDeFi.accepted",
       "LeanDeFi.swap_core_refines",
       "LeanDeFi.pool_step_valid",
-      "LeanDeFi.pool_history"
+      "LeanDeFi.pool_history",
+      "LeanDeFi.mul_div_refines"
     ],
     "method": "Charon → Aeneas → Lean conditional refinement",
     "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
@@ -281,6 +307,59 @@
     "limitations": "Successful domain only. Gross and effective units supplied separately.",
     "tests": [
       "crates/ledger/tests/ledger.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "swap_input",
+    "specification": "inputSpec(x,y,g,fee,minimum)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "positive reserves, fee < 10000, sum fits, output positive and ≥ minimum",
+    "theorems": [
+      "LeanDeFi.fee_rounding",
+      "LeanDeFi.swap_input_refines",
+      "LeanDeFi.effective_refines",
+      "LeanDeFi.settle_fill_refines",
+      "LeanDeFi.refused",
+      "LeanDeFi.input_filled",
+      "LeanDeFi.input_step",
+      "LeanDeFi.pool_step_valid",
+      "LeanDeFi.pool_history"
+    ],
+    "method": "Charon → Aeneas → Lean, including all rejection outcomes on positive reserves",
+    "assumptions": "Positive, oriented u64 reserves. Pinned Rust MIR extraction and Aeneas scalar semantics.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Does not choose side or commit state. Caller maintains the LP supply and authorizes transfers.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "exact_cost",
+    "specification": "costSpec(x,y,w,fee,maximum)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "0 < w < y, fee < 10000, required input fits and ≤ maximum",
+    "theorems": [
+      "LeanDeFi.exact_cost_refines",
+      "LeanDeFi.exact_cost_minimal",
+      "LeanDeFi.divide_up",
+      "LeanDeFi.inverse_quote_iff",
+      "LeanDeFi.inverse_feasible",
+      "LeanDeFi.gross_covers_net"
+    ],
+    "method": "Charon → Aeneas → Lean, total price outcomes and conditional minimality",
+    "assumptions": "Pinned extraction and scalar semantics. Minimality assumes x > 0, 0 < w < y and fee < 10000.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
     ],
     "coverage": null
   },
@@ -294,7 +373,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -310,7 +389,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -326,12 +405,14 @@
       "LeanDeFi.quote_error",
       "LeanDeFi.quote_mono",
       "LeanDeFi.product_nondecreasing",
-      "LeanDeFi.fee_rounding"
+      "LeanDeFi.fee_rounding",
+      "LeanDeFi.swap_input_refines",
+      "LeanDeFi.input_step"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -346,14 +427,17 @@
     "theorems": [
       "LeanDeFi.quote_error",
       "LeanDeFi.quote_mono",
-      "LeanDeFi.product_nondecreasing"
+      "LeanDeFi.product_nondecreasing",
+      "LeanDeFi.swap_input_refines",
+      "LeanDeFi.input_step"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
     ],
     "coverage": null
   },
@@ -363,13 +447,19 @@
     "specification": "g=ceil(10000 ceil(xw/(y−w))/(10000−fee))",
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "0<w<y, cost≤maximum, capacity",
-    "theorems": [],
+    "theorems": [
+      "LeanDeFi.inverse_quote_iff",
+      "LeanDeFi.inverse_feasible",
+      "LeanDeFi.roundUp_le_iff",
+      "LeanDeFi.exact_cost_minimal"
+    ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "The cost kernel proves price and maximum. Pool orientation, forward check and retention of discrete surplus are tested.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
     ],
     "coverage": null
   },
@@ -385,7 +475,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -403,7 +493,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],

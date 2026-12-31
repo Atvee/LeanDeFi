@@ -1,0 +1,353 @@
+{
+  "revision": "115bddadef2b6d8cc679c4328a0ceb08f71f5498",
+  "run": "https://github.com/Atvee/LeanDeFi/actions/runs/52973257928",
+  "rustJob": 164014180773,
+  "leanJob": 164014181248,
+  "runner": "ubuntu-24.04",
+  "rustJobHardware": {
+    "cpu": "Intel(R) Xeon(R) 6973P-C",
+    "logicalCPUs": 4,
+    "memory": "15Gi"
+  },
+  "rust": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "lean": "Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)",
+  "leanCacheHit": true,
+  "tests": [
+    "full_width_quotes_match_the_complementary_reserve_formula",
+    "exact_output_is_minimal_across_fee_steps",
+    "reject_invalid_transitions",
+    "repeated_fills_and_proportional_liquidity",
+    "tests::checked_widths",
+    "tests::rates_and_units",
+    "scales_round_trip_and_rates_are_monotone",
+    "rounding_sandwich",
+    "empty_dust_and_full_exit",
+    "direction_and_conservation",
+    "boundary_cases",
+    "inverse_limits_and_overflow",
+    "fee_and_minimum_policy",
+    "histories_conserve_the_full_issuance",
+    "swap_edges",
+    "exact_errors_and_rate_boundaries",
+    "rounding_alone_can_exceed_the_output_width",
+    "fee_and_effective_input_reconcile"
+  ],
+  "oracle": [
+    "seed=4626001 matched=25550 {'add': 144, 'sub': 144, 'mul': 144, 'div': 144, 'move': 3228, 'md': 6458, 'narrow': 144, 'ceil': 144, 'fm': 3000, 'fd': 3000, 'scale': 3000, 'bps': 3000, 'pct': 3000}",
+    "AMM seed=20261231 matched=3600 {('in', 'Dust'): 861, ('out', 'Invalid'): 957, ('in', 'Capacity'): 489, ('out', 'Capacity'): 322, ('in', 'fill'): 300, ('in', 'Slippage'): 150, ('out', 'fill'): 388, ('out', 'Slippage'): 133}"
+  ],
+  "rustControls": [
+    "boundary_cases rejected Some(balance.saturating_sub(amount))",
+    "rounding_sandwich rejected q.checked_add(2)",
+    "rounding_sandwich rejected if r != 0 {"
+  ],
+  "leanControls": [
+    "Negative control: debit_refines rejected balance.checked_add(amount) after successful extraction and elaboration.",
+    "Negative control: finish_refines rejected q.checked_add(2) after successful extraction and elaboration."
+  ],
+  "wallBuildTest": "0m1.798s",
+  "wallCheck": "0m43.751s",
+  "wallLeanModules": "Lean module checks: 18 modules in 24.994 s",
+  "singleBenchmark": "operation=mul_div_down calls=1000000 elapsed_ns=2930181",
+  "simulation": [
+    "side,input,fee,output,x,y,k",
+    "X,1000,3,1974,101000,198026,20000626000",
+    "Y,250,1,126,100874,198276,20000893224",
+    "X,320,1,625,101194,197651,20001095294"
+  ],
+  "registryAtRun": "30 registered operations, 15 implementation contracts, 61 theorem declarations",
+  "audit": "61 audited theorems",
+  "axioms": {
+    "LeanDeFi.divide_up": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.exact_cost_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.exact_cost_minimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.input_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.pool_step_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.pool_history": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.effective_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.refused": [
+      "propext",
+      "Quot.sound"
+    ],
+    "LeanDeFi.settle_fill_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.swap_input_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.roundUp_le_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.inverse_quote_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.inverse_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.ideal_product": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.net_le": [
+      "propext"
+    ],
+    "LeanDeFi.quote_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.quote_error": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.product_nondecreasing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.quote_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.fee_rounding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.accepted": [
+      "propext",
+      "Quot.sound"
+    ],
+    "LeanDeFi.swap_core_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.floor_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.ceil_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.exact_when_divisible": [
+      "propext"
+    ],
+    "LeanDeFi.monotone_floor": [
+      "propext"
+    ],
+    "LeanDeFi.floor_rational": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.scale_round_trip": [
+      "propext"
+    ],
+    "LeanDeFi.wide_product_fits": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.post_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.rejected_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.history_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.debit_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.credit_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.product_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.quotient_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.quotient_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.transfer_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.step_total": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.step_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.trace_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.widen_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.widened_product": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.divrem_agree": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.narrow_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.finish_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.mul_div_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.ceil_div_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.fixed_mul_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.fixed_div_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.bps_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.percent_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.gross_covers_net": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.input_filled": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.convert_empty": [
+      "propext"
+    ],
+    "LeanDeFi.convert_monotone": [
+      "propext"
+    ],
+    "LeanDeFi.deposit_redeem_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.mint_no_dilution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.issue_refines": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.issue_positive": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeanDeFi.burn_no_dilution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

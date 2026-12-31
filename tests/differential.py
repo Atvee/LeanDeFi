@@ -25,6 +25,8 @@ def reference(op, x, y, d, up):
             "sub": lambda: x - y,
             "mul": lambda: x * y,
             "div": lambda: x // y,
+            "narrow": lambda: (x << 64) + y,
+            "ceil": lambda: Fraction(x, y),
             "md": lambda: Fraction(x * y, d),
             "fm": lambda: Fraction(x * y, SCALE),
             "fd": lambda: Fraction(x * SCALE, y),
@@ -47,6 +49,11 @@ def cases():
             yield "move", x, y, d, 0
             for up in (0, 1):
                 yield "md", x, y, d, up
+        yield "narrow", x, y, 0, 0
+        yield "ceil", x, y, 0, 1
+    # The floor is MAX with nonzero remainder. Only the ceiling overflows.
+    for up in (0, 1):
+        yield "md", MAX - 1, MAX - 1, MAX - 2, up
     for _ in range(1500):
         x, y, d = (rng.getrandbits(64) for _ in range(3))
         yield "move", x, y, d, 0

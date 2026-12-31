@@ -62,6 +62,76 @@ def transfer
     | none => ok none
     | some right => ok (some (left, right))
 
+/-- [ledger::Error]
+    Source: 'crates/ledger/src/lib.rs', lines 57:0-64:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Error where
+| Overflow : Error
+| Underflow : Error
+| ZeroDivisor : Error
+| InvalidRate : Error
+| InvalidScale : Error
+| Negative : Error
+
+/-- [ledger::narrow]:
+    Source: 'crates/ledger/src/lib.rs', lines 76:0-82:1
+    Visibility: public -/
+def narrow (x : Std.U128) : Result (core.result.Result Std.U64 Error) := do
+  let i ← lift (UScalar.cast .U128 core.num.U64.MAX)
+  if x > i
+  then ok (core.result.Result.Err Error.Overflow)
+  else let i1 ← lift (UScalar.cast .U64 x)
+       ok (core.result.Result.Ok i1)
+
+/-- [ledger::Round]
+    Source: 'crates/ledger/src/lib.rs', lines 67:0-70:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Round where
+| Down : Round
+| Up : Round
+
+/-- [ledger::finish]:
+    Source: 'crates/ledger/src/lib.rs', lines 85:0-99:1 -/
+def finish
+  (q : Std.U128) (r : Std.U128) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  match round with
+  | Round.Down => narrow q
+  | Round.Up =>
+    if r = 0#u128
+    then narrow q
+    else
+      let o ← lift (U128.checked_add q 1#u128)
+      match o with
+      | none => ok (core.result.Result.Err Error.Overflow)
+      | some z => narrow z
+
+/-- [ledger::mul_div]:
+    Source: 'crates/ledger/src/lib.rs', lines 102:0-111:1
+    Visibility: public -/
+def mul_div
+  (a : Std.U64) (b : Std.U64) (d : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  let den ← lift (UScalar.cast .U128 d)
+  let i ← lift (UScalar.cast .U128 a)
+  let i1 ← lift (UScalar.cast .U128 b)
+  let o ← lift (U128.checked_mul i i1)
+  match o with
+  | none => ok (core.result.Result.Err Error.Overflow)
+  | some p =>
+    let o1 ← lift (U128.checked_div p den)
+    let o2 ← lift (U128.checked_rem p den)
+    match o1 with
+    | none => ok (core.result.Result.Err Error.ZeroDivisor)
+    | some q =>
+      match o2 with
+      | none => ok (core.result.Result.Err Error.ZeroDivisor)
+      | some r => finish q r round
+
 /-- [ledger::swap_core]:
     Source: 'crates/ledger/src/lib.rs', lines 35:0-46:1
     Visibility: public -/
@@ -70,25 +140,20 @@ def swap_core
   Result (Option (Std.U64 × Std.U64))
   := do
   let o ← credit x net
-  let o1 ← product y net
   match o with
   | none => ok none
   | some d =>
-    match o1 with
-    | none => ok none
-    | some p =>
-      let o2 ← quotient p d
-      match o2 with
+    let r ← mul_div y net d Round.Down
+    match r with
+    | core.result.Result.Ok out =>
+      let o1 ← credit x gross
+      let o2 ← debit y out
+      match o1 with
       | none => ok none
-      | some out =>
-        let o3 ← credit x gross
-        let o4 ← debit y out
-        match o3 with
-        | none => ok none
-        | some a =>
-          match o4 with
-          | none => ok none
-          | some b => ok (some (a, b))
+      | some a => match o2 with
+                  | none => ok none
+                  | some b => ok (some (a, b))
+    | core.result.Result.Err _ => ok none
 
 /-- [ledger::issue]:
     Source: 'crates/ledger/src/lib.rs', lines 49:0-54:1
@@ -104,5 +169,166 @@ def issue
   | some a => match o1 with
               | none => ok none
               | some s => ok (some (a, s))
+
+/-- [ledger::SCALE]
+    Source: 'crates/ledger/src/lib.rs', lines 73:0-73:37
+    Visibility: public -/
+@[global_simps, irreducible] def SCALE : Std.U64 := 1000000000#u64
+
+/-- [ledger::ceil_div]:
+    Source: 'crates/ledger/src/lib.rs', lines 113:0-115:1
+    Visibility: public -/
+def ceil_div
+  (n : Std.U64) (d : Std.U64) : Result (core.result.Result Std.U64 Error) := do
+  mul_div n 1#u64 d Round.Up
+
+/-- [ledger::percent]:
+    Source: 'crates/ledger/src/lib.rs', lines 117:0-122:1
+    Visibility: public -/
+def percent
+  (value : Std.U64) (rate : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  if rate > 100#u64
+  then ok (core.result.Result.Err Error.InvalidRate)
+  else mul_div value rate 100#u64 round
+
+/-- [ledger::bps]:
+    Source: 'crates/ledger/src/lib.rs', lines 124:0-129:1
+    Visibility: public -/
+def bps
+  (value : Std.U64) (rate : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  if rate > 10000#u64
+  then ok (core.result.Result.Err Error.InvalidRate)
+  else mul_div value rate 10000#u64 round
+
+/-- [ledger::fixed_mul]:
+    Source: 'crates/ledger/src/lib.rs', lines 132:0-134:1
+    Visibility: public -/
+def fixed_mul
+  (a : Std.U64) (b : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  mul_div a b SCALE round
+
+/-- [ledger::fixed_div]:
+    Source: 'crates/ledger/src/lib.rs', lines 136:0-138:1
+    Visibility: public -/
+def fixed_div
+  (a : Std.U64) (b : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  mul_div a SCALE b round
+
+/-- [ledger::Swap]
+    Source: 'crates/ledger/src/lib.rs', lines 141:0-148:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Swap where
+| Invalid : Swap
+| Capacity : Swap
+| Dust : Swap
+| Slippage : Swap
+| Filled : Std.U64 → Std.U64 → Std.U64 → Std.U64 → Swap
+
+/-- [ledger::settle_fill]:
+    Source: 'crates/ledger/src/lib.rs', lines 150:0-158:1 -/
+def settle_fill
+  (a : Std.U64) (b : Std.U64) (out : Std.U64) (paid : Std.U64)
+  (minimum : Std.U64) :
+  Result Swap
+  := do
+  if out = 0#u64
+  then ok Swap.Dust
+  else
+    if out < minimum
+    then ok Swap.Slippage
+    else ok (Swap.Filled a b out paid)
+
+/-- [ledger::swap_input]:
+    Source: 'crates/ledger/src/lib.rs', lines 161:0-178:1
+    Visibility: public -/
+def swap_input
+  (x : Std.U64) (y : Std.U64) (gross : Std.U64) (fee : Std.U64)
+  (minimum : Std.U64) :
+  Result Swap
+  := do
+  if fee >= 10000#u64
+  then ok Swap.Invalid
+  else
+    let o ← credit x gross
+    let o1 ← debit 10000#u64 fee
+    match o with
+    | none => ok Swap.Capacity
+    | some _ =>
+      match o1 with
+      | none => ok Swap.Capacity
+      | some factor =>
+        let r ← bps gross factor Round.Down
+        match r with
+        | core.result.Result.Ok net =>
+          let o2 ← swap_core x y gross net
+          match o2 with
+          | none => ok Swap.Capacity
+          | some p =>
+            let (a, b) := p
+            let o3 ← debit y b
+            let o4 ← debit gross net
+            match o3 with
+            | none => ok Swap.Invalid
+            | some out =>
+              match o4 with
+              | none => ok Swap.Invalid
+              | some paid => settle_fill a b out paid minimum
+        | core.result.Result.Err _ => ok Swap.Invalid
+
+/-- [ledger::Cost]
+    Source: 'crates/ledger/src/lib.rs', lines 181:0-186:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Cost where
+| Invalid : Cost
+| Capacity : Cost
+| Slippage : Cost
+| Gross : Std.U64 → Cost
+
+/-- [ledger::exact_cost]:
+    Source: 'crates/ledger/src/lib.rs', lines 190:0-216:1
+    Visibility: public -/
+def exact_cost
+  (x : Std.U64) (y : Std.U64) (want : Std.U64) (fee : Std.U64)
+  (maximum : Std.U64) :
+  Result Cost
+  := do
+  if want = 0#u64
+  then ok Cost.Invalid
+  else
+    if want >= y
+    then ok Cost.Invalid
+    else
+      if fee >= 10000#u64
+      then ok Cost.Invalid
+      else
+        let o ← debit y want
+        let o1 ← debit 10000#u64 fee
+        match o with
+        | none => ok Cost.Invalid
+        | some left =>
+          match o1 with
+          | none => ok Cost.Invalid
+          | some factor =>
+            let r ← mul_div x want left Round.Up
+            match r with
+            | core.result.Result.Ok net =>
+              let r1 ← mul_div net 10000#u64 factor Round.Up
+              match r1 with
+              | core.result.Result.Ok gross =>
+                if gross > maximum
+                then ok Cost.Slippage
+                else ok (Cost.Gross gross)
+              | core.result.Result.Err _ => ok Cost.Capacity
+            | core.result.Result.Err _ => ok Cost.Capacity
 
 end Ledger

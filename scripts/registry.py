@@ -30,8 +30,15 @@ for r in rows:
     if r["status"] not in {"implemented", "tested", "implementation_refinement_proved", "partially_verified"}:
         raise SystemExit(f"Unknown status for {key}")
     if r["status"] == "implementation_refinement_proved":
-        if key[0] != "ledger" or "LeanDeFi." + key[1] + "_refines" not in r["theorems"]:
+        name = key[1] + "_refines"
+        claim = "LeanDeFi." + name
+        if key[0] != "ledger" or claim not in r["theorems"] or claim not in decls:
             raise SystemExit(f"Unlinked claim {key}")
+        # A naming convention alone cannot distinguish a model-only statement.
+        proof = (base / decls[claim]).read_text()
+        statement = proof.split("theorem " + name, 1)[1].split(":=", 1)[0]
+        if not re.search(r"\bLedger\." + re.escape(key[1]) + r"\b", statement):
+            raise SystemExit(f"Missing generated symbol in {name}")
     if not all((base / t).is_file() for t in r["tests"]):
         raise SystemExit(f"Missing test source {key}")
     for t in r["theorems"]:
@@ -57,7 +64,9 @@ if "--check" in sys.argv:
         raise SystemExit("Regenerate matrix with python3 scripts/registry.py")
 else:
     matrix_path.write_text(expected)
-print(f"{len(entries)} registered operations, {len(decls)} theorem declarations")
+contracts = sum(r["status"] == "implementation_refinement_proved" for r in rows)
+print(f"{len(entries)} registered operations, {contracts} implementation contracts, "
+      f"{len(decls)} theorem declarations")
 
 for doc in [*base.glob("*.md"), *research.glob("*.md"), *(base / "docs").glob("*.md")]:
     for href in re.findall(r"\]\(([^)]+)\)", doc.read_text()):

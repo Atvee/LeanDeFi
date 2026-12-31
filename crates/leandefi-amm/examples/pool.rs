@@ -8,6 +8,7 @@ fn main() {
         p = fill.pool;
         let (x, y, _, _) = p.state();
         let (fee, out) = (fill.fee, fill.output);
-        println!("{side:?},{n},{fee},{out},{x},{y},{}", x * y);
+        let k = u128::from(x) * u128::from(y);
+        println!("{side:?},{n},{fee},{out},{x},{y},{k}");
     }
 }

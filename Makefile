@@ -5,8 +5,9 @@ export CARGO_BUILD_JOBS ?= 2
 .PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs
 
 setup:
-	$(PYTHON) scripts/setup.py
+	$(PYTHON) scripts/setup.py --extract-only
 	$(MAKE) translate
+	elan toolchain install "$(shell cat verification/lean-toolchain)"
 	$(MAKE) cache
 
 translate:
@@ -21,6 +22,7 @@ build:
 test:
 	cargo test --workspace --locked
 	$(PYTHON) tests/differential.py
+	$(PYTHON) tests/quotes.py
 
 fmt:
 	cargo fmt --all -- --check

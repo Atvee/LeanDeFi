@@ -1,6 +1,6 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! Small extraction target. Every operation has exactly one rejection channel.
+//! Small extraction target. Option handles single-cause rejections. Amount preserves typed errors.
 
 /// Reject credits that would exceed the register width.
 pub fn credit(balance: u64, amount: u64) -> Option<u64> {
@@ -33,15 +33,15 @@ pub fn transfer(src: u64, dst: u64, amount: u64) -> Option<(u64, u64)> {
 /// Internal swap arithmetic for already validated reserves and fee-adjusted input.
 /// Protocol policies (direction, fee selection, dust and capacity) belong to the caller.
 pub fn swap_core(x: u64, y: u64, gross: u64, net: u64) -> Option<(u64, u64)> {
-    match (credit(x, net), product(y, net)) {
-        (Some(d), Some(p)) => match quotient(p, d) {
-            Some(out) => match (credit(x, gross), debit(y, out)) {
+    match credit(x, net) {
+        Some(d) => match mul_div(y, net, d, Round::Down) {
+            Ok(out) => match (credit(x, gross), debit(y, out)) {
                 (Some(a), Some(b)) => Some((a, b)),
                 _ => None,
             },
-            None => None,
+            Err(_) => None,
         },
-        _ => None,
+        None => None,
     }
 }
 
@@ -50,5 +50,167 @@ pub fn issue(assets: u64, shares: u64, da: u64, ds: u64) -> Option<(u64, u64)> {
     match (credit(assets, da), credit(shares, ds)) {
         (Some(a), Some(s)) => Some((a, s)),
         _ => None,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Error {
+    Overflow,
+    Underflow,
+    ZeroDivisor,
+    InvalidRate,
+    InvalidScale,
+    Negative,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Round {
+    Down,
+    Up,
+}
+
+pub type Amount = Result<u64, Error>;
+pub const SCALE: u64 = 1_000_000_000;
+
+/// Narrow only after a comparison in the original width.
+pub fn narrow(x: u128) -> Amount {
+    if x > u64::MAX as u128 {
+        Err(Error::Overflow)
+    } else {
+        Ok(x as u64)
+    }
+}
+
+/// Apply the selected direction before the checked narrowing step.
+fn finish(q: u128, r: u128, round: Round) -> Amount {
+    match round {
+        Round::Down => narrow(q),
+        Round::Up => {
+            if r == 0 {
+                narrow(q)
+            } else {
+                match q.checked_add(1) {
+                    Some(z) => narrow(z),
+                    None => Err(Error::Overflow),
+                }
+            }
+        }
+    }
+}
+
+/// Evaluate a*b/d without truncating the intermediate product.
+pub fn mul_div(a: u64, b: u64, d: u64, round: Round) -> Amount {
+    let den = d as u128;
+    match (a as u128).checked_mul(b as u128) {
+        None => Err(Error::Overflow),
+        Some(p) => match (p.checked_div(den), p.checked_rem(den)) {
+            (Some(q), Some(r)) => finish(q, r, round),
+            _ => Err(Error::ZeroDivisor),
+        },
+    }
+}
+
+pub fn ceil_div(n: u64, d: u64) -> Amount {
+    mul_div(n, 1, d, Round::Up)
+}
+
+pub fn percent(value: u64, rate: u64, round: Round) -> Amount {
+    if rate > 100 {
+        return Err(Error::InvalidRate);
+    }
+    mul_div(value, rate, 100, round)
+}
+
+pub fn bps(value: u64, rate: u64, round: Round) -> Amount {
+    if rate > 10_000 {
+        return Err(Error::InvalidRate);
+    }
+    mul_div(value, rate, 10_000, round)
+}
+
+/// Both inputs and the result have nine decimal places.
+pub fn fixed_mul(a: u64, b: u64, round: Round) -> Amount {
+    mul_div(a, b, SCALE, round)
+}
+
+pub fn fixed_div(a: u64, b: u64, round: Round) -> Amount {
+    mul_div(a, SCALE, b, round)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Swap {
+    Invalid,
+    Capacity,
+    Dust,
+    Slippage,
+    /// Next input reserve, next output reserve, output amount and retained fee.
+    Filled(u64, u64, u64, u64),
+}
+
+fn settle_fill(a: u64, b: u64, out: u64, paid: u64, minimum: u64) -> Swap {
+    if out == 0 {
+        Swap::Dust
+    } else if out < minimum {
+        Swap::Slippage
+    } else {
+        Swap::Filled(a, b, out, paid)
+    }
+}
+
+/// Exact-input transition on positive reserves with the input reserve first.
+pub fn swap_input(x: u64, y: u64, gross: u64, fee: u64, minimum: u64) -> Swap {
+    if fee >= 10_000 {
+        return Swap::Invalid;
+    }
+    match (credit(x, gross), debit(10_000, fee)) {
+        (Some(_), Some(factor)) => match bps(gross, factor, Round::Down) {
+            Ok(net) => match swap_core(x, y, gross, net) {
+                Some((a, b)) => match (debit(y, b), debit(gross, net)) {
+                    (Some(out), Some(paid)) => settle_fill(a, b, out, paid, minimum),
+                    _ => Swap::Invalid,
+                },
+                None => Swap::Capacity,
+            },
+            Err(_) => Swap::Invalid,
+        },
+        _ => Swap::Capacity,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Cost {
+    Invalid,
+    Capacity,
+    Slippage,
+    Gross(u64),
+}
+
+/// Price a positive output for a positive input reserve, before reserve settlement.
+/// The caller still checks whether x + gross can be stored.
+pub fn exact_cost(x: u64, y: u64, want: u64, fee: u64, maximum: u64) -> Cost {
+    if want == 0 {
+        return Cost::Invalid;
+    }
+    if want >= y {
+        return Cost::Invalid;
+    }
+    if fee >= 10_000 {
+        return Cost::Invalid;
+    }
+    match (debit(y, want), debit(10_000, fee)) {
+        (Some(left), Some(factor)) => match mul_div(x, want, left, Round::Up) {
+            Ok(net) => match mul_div(net, 10_000, factor, Round::Up) {
+                Ok(gross) => {
+                    if gross > maximum {
+                        Cost::Slippage
+                    } else {
+                        Cost::Gross(gross)
+                    }
+                }
+                Err(_) => Cost::Capacity,
+            },
+            Err(_) => Cost::Capacity,
+        },
+        _ => Cost::Invalid,
     }
 }

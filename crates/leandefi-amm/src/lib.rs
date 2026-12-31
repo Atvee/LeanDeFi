@@ -1,9 +1,9 @@
 #![forbid(unsafe_code)]
 //! Isolated two-token pool. LP supply is aggregate. The caller owns the ledger of positions.
 
-use leandefi_math::{bps, credit, debit, mul_div, Round};
+use leandefi_math::{credit, debit, mul_div, Round};
 
-pub const CAP: u64 = u32::MAX as u64;
+pub const CAP: u64 = u64::MAX;
 pub const LOCKED: u64 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,7 +38,7 @@ pub struct Fill {
 }
 
 fn add(a: u64, b: u64) -> Result<u64, Error> {
-    credit(a, b).filter(|&v| v <= CAP).ok_or(Error::Capacity)
+    credit(a, b).ok_or(Error::Capacity)
 }
 
 fn sub(a: u64, b: u64) -> Result<u64, Error> {
@@ -64,8 +64,8 @@ impl Pool {
             return Err(Error::Invalid);
         }
         Ok(Self {
-            x: add(x, 0)?,
-            y: add(y, 0)?,
+            x,
+            y,
             shares: x,
             fee,
         })
@@ -84,40 +84,35 @@ impl Pool {
 
     /// Quotation is a pure proposed transition. Commit by retaining the returned pool.
     pub fn quote(self, side: Side, input: u64) -> Result<Fill, Error> {
-        let p = self.orient(side);
-        let gross = positive(input)?;
-        add(p.x, gross)?;
-        let factor = sub(10_000, p.fee)?;
-        let net = bps(gross, factor, Round::Down).map_err(|_| Error::Invalid)?;
-        let (x, y) = ledger::swap_core(p.x, p.y, gross, net).ok_or(Error::Capacity)?;
-        Ok(Fill {
-            pool: Self { x, y, ..p }.orient(side),
-            input,
-            output: positive(sub(p.y, y)?)?,
-            fee: sub(gross, net)?,
-        })
+        self.swap(side, input, 0)
     }
 
     pub fn swap(self, side: Side, input: u64, min: u64) -> Result<Fill, Error> {
-        let fill = self.quote(side, input)?;
-        if fill.output < min {
-            return Err(Error::Slippage);
+        let p = self.orient(side);
+        match ledger::swap_input(p.x, p.y, input, p.fee, min) {
+            ledger::Swap::Filled(x, y, output, fee) => Ok(Fill {
+                pool: Self { x, y, ..p }.orient(side),
+                input,
+                output,
+                fee,
+            }),
+            ledger::Swap::Invalid => Err(Error::Invalid),
+            ledger::Swap::Capacity => Err(Error::Capacity),
+            ledger::Swap::Dust => Err(Error::Dust),
+            ledger::Swap::Slippage => Err(Error::Slippage),
         }
-        Ok(fill)
     }
 
     /// Find the minimum gross input, retaining any discrete surplus in the pool.
     pub fn exact_out(self, side: Side, want: u64, max: u64) -> Result<Fill, Error> {
         let p = self.orient(side);
-        if want >= p.y || want == 0 {
-            return Err(Error::Invalid);
-        }
+        let gross = match ledger::exact_cost(p.x, p.y, want, p.fee, max) {
+            ledger::Cost::Gross(g) => g,
+            ledger::Cost::Invalid => return Err(Error::Invalid),
+            ledger::Cost::Capacity => return Err(Error::Capacity),
+            ledger::Cost::Slippage => return Err(Error::Slippage),
+        };
         let y = sub(p.y, want)?;
-        let net = ratio(p.x, want, y, Round::Up)?;
-        let gross = ratio(net, 10_000, sub(10_000, p.fee)?, Round::Up)?;
-        if gross > max {
-            return Err(Error::Slippage);
-        }
         let mut fill = self.swap(side, gross, want)?;
         fill.output = want;
         let x = add(p.x, gross)?;

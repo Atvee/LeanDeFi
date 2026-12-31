@@ -30,9 +30,9 @@ make benchmark
 
 Setup extracts the ledger before asking the Mathlib cache for the transitive imports of Aeneas and LeanDeFi. A network connection is necessary for installation. Examples use only synthetic values. Cargo itself needs no third-party crates. For an ordinary Rust-only loop run `make build test`.
 
-The precise extraction call from the ledger crate is `charon cargo --preset=aeneas --sysroot=default --dest-file=… -- --lib --locked`. The next step is `aeneas -backend lean … -dest … -namespace Ledger`. See [the driver](../scripts/translate.py) for path resolution and both invocations. The source directory is the same Cargo dependency the AMM uses. Charon uses its own matched nightly.
+The extraction command template from the ledger crate is `charon cargo --preset=aeneas --sysroot=default --start-from=crate::<function> … --dest-file=… -- --lib --locked`. The next step is `aeneas -backend lean … -dest … -namespace Ledger`. See [the driver](../scripts/translate.py) for path resolution and both invocations. The source directory is the same Cargo dependency the AMM uses. Charon uses its own matched nightly.
 
-The extractor runs twice in fresh directories, compares output bytes and compares the result with the snapshot after trimming trailing whitespace. It requires all seven definitions and rejects opaque declarations. It writes the generated module under verification/LeanDeFi/Generated. CI retains the LLBC, generated source and audit output for 14 days. The snapshot is for review only.
+The extractor runs twice in fresh directories, compares output bytes and compares the result with the snapshot after trimming trailing whitespace. A separate start argument selects each public ledger function. All selected definitions must appear in the emitted code. Opaque declarations and placeholders fail the check. It writes the generated module under verification/LeanDeFi/Generated. CI retains the LLBC, generated source and audit output for 14 days. The snapshot is for review only.
 
 After setup, use `make verify` to repeat translation and proofs. For conventional Lake builds use `cd verification && lake build`. The faster script checks modules in dependency order using the same Lean compiler under Lake, with release backend artifacts. A missing Aeneas build triggers a source build. Use `make audit` after compilation to report theorem dependencies. The checker rejects project placeholders, scans generated definitions and allows only propext, Classical.choice and Quot.sound in the reported transitive axiom sets. This check complements review of the statement and named assumptions.
 
@@ -42,7 +42,9 @@ Start with [the ledger contract](../verification/LeanDeFi/Specifications/Ledger.
 
 For debit, a financial refusal is `ok none`. The outer result records that execution completed. A successful debit produces `ok (some z)` with a precise natural value. The proof cases on the checked primitive and uses the scalar library lemma to recover either the rejected inequality or the exact stored difference. Matching the option after projecting each register to its value proves both directions together.
 
-The transfer proof combines two such witnesses. A transition selects the returned pair or the old pair on rejection. Induction makes the number of requests arbitrary. The swap proof additionally needs a positive denominator, a safe numerator and a strict output bound. These assumptions are visible in the theorem statement.
+The transfer proof combines two such witnesses. A transition selects the returned pair or the old pair on rejection. Induction makes the number of requests arbitrary. The [wide arithmetic proof](../verification/LeanDeFi/Refinement/Wide.lean) extends this pattern to typed errors. `Delivers` maps an exact value to a concrete register with the same natural value and each error to its own `ok (.Err …)` branch. Widening both operands gives an exact product. Division and remainder agree on their rejection domain. The proof then splits on rounding direction and tests representability after the increment.
+
+The [exact-input proof](../verification/LeanDeFi/AMM/Input.lean) uses `Responds` to require an actual receipt even for a rejection. It identifies the result of the basis-point operation with the ideal effective input. It then uses the generated reserve update and the two debit results to recover the actual output and fee. The [history bridge](../verification/LeanDeFi/AMM/History.lean) turns every such execution into a legal step. The rejection cases retain both original balances.
 
 ## Failure triage
 
@@ -50,3 +52,7 @@ The transfer proof combines two such witnesses. A transition selects the returne
 - A changed snapshot requires checking the Rust diff, generated definitions and pins. Refresh it only from reviewed extractor output.
 - A dependency revision mismatch requires a coordinated update of versions, the backend and both lock files. Avoid an unconstrained Lake update.
 - A failed theorem check invalidates its status for that revision. Publish evidence only from a green run. Locally generated evidence may come from a previous revision. Reproduce from a clean checkout before citing it.
+
+## Reproduce the negative controls
+
+After `make check`, run `make proof-variation`. Temporary copies change the debit operation and the ceiling increment separately. The driver checks that each alteration appears in its generated function and the modified module compiles. The corresponding unchanged theorem must fail in its own source range. See `evidence/proof-variation.txt` and `evidence/proof-ceiling.txt`. The controls never replace the generated module used for ordinary proofs.

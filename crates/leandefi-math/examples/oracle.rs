@@ -23,6 +23,8 @@ fn main() {
             "sub" => debit(x, y).ok_or(Error::Underflow),
             "mul" => product(x, y).ok_or(Error::Overflow),
             "div" => quotient(x, y).ok_or(Error::ZeroDivisor),
+            "narrow" => leandefi_math::narrow((u128::from(x) << 64) | u128::from(y)),
+            "ceil" => leandefi_math::ceil_div(x, y),
             "md" => mul_div(x, y, d, round),
             "fm" => fixed_mul(x, y, round),
             "fd" => fixed_div(x, y, round),

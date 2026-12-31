@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT / "verification")
@@ -15,14 +16,22 @@ modules = [
     "LeanDeFi/Invariants/Ledger",
     "LeanDeFi/Arithmetic/Rounding",
     "LeanDeFi/AMM/Model",
+    "LeanDeFi/AMM/Inverse",
+    "LeanDeFi/Specifications/Cost",
     "LeanDeFi/Generated/Ledger",
+    "LeanDeFi/Specifications/Wide",
+    "LeanDeFi/Refinement/Wide",
     "LeanDeFi/Refinement/Ledger",
     "LeanDeFi/Refinement/Transfer",
     "LeanDeFi/AMM/Refinement",
     "LeanDeFi/Vault/Accounting",
+    "LeanDeFi/Specifications/Swap",
+    "LeanDeFi/AMM/Input",
+    "LeanDeFi/AMM/Cost",
     "LeanDeFi/AMM/History",
     "LeanDeFi",
 ]
+started = time.perf_counter()
 failed = False
 for module in modules:
     out = build / (module + ".olean")
@@ -31,4 +40,5 @@ for module in modules:
     print(f"Checking {module}", flush=True)
     result = subprocess.run(["lake", "env", "lean", "-o", out, module + ".lean"])
     failed |= bool(result.returncode)
+print(f"Lean module checks: {len(modules)} modules in {time.perf_counter() - started:.3f} s")
 sys.exit(int(failed))
