@@ -105,4 +105,126 @@ def issue
               | none => ok none
               | some s => ok (some (a, s))
 
+/-- [ledger::Error]
+    Source: 'crates/ledger/src/lib.rs', lines 57:0-64:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Error where
+| Overflow : Error
+| Underflow : Error
+| ZeroDivisor : Error
+| InvalidRate : Error
+| InvalidScale : Error
+| Negative : Error
+
+/-- [ledger::Round]
+    Source: 'crates/ledger/src/lib.rs', lines 67:0-70:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Round where
+| Down : Round
+| Up : Round
+
+/-- [ledger::SCALE]
+    Source: 'crates/ledger/src/lib.rs', lines 73:0-73:37
+    Visibility: public -/
+@[global_simps, irreducible] def SCALE : Std.U64 := 1000000000#u64
+
+/-- [ledger::narrow]:
+    Source: 'crates/ledger/src/lib.rs', lines 76:0-82:1
+    Visibility: public -/
+def narrow (x : Std.U128) : Result (core.result.Result Std.U64 Error) := do
+  let i ← lift (UScalar.cast .U128 core.num.U64.MAX)
+  if x > i
+  then ok (core.result.Result.Err Error.Overflow)
+  else let i1 ← lift (UScalar.cast .U64 x)
+       ok (core.result.Result.Ok i1)
+
+/-- [ledger::finish]:
+    Source: 'crates/ledger/src/lib.rs', lines 85:0-99:1 -/
+def finish
+  (q : Std.U128) (r : Std.U128) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  match round with
+  | Round.Down => narrow q
+  | Round.Up =>
+    if r = 0#u128
+    then narrow q
+    else
+      let o ← lift (U128.checked_add q 1#u128)
+      match o with
+      | none => ok (core.result.Result.Err Error.Overflow)
+      | some z => narrow z
+
+/-- [ledger::mul_div]:
+    Source: 'crates/ledger/src/lib.rs', lines 102:0-111:1
+    Visibility: public -/
+def mul_div
+  (a : Std.U64) (b : Std.U64) (d : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  let den ← lift (UScalar.cast .U128 d)
+  let i ← lift (UScalar.cast .U128 a)
+  let i1 ← lift (UScalar.cast .U128 b)
+  let o ← lift (U128.checked_mul i i1)
+  match o with
+  | none => ok (core.result.Result.Err Error.Overflow)
+  | some p =>
+    let o1 ← lift (U128.checked_div p den)
+    let o2 ← lift (U128.checked_rem p den)
+    match o1 with
+    | none => ok (core.result.Result.Err Error.ZeroDivisor)
+    | some q =>
+      match o2 with
+      | none => ok (core.result.Result.Err Error.ZeroDivisor)
+      | some r => finish q r round
+
+/-- [ledger::ceil_div]:
+    Source: 'crates/ledger/src/lib.rs', lines 113:0-115:1
+    Visibility: public -/
+def ceil_div
+  (n : Std.U64) (d : Std.U64) : Result (core.result.Result Std.U64 Error) := do
+  mul_div n 1#u64 d Round.Up
+
+/-- [ledger::percent]:
+    Source: 'crates/ledger/src/lib.rs', lines 117:0-122:1
+    Visibility: public -/
+def percent
+  (value : Std.U64) (rate : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  if rate > 100#u64
+  then ok (core.result.Result.Err Error.InvalidRate)
+  else mul_div value rate 100#u64 round
+
+/-- [ledger::bps]:
+    Source: 'crates/ledger/src/lib.rs', lines 124:0-129:1
+    Visibility: public -/
+def bps
+  (value : Std.U64) (rate : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  if rate > 10000#u64
+  then ok (core.result.Result.Err Error.InvalidRate)
+  else mul_div value rate 10000#u64 round
+
+/-- [ledger::fixed_mul]:
+    Source: 'crates/ledger/src/lib.rs', lines 132:0-134:1
+    Visibility: public -/
+def fixed_mul
+  (a : Std.U64) (b : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  mul_div a b SCALE round
+
+/-- [ledger::fixed_div]:
+    Source: 'crates/ledger/src/lib.rs', lines 136:0-138:1
+    Visibility: public -/
+def fixed_div
+  (a : Std.U64) (b : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  mul_div a SCALE b round
+
 end Ledger

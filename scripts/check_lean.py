@@ -16,6 +16,8 @@ modules = [
     "LeanDeFi/Arithmetic/Rounding",
     "LeanDeFi/AMM/Model",
     "LeanDeFi/Generated/Ledger",
+    "LeanDeFi/Specifications/Wide",
+    "LeanDeFi/Refinement/Wide",
     "LeanDeFi/Refinement/Ledger",
     "LeanDeFi/Refinement/Transfer",
     "LeanDeFi/AMM/Refinement",
