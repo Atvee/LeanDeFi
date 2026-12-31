@@ -41,4 +41,16 @@ theorem floor_rational (n d : Nat) (hd : 0 < d) :
   · apply (div_lt_iff₀ hp).2
     exact_mod_cast hi
 
+/-- Upscaling before downscaling loses nothing in the unbounded model. -/
+theorem scale_round_trip (x places : Nat) :
+    x * 10 ^ places / 10 ^ places = x :=
+  Nat.mul_div_cancel x (Nat.pow_pos (by decide))
+
+/-- Even maximal stored factors have an exact product in 128 bits. -/
+theorem wide_product_fits {x y : Nat} (hx : x < 2^64) (hy : y < 2^64) :
+    x * y < 2^128 := by
+  have h := Nat.mul_le_mul (show x ≤ 18446744073709551615 by omega)
+    (show y ≤ 18446744073709551615 by omega)
+  omega
+
 end LeanDeFi

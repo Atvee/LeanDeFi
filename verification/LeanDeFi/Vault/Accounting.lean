@@ -1,4 +1,5 @@
-import LeanDeFi.AMM.Refinement
+import Mathlib.Tactic.Linarith
+import LeanDeFi.Refinement.Transfer
 
 open Aeneas Aeneas.Std Result
 
@@ -55,6 +56,19 @@ theorem issue_positive (a s u v x y : Nat) (hu : 0 < u) (hv : 0 < v)
     (h : issueSpec a s u v = some (x, y)) :
     x = a + u ∧ y = s + v ∧ 0 < x ∧ 0 < y := by
   unfold issueSpec creditSpec fit at h
-  split_ifs at h <;> simp_all <;> omega
+  split_ifs at h <;> simp_all
+  omega
+
+/-- After a floor-rounded proportional payout the retained reserve per share
+    cannot fall. Applies to both LP legs and to ordinary vault redemptions. -/
+theorem burn_no_dilution (a s b : Nat) (hs : 0 < s) (hb : b < s) :
+    a * (s - b) ≤ (a - a * b / s) * s := by
+  have h := (floor_bounds (a * b) s hs).1
+  have hq : a * b / s ≤ a := by
+    have hm := Nat.mul_le_mul_left a (Nat.le_of_lt hb)
+    exact le_trans (Nat.div_le_div_right hm) (by rw [Nat.mul_div_cancel _ hs])
+  have es := Nat.sub_add_cancel (Nat.le_of_lt hb)
+  have ea := Nat.sub_add_cancel hq
+  nlinarith only [h, congrArg (fun n => a * n) es, congrArg (fun n => n * s) ea]
 
 end LeanDeFi

@@ -90,4 +90,19 @@ def swap_core
           | none => ok none
           | some b => ok (some (a, b))
 
+/-- [ledger::issue]:
+    Source: 'crates/ledger/src/lib.rs', lines 49:0-54:1
+    Visibility: public -/
+def issue
+  (assets : Std.U64) (shares : Std.U64) (da : Std.U64) (ds : Std.U64) :
+  Result (Option (Std.U64 × Std.U64))
+  := do
+  let o ← credit assets da
+  let o1 ← credit shares ds
+  match o with
+  | none => ok none
+  | some a => match o1 with
+              | none => ok none
+              | some s => ok (some (a, s))
+
 end Ledger

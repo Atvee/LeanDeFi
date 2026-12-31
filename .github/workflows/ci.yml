@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustc -Vv && uname -m && lscpu && free -h
-      - run: make build test
+      - run: time make build test
       - run: make fmt lint docs
       - run: make simulate benchmark variations
   lean:
@@ -42,9 +42,10 @@ jobs:
       - name: Fetch Mathlib cache
         working-directory: verification
         run: lake exe cache get Aeneas LeanDeFi
-      - name: Check the ledger proofs
+      - name: Check arithmetic, AMM, vault and trace proofs
         run: |
           cd verification && lean --version && cd ..
+          df -h .
           time python3 scripts/check_lean.py
           make audit
           python3 scripts/registry.py --check --evidence

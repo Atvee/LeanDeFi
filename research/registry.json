@@ -113,7 +113,8 @@
     "theorems": [
       "LeanDeFi.floor_bounds",
       "LeanDeFi.ceil_bounds",
-      "LeanDeFi.exact_when_divisible"
+      "LeanDeFi.exact_when_divisible",
+      "LeanDeFi.wide_product_fits"
     ],
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
@@ -212,7 +213,9 @@
     "specification": "fit(round(a×10^to/10^from))",
     "source": "crates/leandefi-math/src/lib.rs",
     "preconditions": "both exponents ≤ 19 and result fits",
-    "theorems": [],
+    "theorems": [
+      "LeanDeFi.scale_round_trip"
+    ],
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
@@ -268,7 +271,9 @@
       "LeanDeFi.net_le",
       "LeanDeFi.product_nondecreasing",
       "LeanDeFi.accepted",
-      "LeanDeFi.swap_core_refines"
+      "LeanDeFi.swap_core_refines",
+      "LeanDeFi.pool_step_valid",
+      "LeanDeFi.pool_history"
     ],
     "method": "Charon → Aeneas → Lean conditional refinement",
     "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
@@ -392,7 +397,9 @@
     "specification": "release floor(reserve×burn/supply) per leg",
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "0<burn<supply, both releases positive",
-    "theorems": [],
+    "theorems": [
+      "LeanDeFi.burn_no_dilution"
+    ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
@@ -412,9 +419,9 @@
       "LeanDeFi.issue_refines",
       "LeanDeFi.issue_positive"
     ],
-    "method": "Rust example and generated Lean model",
+    "method": "Charon → Aeneas → Lean refinement of checked issue",
     "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
-    "status": "implemented",
+    "status": "implementation_refinement_proved",
     "limitations": "Does not choose the conversion rate or enforce external token behavior.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs"
@@ -432,7 +439,7 @@
     ],
     "method": "Rust tests and related model laws",
     "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs"
@@ -448,7 +455,7 @@
     "theorems": [],
     "method": "Rust tests and related model laws",
     "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs"
@@ -468,7 +475,7 @@
     ],
     "method": "Rust tests and related model laws",
     "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs"
@@ -488,7 +495,7 @@
     ],
     "method": "Rust tests and related model laws",
     "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs"
@@ -504,11 +511,12 @@
     "theorems": [
       "LeanDeFi.deposit_redeem_bound",
       "LeanDeFi.issue_refines",
-      "LeanDeFi.mint_no_dilution"
+      "LeanDeFi.mint_no_dilution",
+      "LeanDeFi.burn_no_dilution"
     ],
     "method": "Rust tests and related model laws",
     "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs"

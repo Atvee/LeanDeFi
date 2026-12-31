@@ -44,7 +44,7 @@ with TemporaryDirectory(dir=EVIDENCE) as temp:
     if first.read_bytes() != second.read_bytes():
         raise SystemExit("The two generated modules differ")
     snapshot = ROOT / "verification/snapshots/Ledger.lean"
-    if not first.read_text().startswith(snapshot.read_text().split("end Ledger")[0]):
+    if first.read_text().rstrip() != snapshot.read_text().rstrip():
         print(first.read_text())
         raise SystemExit("Review the generated change and update the translation snapshot.")
     OUT.mkdir(parents=True, exist_ok=True)
