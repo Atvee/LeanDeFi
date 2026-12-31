@@ -241,7 +241,7 @@
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
     "tests": [
       "tests/differential.py"
     ],
@@ -276,7 +276,7 @@
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
     "tests": [
       "crates/leandefi-math/src/lib.rs"
     ],
@@ -295,11 +295,15 @@
       "LeanDeFi.quote_error",
       "LeanDeFi.net_le",
       "LeanDeFi.product_nondecreasing",
-      "LeanDeFi.accepted"
+      "LeanDeFi.accepted",
+      "LeanDeFi.swap_core_refines",
+      "LeanDeFi.pool_step_valid",
+      "LeanDeFi.pool_history",
+      "LeanDeFi.mul_div_refines"
     ],
     "method": "Charon → Aeneas → Lean conditional refinement",
     "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
-    "status": "tested",
+    "status": "implementation_refinement_proved",
     "limitations": "Successful domain only. Gross and effective units supplied separately.",
     "tests": [
       "crates/ledger/tests/ledger.rs"
@@ -313,15 +317,24 @@
     "source": "crates/ledger/src/lib.rs",
     "preconditions": "positive reserves, fee < 10000, sum fits, output positive and ≥ minimum",
     "theorems": [
-      "LeanDeFi.fee_rounding"
+      "LeanDeFi.fee_rounding",
+      "LeanDeFi.swap_input_refines",
+      "LeanDeFi.effective_refines",
+      "LeanDeFi.settle_fill_refines",
+      "LeanDeFi.refused",
+      "LeanDeFi.input_filled",
+      "LeanDeFi.input_step",
+      "LeanDeFi.pool_step_valid",
+      "LeanDeFi.pool_history"
     ],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
-    "status": "tested",
-    "limitations": "Oriented reserves only.",
+    "method": "Charon → Aeneas → Lean, including all rejection outcomes on positive reserves",
+    "assumptions": "Positive, oriented u64 reserves. Pinned Rust MIR extraction and Aeneas scalar semantics.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Does not choose side or commit state. Caller maintains the LP supply and authorizes transfers.",
     "tests": [
       "crates/ledger/tests/ledger.rs",
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
     ],
     "coverage": null
   },
@@ -335,7 +348,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -351,7 +364,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -367,12 +380,14 @@
       "LeanDeFi.quote_error",
       "LeanDeFi.quote_mono",
       "LeanDeFi.product_nondecreasing",
-      "LeanDeFi.fee_rounding"
+      "LeanDeFi.fee_rounding",
+      "LeanDeFi.swap_input_refines",
+      "LeanDeFi.input_step"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -387,14 +402,17 @@
     "theorems": [
       "LeanDeFi.quote_error",
       "LeanDeFi.quote_mono",
-      "LeanDeFi.product_nondecreasing"
+      "LeanDeFi.product_nondecreasing",
+      "LeanDeFi.swap_input_refines",
+      "LeanDeFi.input_step"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
     ],
     "coverage": null
   },
@@ -408,9 +426,10 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Rust inversion, maximum input and retained surplus are tested. Separate inverse pricing theorem over naturals.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py"
     ],
     "coverage": null
   },
@@ -426,7 +445,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -444,7 +463,7 @@
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],

@@ -22,6 +22,7 @@ build:
 test:
 	cargo test --workspace --locked
 	$(PYTHON) tests/differential.py
+	$(PYTHON) tests/quotes.py
 
 fmt:
 	cargo fmt --all -- --check

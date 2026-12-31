@@ -18,12 +18,12 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | leandefi-math | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | tested | `scale_round_trip` |
 | ledger | `narrow` | fit(x) | u128 input fits u64 | implementation_refinement_proved | `narrow_refines` |
 | leandefi-math | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
-| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, x+g fits | tested | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted` |
-| ledger | `swap_input` | inputSpec(x,y,g,fee,minimum) | positive reserves, fee < 10000, sum fits, output positive and ≥ minimum | tested | `fee_rounding` |
+| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, x+g fits | implementation_refinement_proved | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines`, `pool_step_valid`, `pool_history`, `mul_div_refines` |
+| ledger | `swap_input` | inputSpec(x,y,g,fee,minimum) | positive reserves, fee < 10000, sum fits, output positive and ≥ minimum | implementation_refinement_proved | `fee_rounding`, `swap_input_refines`, `effective_refines`, `settle_fill_refines`, `refused`, `input_filled`, `input_step`, `pool_step_valid`, `pool_history` |
 | leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | tested | — |
 | leandefi-amm | `state` | (x,y,supply,fee) | valid pool | tested | — |
-| leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding` |
-| leandefi-amm | `swap` | apply quote if out≥minimum | valid quote and limit | tested | `quote_error`, `quote_mono`, `product_nondecreasing` |
+| leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding`, `swap_input_refines`, `input_step` |
+| leandefi-amm | `swap` | apply quote if out≥minimum | valid quote and limit | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `swap_input_refines`, `input_step` |
 | leandefi-amm | `exact_out` | g=ceil(10000 ceil(xw/(y−w))/(10000−fee)) | 0<w<y, cost≤maximum, capacity | tested | — |
 | leandefi-amm | `deposit` | charge ceil(reserve×mint/supply) per leg | positive mint, caps and limits | tested | `mint_no_dilution` |
 | leandefi-amm | `withdraw` | release floor(reserve×burn/supply) per leg | 0<burn<supply, both releases positive | tested | `burn_no_dilution` |
