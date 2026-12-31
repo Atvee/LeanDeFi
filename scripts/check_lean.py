@@ -1,0 +1,30 @@
+"""Check each Lean module in import order with the backend supplied in the release."""
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT / "verification")
+build = Path(".lake/build/lib/lean")
+if not (ROOT / ".tools/aeneas/backends/lean/.lake/build/lib/lean/Aeneas.olean").exists():
+    print("No precompiled backend. Building the pinned backend from source.", flush=True)
+    subprocess.run(["lake", "build", "Aeneas"], check=True)
+modules = [
+    "LeanDeFi/Specifications/Ledger",
+    "LeanDeFi/Invariants/Ledger",
+    "LeanDeFi/Arithmetic/Rounding",
+    "LeanDeFi/Generated/Ledger",
+    "LeanDeFi/Refinement/Ledger",
+    "LeanDeFi/Refinement/Transfer",
+    "LeanDeFi",
+]
+failed = False
+for module in modules:
+    out = build / (module + ".olean")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)
+    print(f"Checking {module}", flush=True)
+    result = subprocess.run(["lake", "env", "lean", "-o", out, module + ".lean"])
+    failed |= bool(result.returncode)
+sys.exit(int(failed))
