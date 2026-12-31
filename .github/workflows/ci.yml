@@ -49,6 +49,8 @@ jobs:
           time python3 scripts/check_lean.py
           make audit
           python3 scripts/registry.py --check --evidence
+      - name: Verify the negative control
+        run: make proof-variation
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

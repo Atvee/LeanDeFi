@@ -2,7 +2,7 @@ PYTHON ?= python3
 export LEAN_NUM_THREADS ?= 2
 export CARGO_BUILD_JOBS ?= 2
 
-.PHONY: setup translate cache build test fmt lint verify audit check benchmark simulate variations docs
+.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs
 
 setup:
 	$(PYTHON) scripts/setup.py
@@ -44,6 +44,9 @@ benchmark:
 simulate:
 	cargo run --locked -p leandefi-math --example settle
 	cargo run --locked -p leandefi-amm --example pool
+
+proof-variation:
+	$(PYTHON) tests/proof_variation.py
 
 variations:
 	$(PYTHON) tests/variations.py
