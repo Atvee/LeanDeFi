@@ -364,7 +364,7 @@
     "method": "Charon → Aeneas → Lean, total price outcomes and conditional minimality",
     "assumptions": "Pinned extraction and scalar semantics. Minimality assumes x > 0, 0 < w < y and fee < 10000.",
     "status": "implementation_refinement_proved",
-    "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
+    "limitations": "A price excludes reserve storage. The trade entry point checks final capacity.",
     "tests": [
       "crates/ledger/tests/ledger.rs",
       "crates/leandefi-amm/tests/pool.rs",
@@ -378,11 +378,19 @@
     "specification": "tradeSpec(x,y,f,reverse,order)",
     "source": "crates/ledger/src/lib.rs",
     "preconditions": "positive reserves, valid fee, price, capacity, positive payout and limit",
-    "theorems": [],
-    "method": "Direct Rust and public pool tests",
-    "assumptions": "Synthetic amounts and positive initial reserves.",
-    "status": "implemented",
-    "limitations": "Settlement under evaluation.",
+    "theorems": [
+      "LeanDeFi.trade_refines",
+      "LeanDeFi.charge_refines",
+      "LeanDeFi.settle_output_refines",
+      "LeanDeFi.execute_refines",
+      "LeanDeFi.cost_fields",
+      "LeanDeFi.output_filled",
+      "LeanDeFi.fee_identity"
+    ],
+    "method": "Charon → Aeneas → Lean, total receipt refinement on positive reserves",
+    "assumptions": "Positive u64 reserves. Pinned extraction and exact transfers in indivisible units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Pool API construction, LP ownership and token transfers remain outside this theorem.",
     "tests": [
       "crates/ledger/tests/settlement.rs",
       "crates/leandefi-amm/tests/pool.rs",
@@ -434,12 +442,13 @@
       "LeanDeFi.product_nondecreasing",
       "LeanDeFi.fee_rounding",
       "LeanDeFi.swap_input_refines",
-      "LeanDeFi.input_step"
+      "LeanDeFi.input_step",
+      "LeanDeFi.trade_refines"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -456,12 +465,13 @@
       "LeanDeFi.quote_mono",
       "LeanDeFi.product_nondecreasing",
       "LeanDeFi.swap_input_refines",
-      "LeanDeFi.input_step"
+      "LeanDeFi.input_step",
+      "LeanDeFi.trade_refines"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py"
@@ -478,12 +488,13 @@
       "LeanDeFi.inverse_quote_iff",
       "LeanDeFi.inverse_feasible",
       "LeanDeFi.roundUp_le_iff",
-      "LeanDeFi.exact_cost_minimal"
+      "LeanDeFi.exact_cost_minimal",
+      "LeanDeFi.trade_refines"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "The cost kernel proves price and maximum. Pool orientation, forward check and retention of discrete surplus are tested.",
+    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py"

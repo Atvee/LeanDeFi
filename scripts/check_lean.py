@@ -32,6 +32,7 @@ modules = [
     "LeanDeFi/Specifications/Settlement",
     "LeanDeFi/AMM/Settlement",
     "LeanDeFi/AMM/History",
+    "LeanDeFi/AMM/Mixed",
     "LeanDeFi",
 ]
 started = time.perf_counter()
