@@ -19,6 +19,9 @@ fn an_affordable_price_can_still_exceed_reserve_space() {
     let buy = |max| trade(2, m, 0, Side::Y, Order::Output(1, max));
     assert_eq!(buy(m), Receipt::Capacity);
     assert_eq!(buy(m - 1), Receipt::Slippage);
-    assert_eq!(trade(2, 3, 0, Side::X, Order::Output(0, m)), Receipt::Invalid);
+    assert_eq!(
+        trade(2, 3, 0, Side::X, Order::Output(0, m)),
+        Receipt::Invalid
+    );
     assert_eq!(trade(2, 3, 0, Side::X, Order::Input(0, 1)), Receipt::Dust);
 }

@@ -30,6 +30,7 @@ modules = [
     "LeanDeFi/AMM/Input",
     "LeanDeFi/AMM/Cost",
     "LeanDeFi/Specifications/Settlement",
+    "LeanDeFi/AMM/Settlement",
     "LeanDeFi/AMM/History",
     "LeanDeFi",
 ]

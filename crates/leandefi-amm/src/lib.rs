@@ -1,9 +1,9 @@
 #![forbid(unsafe_code)]
 //! Isolated two-token pool. LP supply is aggregate. The caller owns the ledger of positions.
 
+use leandefi_math::{credit, debit, mul_div, Round};
 pub use ledger::Side;
 use ledger::{Order, Receipt};
-use leandefi_math::{credit, debit, mul_div, Round};
 
 pub const CAP: u64 = u64::MAX;
 pub const LOCKED: u64 = 1;
