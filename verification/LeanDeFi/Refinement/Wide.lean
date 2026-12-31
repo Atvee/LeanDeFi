@@ -56,7 +56,7 @@ theorem narrow_refines (x : U128) :
   have hm : (UScalar.cast .U128 core.num.U64.MAX).val = limit := by
     rw [widen_exact]
     rfl
-  simp only [Ledger.narrow, lift, Result.bind_tc_ok]
+  simp only [Ledger.narrow, lift, Aeneas.Std.bind_tc_ok]
   by_cases h : x.val ≤ limit
   · have hg : ¬ x > UScalar.cast .U128 core.num.U64.MAX := by
       change ¬ (UScalar.cast .U128 core.num.U64.MAX).val < x.val
@@ -83,7 +83,7 @@ theorem finish_refines (q r : U128) (mode : Ledger.Round) :
   | Down => exact narrow_refines q
   | Up =>
     have hz : r = 0#u128 ↔ r.val = 0 := UScalar.eq_equiv r (0#u128)
-    simp only [Ledger.finish, roundsUp, lift, Result.bind_tc_ok, hz, ↓reduceIte]
+    simp only [Ledger.finish, roundsUp, lift, Aeneas.Std.bind_tc_ok, hz, ↓reduceIte]
     by_cases h : r.val = 0
     · simp only [h, ↓reduceIte, Nat.add_zero]
       exact narrow_refines q
@@ -108,7 +108,7 @@ theorem finish_refines (q r : U128) (mode : Ledger.Round) :
 theorem mul_div_refines (a b d : U64) (mode : Ledger.Round) :
     Delivers (Ledger.mul_div a b d mode) (mulDivSpec a.val b.val d.val (roundsUp mode)) := by
   obtain ⟨p, hp, ep⟩ := widened_product a b
-  simp only [Ledger.mul_div, lift, Result.bind_tc_ok, hp]
+  simp only [Ledger.mul_div, lift, Aeneas.Std.bind_tc_ok, hp]
   rcases divrem_agree p (UScalar.cast .U128 d) with ⟨hz, hq, hr⟩ | ⟨hn, q, r, hq, hr, eq, er⟩
   · rw [widen_exact] at hz
     simp only [hq, hr, mulDivSpec, hz, ↓reduceIte]
