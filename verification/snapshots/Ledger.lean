@@ -62,4 +62,32 @@ def transfer
     | none => ok none
     | some right => ok (some (left, right))
 
+/-- [ledger::swap_core]:
+    Source: 'crates/ledger/src/lib.rs', lines 35:0-46:1
+    Visibility: public -/
+def swap_core
+  (x : Std.U64) (y : Std.U64) (gross : Std.U64) (net : Std.U64) :
+  Result (Option (Std.U64 × Std.U64))
+  := do
+  let o ← credit x net
+  let o1 ← product y net
+  match o with
+  | none => ok none
+  | some d =>
+    match o1 with
+    | none => ok none
+    | some p =>
+      let o2 ← quotient p d
+      match o2 with
+      | none => ok none
+      | some out =>
+        let o3 ← credit x gross
+        let o4 ← debit y out
+        match o3 with
+        | none => ok none
+        | some a =>
+          match o4 with
+          | none => ok none
+          | some b => ok (some (a, b))
+
 end Ledger

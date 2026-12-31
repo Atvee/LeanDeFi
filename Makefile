@@ -42,6 +42,7 @@ benchmark:
 
 simulate:
 	cargo run --locked -p leandefi-math --example settle
+	cargo run --locked -p leandefi-amm --example pool
 
 variations:
 	$(PYTHON) tests/variations.py

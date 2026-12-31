@@ -266,14 +266,136 @@
       "LeanDeFi.quote_mono",
       "LeanDeFi.quote_error",
       "LeanDeFi.net_le",
-      "LeanDeFi.product_nondecreasing"
+      "LeanDeFi.product_nondecreasing",
+      "LeanDeFi.accepted",
+      "LeanDeFi.swap_core_refines"
     ],
     "method": "Rust boundary examples and Lean model",
     "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Only the arithmetic kernel is extracted. Fee policy and wrapper guards are separate.",
     "tests": [
       "crates/ledger/tests/ledger.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "new",
+    "specification": "shares=x, one locked",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "1<x≤cap, 0<y≤cap, fee<10000",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "state",
+    "specification": "(x,y,supply,fee)",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "valid pool",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "quote",
+    "specification": "e=floor(g(10000−fee)/10000), out=floor(ye/(x+e))",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "input positive, capacity, output positive",
+    "theorems": [
+      "LeanDeFi.quote_error",
+      "LeanDeFi.quote_mono",
+      "LeanDeFi.product_nondecreasing"
+    ],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "swap",
+    "specification": "apply quote if out≥minimum",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "valid quote and limit",
+    "theorems": [
+      "LeanDeFi.quote_error",
+      "LeanDeFi.quote_mono",
+      "LeanDeFi.product_nondecreasing"
+    ],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "exact_out",
+    "specification": "g=ceil(10000 ceil(xw/(y−w))/(10000−fee))",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "0<w<y, cost≤maximum, capacity",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "deposit",
+    "specification": "charge ceil(reserve×mint/supply) per leg",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "positive mint, caps and limits",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "withdraw",
+    "specification": "release floor(reserve×burn/supply) per leg",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "0<burn<supply, both releases positive",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "implemented",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
     ],
     "coverage": null
   }

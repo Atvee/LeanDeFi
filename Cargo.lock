@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "leandefi-amm"
+version = "0.1.0"
+dependencies = [
+ "leandefi-math",
+ "ledger",
+]
+
+[[package]]
 name = "leandefi-math"
 version = "0.1.0"
 dependencies = [

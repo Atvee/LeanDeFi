@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/ledger", "crates/leandefi-math"]
+members = ["crates/leandefi-amm", "crates/ledger", "crates/leandefi-math"]
 resolver = "2"
 
 [workspace.package]
