@@ -2,12 +2,12 @@
 
 ## Reproduced scope
 
-The ledger now covers checked arithmetic, widened multiply-divide, paired balance changes, full-width swap pricing, exact-input receipts and inverse prices. [The matrix](research/verification-matrix.md) lists the domain of each contract. The aggregate vault and liquidity wrappers also run locally with synthetic assets.
+The ledger covers signed and decimal conversions, widened arithmetic, paired balance changes and full-width settlement for both order types and directions. [The matrix](research/verification-matrix.md) distinguishes generated contracts from related model lemmas. The liquidity model accounts for explicit flows and uses a supply-adjusted product across mixed histories.
 
 ## Next experiments
 
-1. Extend the conversion proofs to signed inputs and decimal scaling. Compare a checked exponentiation model with a finite table of scale factors.
-2. Verify exact-output settlement, including retained surplus and orientation. Add a liquidity history invariant with explicit external asset flows.
+1. Translate liquidity mint and burn admission, balance changes and supply updates. Prove that each successful Rust change constructs a modeled liquidity event. Cover dust and spending limits on refusal.
+2. Close the gap between public Pool methods and the ledger. Check that request construction, error conversion and share metadata survive the adapter.
 3. Connect deposit, mint, withdrawal and redemption dispatch to their conversion theorems. Add per-account share ownership, then model donations as explicit actions.
 4. Run the replication protocol on Apple Silicon and a fixed Linux worker. Collect developer time, change size and repeated timings before comparing costs. Review claims independently before an open-source release tag.
 

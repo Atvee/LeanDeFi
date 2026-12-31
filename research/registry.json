@@ -522,12 +522,16 @@
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "positive mint, caps and limits",
     "theorems": [
-      "LeanDeFi.mint_no_dilution"
+      "LeanDeFi.mint_no_dilution",
+      "LeanDeFi.legs_preserve",
+      "LeanDeFi.lp_event_valid",
+      "LeanDeFi.no_dilution_trans",
+      "LeanDeFi.lp_history"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "Accepted LP flows are mathematical model transitions. The Rust LP methods, authorization and limit checks have no generated-code proof.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "crates/leandefi-amm/examples/history.rs",
@@ -542,12 +546,16 @@
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "0<burn<supply, both releases positive",
     "theorems": [
-      "LeanDeFi.burn_no_dilution"
+      "LeanDeFi.burn_no_dilution",
+      "LeanDeFi.legs_preserve",
+      "LeanDeFi.lp_event_valid",
+      "LeanDeFi.no_dilution_trans",
+      "LeanDeFi.lp_history"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "Accepted LP flows are mathematical model transitions. The Rust LP methods, authorization and limit checks have no generated-code proof.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "crates/leandefi-amm/examples/history.rs",

@@ -6,10 +6,10 @@ The intended user is a researcher working with synthetic local state. An invalid
 |---|---|---|
 | Silent debit truncation | Exact translated option result and an overdraft regression | Numeric semantics of the pinned tools |
 | Crediting only one register | Pair-valued transfer and issue theorems | Caller commits the returned pair as a unit |
-| Reserve depletion | Positive reserve and product proofs on admitted fills | Selected fee and orientation supplied correctly |
+| Reserve depletion | Positive reserve and product proofs on admitted fills | Caller supplies the intended order, side and fee |
 | Rounding past the register bound | An exact typed outcome after the ceiling step | The caller handles overflow as rejection |
-| Overpaying for an exact output | Least-input proof and independent search on the public API | Caller uses the specified reserves, fee and maximum, then checks capacity |
-| Dilution | Mathematical ceiling/floor inequalities and Rust examples | Authorized ownership and exact transfers |
+| Overpaying for an exact output | Least-input proof and independent search on the public API | Caller uses the intended reserves, fee and maximum |
+| Dilution | Model of accepted LP flows, cross-multiplied product bound and synthetic replay | Authorized ownership and exact transfers |
 | Misreported proof coverage | Re-extraction, snapshot comparison and transitive axiom audit | Reviewed specifications, registry and workflow |
 | Rounding drift | One-operation residual bounds and repeated synthetic transitions | No global bound on multi-asset portfolio loss |
 

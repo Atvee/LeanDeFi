@@ -1,5 +1,7 @@
 # Widened arithmetic and swap pricing
 
+This study records the previous revision. See the [subsequent settlement study](conversions-settlement.md) for the extended guarantees.
+
 The [measured revision](https://github.com/Atvee/LeanDeFi/commit/115bddadef2b6d8cc679c4328a0ceb08f71f5498) passed [both CI jobs](https://github.com/Atvee/LeanDeFi/actions/runs/52973257928) on 31 December 2026. [Extracted observations](evidence/115bdda.json) include the individual tests, operation counts, benchmark sample, controls and transitive axioms for every theorem. The [initial study](experimental-results.md) remains a separate baseline.
 
 ## What changed

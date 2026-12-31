@@ -27,8 +27,8 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding`, `swap_input_refines`, `input_step`, `trade_refines` |
 | leandefi-amm | `swap` | apply quote if out≥minimum | valid quote and limit | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `swap_input_refines`, `input_step`, `trade_refines` |
 | leandefi-amm | `exact_out` | g=ceil(10000 ceil(xw/(y−w))/(10000−fee)) | 0<w<y, cost≤maximum, capacity | tested | `inverse_quote_iff`, `inverse_feasible`, `roundUp_le_iff`, `exact_cost_minimal`, `trade_refines` |
-| leandefi-amm | `deposit` | charge ceil(reserve×mint/supply) per leg | positive mint, caps and limits | tested | `mint_no_dilution` |
-| leandefi-amm | `withdraw` | release floor(reserve×burn/supply) per leg | 0<burn<supply, both releases positive | tested | `burn_no_dilution` |
+| leandefi-amm | `deposit` | charge ceil(reserve×mint/supply) per leg | positive mint, caps and limits | tested | `mint_no_dilution`, `legs_preserve`, `lp_event_valid`, `no_dilution_trans`, `lp_history` |
+| leandefi-amm | `withdraw` | release floor(reserve×burn/supply) per leg | 0<burn<supply, both releases positive | tested | `burn_no_dilution`, `legs_preserve`, `lp_event_valid`, `no_dilution_trans`, `lp_history` |
 | ledger | `issue` | (a+da,s+ds) or reject both | both sums fit | implementation_refinement_proved | `issue_refines`, `issue_positive` |
 | leandefi-vault | `from_totals` | empty iff both totals zero | both zero or both positive | tested | `convert_empty` |
 | leandefi-vault | `totals` | (assets,shares) | valid snapshot | tested | — |
