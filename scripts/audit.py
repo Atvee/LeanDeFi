@@ -1,0 +1,43 @@
+"""Fail closed on proof stubs or transitive axioms outside Lean's classical base."""
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+V = ROOT / "verification"
+E = ROOT / "evidence"
+E.mkdir(exist_ok=True)
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+claims = {}
+for path in sorted([V / "LeanDeFi.lean", *(V / "LeanDeFi").rglob("*.lean")]):
+    source = path.read_text()
+    if re.search(r"\b(sorry|admit|axiom|sorryAx|native_decide)\b", source):
+        raise SystemExit(f"Untrusted declaration or tactic in {path}")
+    if "Generated" not in path.parts:
+        for name in re.findall(r"^theorem\s+([a-zA-Z0-9_]+)", source, re.M):
+            claims["LeanDeFi." + name] = str(path.relative_to(ROOT))
+if not claims:
+    raise SystemExit("No theorems detected")
+code = "import LeanDeFi\n" + "".join(f"#print axioms {n}\n" for n in claims)
+with TemporaryDirectory(dir=V) as temp:
+    script = Path(temp) / "Audit.lean"
+    script.write_text(code)
+    check = subprocess.run(["lake", "env", "lean", script], text=True, cwd=V,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(check.stdout)
+    (E / "axioms.txt").write_text(check.stdout)
+    check.check_returncode()
+results = {}
+for name, path in claims.items():
+    pat = rf"'{re.escape(name)}' (?:does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])"
+    match = re.search(pat, check.stdout)
+    if not match:
+        raise SystemExit(f"Missing axiom report for {name}")
+    deps = {x.strip() for x in (match[1] or "").split(",") if x.strip()}
+    if deps - allowed:
+        raise SystemExit(f"{name} depends on {deps - allowed}")
+    results[name] = {"file": path, "axioms": sorted(deps)}
+(E / "proofs.json").write_text(json.dumps(results, indent=2) + "\n")
+print(f"{len(results)} audited theorems")

@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/leandefi-vault", "crates/leandefi-amm", "crates/ledger", "crates/leandefi-math"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+rust-version = "1.85"
+publish = false
+
+[profile.release]
+overflow-checks = true
+
+[profile.test]
+overflow-checks = true

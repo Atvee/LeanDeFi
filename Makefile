@@ -1,0 +1,56 @@
+PYTHON ?= python3
+export LEAN_NUM_THREADS ?= 2
+export CARGO_BUILD_JOBS ?= 2
+
+.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs
+
+setup:
+	$(PYTHON) scripts/setup.py
+	$(MAKE) translate
+	$(MAKE) cache
+
+translate:
+	$(PYTHON) scripts/translate.py
+
+cache:
+	cd verification && lake exe cache get Aeneas LeanDeFi
+
+build:
+	cargo build --workspace --locked --all-targets
+
+test:
+	cargo test --workspace --locked
+	$(PYTHON) tests/differential.py
+
+fmt:
+	cargo fmt --all -- --check
+
+lint:
+	cargo clippy --workspace --all-targets --locked -- -D warnings
+
+verify: translate
+	$(PYTHON) scripts/check_lean.py
+	$(MAKE) audit
+	$(PYTHON) scripts/registry.py --check --evidence
+
+audit:
+	$(PYTHON) scripts/audit.py
+
+check: fmt lint build test docs verify
+
+benchmark:
+	cargo run --locked -p leandefi-math --release --example bench
+
+simulate:
+	cargo run --locked -p leandefi-math --example settle
+	cargo run --locked -p leandefi-amm --example pool
+
+proof-variation:
+	$(PYTHON) tests/proof_variation.py
+
+variations:
+	$(PYTHON) tests/variations.py
+
+docs:
+	$(PYTHON) scripts/registry.py --check
+	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked --workspace

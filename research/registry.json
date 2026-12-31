@@ -1,0 +1,526 @@
+[
+  {
+    "component": "ledger",
+    "rust_function": "credit",
+    "specification": "fit(a+b)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "sum ≤ 2^64−1",
+    "theorems": [
+      "LeanDeFi.credit_refines"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "debit",
+    "specification": "some(a−b) iff b ≤ a",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "b ≤ a",
+    "theorems": [
+      "LeanDeFi.debit_refines"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "product",
+    "specification": "fit(a×b)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "product ≤ 2^64−1",
+    "theorems": [
+      "LeanDeFi.product_refines"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "quotient",
+    "specification": "floor(a/b) for b > 0",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "b ≠ 0",
+    "theorems": [
+      "LeanDeFi.quotient_refines",
+      "LeanDeFi.quotient_bound",
+      "LeanDeFi.floor_bounds",
+      "LeanDeFi.floor_rational",
+      "LeanDeFi.monotone_floor"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "transfer",
+    "specification": "(a−n,b+n) or reject both",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "n ≤ a, b+n ≤ 2^64−1",
+    "theorems": [
+      "LeanDeFi.transfer_refines",
+      "LeanDeFi.rejected_iff",
+      "LeanDeFi.step_total",
+      "LeanDeFi.step_refines",
+      "LeanDeFi.post_valid",
+      "LeanDeFi.history_valid",
+      "LeanDeFi.trace_valid"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "mul_div",
+    "specification": "fit(round(ab/d))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "d > 0 and rounded result fits",
+    "theorems": [
+      "LeanDeFi.floor_bounds",
+      "LeanDeFi.ceil_bounds",
+      "LeanDeFi.exact_when_divisible",
+      "LeanDeFi.wide_product_fits"
+    ],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "ceil_div",
+    "specification": "fit(ceil(a/d))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "d > 0",
+    "theorems": [
+      "LeanDeFi.ceil_bounds"
+    ],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "crates/leandefi-math/src/lib.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "fixed_mul",
+    "specification": "fit(round(ab/10^9))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "result fits",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "fixed_div",
+    "specification": "fit(round(a×10^9/b))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "b > 0 and result fits",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "percent",
+    "specification": "round(a×p/100)",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "p ≤ 100",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "bps",
+    "specification": "round(a×p/10000)",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "p ≤ 10000",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "rescale",
+    "specification": "fit(round(a×10^to/10^from))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "both exponents ≤ 19 and result fits",
+    "theorems": [
+      "LeanDeFi.scale_round_trip"
+    ],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "narrow",
+    "specification": "fit(x)",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "u128 input fits u64",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "crates/leandefi-math/src/lib.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "unsigned",
+    "specification": "fit(x) if x ≥ 0",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "i128 input in u64 range",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "crates/leandefi-math/src/lib.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "swap_core",
+    "specification": "(x+g, y−floor(ye/(x+e)))",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "x,y positive, e≤g, ye and x+g fit",
+    "theorems": [
+      "LeanDeFi.ideal_product",
+      "LeanDeFi.quote_lt",
+      "LeanDeFi.quote_mono",
+      "LeanDeFi.quote_error",
+      "LeanDeFi.net_le",
+      "LeanDeFi.product_nondecreasing",
+      "LeanDeFi.accepted",
+      "LeanDeFi.swap_core_refines",
+      "LeanDeFi.pool_step_valid",
+      "LeanDeFi.pool_history"
+    ],
+    "method": "Charon → Aeneas → Lean conditional refinement",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Successful domain only. Gross and effective units supplied separately.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "new",
+    "specification": "shares=x, one locked",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "1<x≤cap, 0<y≤cap, fee<10000",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "state",
+    "specification": "(x,y,supply,fee)",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "valid pool",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "quote",
+    "specification": "e=floor(g(10000−fee)/10000), out=floor(ye/(x+e))",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "input positive, capacity, output positive",
+    "theorems": [
+      "LeanDeFi.quote_error",
+      "LeanDeFi.quote_mono",
+      "LeanDeFi.product_nondecreasing",
+      "LeanDeFi.fee_rounding"
+    ],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "swap",
+    "specification": "apply quote if out≥minimum",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "valid quote and limit",
+    "theorems": [
+      "LeanDeFi.quote_error",
+      "LeanDeFi.quote_mono",
+      "LeanDeFi.product_nondecreasing"
+    ],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "exact_out",
+    "specification": "g=ceil(10000 ceil(xw/(y−w))/(10000−fee))",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "0<w<y, cost≤maximum, capacity",
+    "theorems": [],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "deposit",
+    "specification": "charge ceil(reserve×mint/supply) per leg",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "positive mint, caps and limits",
+    "theorems": [
+      "LeanDeFi.mint_no_dilution"
+    ],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-amm",
+    "rust_function": "withdraw",
+    "specification": "release floor(reserve×burn/supply) per leg",
+    "source": "crates/leandefi-amm/src/lib.rs",
+    "preconditions": "0<burn<supply, both releases positive",
+    "theorems": [
+      "LeanDeFi.burn_no_dilution"
+    ],
+    "method": "Rust integration tests",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Aggregated shares. The Rust wrapper, slippage policy and ownership are outside refinement.",
+    "tests": [
+      "crates/leandefi-amm/tests/pool.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "issue",
+    "specification": "(a+da,s+ds) or reject both",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "both sums fit",
+    "theorems": [
+      "LeanDeFi.issue_refines",
+      "LeanDeFi.issue_positive"
+    ],
+    "method": "Charon → Aeneas → Lean refinement of checked issue",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Does not choose the conversion rate or enforce external token behavior.",
+    "tests": [
+      "crates/leandefi-vault/tests/flows.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-vault",
+    "rust_function": "from_totals",
+    "specification": "empty iff both totals zero",
+    "source": "crates/leandefi-vault/src/lib.rs",
+    "preconditions": "both zero or both positive",
+    "theorems": [
+      "LeanDeFi.convert_empty"
+    ],
+    "method": "Rust tests and related model laws",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "tests": [
+      "crates/leandefi-vault/tests/flows.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-vault",
+    "rust_function": "totals",
+    "specification": "(assets,shares)",
+    "source": "crates/leandefi-vault/src/lib.rs",
+    "preconditions": "valid snapshot",
+    "theorems": [],
+    "method": "Rust tests and related model laws",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "tests": [
+      "crates/leandefi-vault/tests/flows.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-vault",
+    "rust_function": "to_assets",
+    "specification": "round(shares×A/S)",
+    "source": "crates/leandefi-vault/src/lib.rs",
+    "preconditions": "1:1 empty, otherwise result fits",
+    "theorems": [
+      "LeanDeFi.convert_monotone",
+      "LeanDeFi.floor_bounds",
+      "LeanDeFi.ceil_bounds"
+    ],
+    "method": "Rust tests and related model laws",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "tests": [
+      "crates/leandefi-vault/tests/flows.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-vault",
+    "rust_function": "to_shares",
+    "specification": "round(assets×S/A)",
+    "source": "crates/leandefi-vault/src/lib.rs",
+    "preconditions": "1:1 empty, otherwise result fits",
+    "theorems": [
+      "LeanDeFi.convert_monotone",
+      "LeanDeFi.floor_bounds",
+      "LeanDeFi.ceil_bounds"
+    ],
+    "method": "Rust tests and related model laws",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "tests": [
+      "crates/leandefi-vault/tests/flows.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-vault",
+    "rust_function": "apply",
+    "specification": "deposit and redeem down, mint and withdraw up",
+    "source": "crates/leandefi-vault/src/lib.rs",
+    "preconditions": "amounts positive, valid resulting totals",
+    "theorems": [
+      "LeanDeFi.deposit_redeem_bound",
+      "LeanDeFi.issue_refines",
+      "LeanDeFi.mint_no_dilution",
+      "LeanDeFi.burn_no_dilution"
+    ],
+    "method": "Rust tests and related model laws",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "tests": [
+      "crates/leandefi-vault/tests/flows.rs"
+    ],
+    "coverage": null
+  }
+]

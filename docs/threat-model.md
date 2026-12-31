@@ -1,0 +1,16 @@
+# Boundary of the claims
+
+The intended user is a researcher working with synthetic local state. An invalid request may contain any representable amounts. A caller can keep the prior snapshot on any error. No function initiates an asset transfer or invokes an oracle.
+
+| Concern | Evidence | Residual assumption |
+|---|---|---|
+| Silent debit truncation | Exact translated option result and an overdraft regression | Numeric semantics of the pinned tools |
+| Crediting only one register | Pair-valued transfer and issue theorems | Caller commits the returned pair as a unit |
+| Reserve depletion | Positive reserve and product proofs on admitted fills | Selected fee and orientation supplied correctly |
+| Dilution | Mathematical ceiling/floor inequalities and Rust examples | Authorized ownership and exact transfers |
+| Misreported proof coverage | Re-extraction, snapshot comparison and transitive axiom audit | Reviewed specifications, registry and workflow |
+| Rounding drift | One-operation residual bounds and repeated synthetic transitions | No global bound on multi-asset portfolio loss |
+
+This is an aggregate accounting model. It excludes unauthorized minting decisions by an external caller, external token callbacks, rebasing, transfer fees, donations, concurrency, reorganization, ordering effects, gas, price feeds, cross-chain messaging, economic equilibrium and solvency. The experiments make no assumptions about real-world returns.
+
+The Rust compiler, Charon, Aeneas transformations, standard-library models, Lean kernel, imported artifacts, action runners and supply chain are trusted to the extent used. A theorem about a generated expression can still target a mistaken specification. Review the abstraction and the cash-flow assumptions separately from proof acceptance.

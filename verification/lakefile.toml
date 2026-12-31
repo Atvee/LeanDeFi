@@ -1,0 +1,9 @@
+name = "leandefi"
+defaultTargets = ["LeanDeFi"]
+
+[[require]]
+name = "aeneas"
+path = "../.tools/aeneas/backends/lean"
+
+[[lean_lib]]
+name = "LeanDeFi"

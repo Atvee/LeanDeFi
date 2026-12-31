@@ -1,0 +1,29 @@
+# Developer guide
+
+## Work on an 8 GB Apple Silicon machine
+
+Use the normal Rust workflow for rapid edits and reserve extraction for changes to the ledger or proofs. Set `CARGO_BUILD_JOBS=1 LEAN_NUM_THREADS=1 make check` to limit concurrency. Close memory-heavy applications during the first build. Prefer the upstream cache and the bundled backend. A full Mathlib rebuild can be expensive. Allow roughly 20–30 GB of free disk as a planning margin for two compilers, Lean, cached dependencies and temporary downloads. This is not a measured minimum. Check actual usage with `du -sh .tools verification/.lake target ~/.elan ~/.rustup`. The Mac configuration has not been benchmarked.
+
+## Read a transition like a Foundry invariant
+
+Start with the before-state and amount. In the pool test the old state stays available because Pool is Copy. Each method consumes a small value and returns a new value or a typed error. A caller decides whether to retain the new value. The implementation never mutates a pool behind a shared reference. Private fields keep a user from constructing an inconsistent pool through an ordinary struct literal.
+
+The distinction between `Option` and `Result` is intentional. In debit, there is only one rejection reason. The protocol wrapper has distinct capacity, dust, slippage and balance failures. Returning an enum makes these cases visible in tests. Rust's memory guarantees cannot decide whether mint should round up.
+
+To investigate a failed case, replay the Rust test with `cargo test --locked --test pool -- --nocapture`. For the independent oracle run `python3 tests/differential.py`. For example, feed a row directly with `printf 'md 11 3 5 1\n' | cargo run --locked -q -p leandefi-math --example oracle`. The last flag selects ceiling rounding, so the answer is 7.
+
+## How Lean closes the gap
+
+The proposition `Refines p spec` depends on a concrete program and a mathematical option value. Its proof supplies a witness from the actual execution and proves that the witness maps to the specified value. This is a practical example of dependent types. The trace relation indexes its constructors by initial state, input list and final state. Induction therefore retains the information needed to relate adjacent steps.
+
+- Use `rw` to substitute one established equality at a time and `simp` to normalize the generated success branches.
+- Use `omega` for linear natural-number constraints. Treat variable products as separate terms unless a multiplication lemma connects them.
+- Use `nlinarith` after exposing the identities relating products and bounded subtraction. Use `field_simp` for the exact rational invariant only after proving the denominator nonzero.
+- Compare `floor_bounds` and `floor_rational`. The first works with integers, so executable tests can check it without floating point. The second uses casts and ordered-field division to express economic error.
+
+## Exercises for a research review
+
+1. Explain why setting the output to zero preserves the product inequality yet violates exact quotation. Identify which theorem rules it out.
+2. Use two input units and a 7,500 bps fee to explain why net input becomes zero. Contrast kernel success with a wrapper dust error.
+3. Try a share ratio of 10 to 3. Explain why withdrawing 9 assets is rejected even though assets are sufficient.
+4. Show which inequality in the swap history needs the reserve cap. Propose a widened equivalent and identify which new Rust casts would need translation.
