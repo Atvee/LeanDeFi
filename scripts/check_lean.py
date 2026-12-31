@@ -21,6 +21,7 @@ modules = [
     "LeanDeFi/Generated/Ledger",
     "LeanDeFi/Specifications/Wide",
     "LeanDeFi/Refinement/Wide",
+    "LeanDeFi/Refinement/Conversions",
     "LeanDeFi/Refinement/Ledger",
     "LeanDeFi/Refinement/Transfer",
     "LeanDeFi/AMM/Refinement",
@@ -28,7 +29,11 @@ modules = [
     "LeanDeFi/Specifications/Swap",
     "LeanDeFi/AMM/Input",
     "LeanDeFi/AMM/Cost",
+    "LeanDeFi/Specifications/Settlement",
+    "LeanDeFi/AMM/Settlement",
     "LeanDeFi/AMM/History",
+    "LeanDeFi/AMM/Mixed",
+    "LeanDeFi/AMM/Liquidity",
     "LeanDeFi",
 ]
 started = time.perf_counter()

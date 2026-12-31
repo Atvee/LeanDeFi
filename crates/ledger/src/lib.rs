@@ -214,3 +214,111 @@ pub fn exact_cost(x: u64, y: u64, want: u64, fee: u64, maximum: u64) -> Cost {
         _ => Cost::Invalid,
     }
 }
+
+/// Signed amounts must be nonnegative before interpreting their bits as unsigned.
+pub fn unsigned(x: i128) -> Amount {
+    if x < 0 {
+        Err(Error::Negative)
+    } else {
+        narrow(x as u128)
+    }
+}
+
+// Private. The caller bounds both exponents before the lookup.
+fn power10(places: u8) -> u64 {
+    match places {
+        0 => 1,
+        1 => 10,
+        2 => 100,
+        3 => 1_000,
+        4 => 10_000,
+        5 => 100_000,
+        6 => 1_000_000,
+        7 => 10_000_000,
+        8 => 100_000_000,
+        9 => 1_000_000_000,
+        10 => 10_000_000_000,
+        11 => 100_000_000_000,
+        12 => 1_000_000_000_000,
+        13 => 10_000_000_000_000,
+        14 => 100_000_000_000_000,
+        15 => 1_000_000_000_000_000,
+        16 => 10_000_000_000_000_000,
+        17 => 100_000_000_000_000_000,
+        18 => 1_000_000_000_000_000_000,
+        _ => 10_000_000_000_000_000_000,
+    }
+}
+
+/// Convert decimal counts in 0..=19, rounding once at the target precision.
+pub fn rescale(value: u64, from: u8, to: u8, round: Round) -> Amount {
+    if from > 19 {
+        return Err(Error::InvalidScale);
+    }
+    if to > 19 {
+        return Err(Error::InvalidScale);
+    }
+    mul_div(value, power10(to), power10(from), round)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Side {
+    X,
+    Y,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Order {
+    /// Gross input and minimum acceptable output.
+    Input(u64, u64),
+    /// Requested output and maximum affordable input.
+    Output(u64, u64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Receipt {
+    Invalid,
+    Capacity,
+    Slippage,
+    Dust,
+    /// Updated X, updated Y, gross input, actual output, retained input fee.
+    Filled(u64, u64, u64, u64, u64),
+}
+
+// The inverse-price proof guarantees the requested payout is attainable.
+// Charge the rounded fee, and keep any forward-quote surplus in the pool.
+fn settle_output(x: u64, y: u64, want: u64, fee: u64, maximum: u64) -> Receipt {
+    match exact_cost(x, y, want, fee, maximum) {
+        Cost::Invalid => Receipt::Invalid,
+        Cost::Capacity => Receipt::Capacity,
+        Cost::Slippage => Receipt::Slippage,
+        Cost::Gross(g) => match (credit(x, g), debit(y, want), bps(g, fee, Round::Up)) {
+            (Some(a), Some(b), Ok(paid)) => Receipt::Filled(a, b, g, want, paid),
+            _ => Receipt::Capacity,
+        },
+    }
+}
+
+fn execute(x: u64, y: u64, fee: u64, order: Order) -> Receipt {
+    match order {
+        Order::Input(g, min) => match swap_input(x, y, g, fee, min) {
+            Swap::Invalid => Receipt::Invalid,
+            Swap::Capacity => Receipt::Capacity,
+            Swap::Slippage => Receipt::Slippage,
+            Swap::Dust => Receipt::Dust,
+            Swap::Filled(a, b, out, paid) => Receipt::Filled(a, b, g, out, paid),
+        },
+        Order::Output(w, max) => settle_output(x, y, w, fee, max),
+    }
+}
+
+/// Settle against positive reserves. Always return balances in original X,Y order.
+pub fn trade(x: u64, y: u64, fee: u64, side: Side, order: Order) -> Receipt {
+    match side {
+        Side::X => execute(x, y, fee, order),
+        Side::Y => match execute(y, x, fee, order) {
+            Receipt::Filled(a, b, g, out, paid) => Receipt::Filled(b, a, g, out, paid),
+            other => other,
+        },
+    }
+}

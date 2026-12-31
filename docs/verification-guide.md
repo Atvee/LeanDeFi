@@ -55,4 +55,4 @@ The [exact-input proof](../verification/LeanDeFi/AMM/Input.lean) uses `Responds`
 
 ## Reproduce the negative controls
 
-After `make check`, run `make proof-variation`. Temporary copies change the debit operation and the ceiling increment separately. The driver checks that each alteration appears in its generated function and the modified module compiles. The corresponding unchanged theorem must fail in its own source range. See `evidence/proof-variation.txt` and `evidence/proof-ceiling.txt`. The controls never replace the generated module used for ordinary proofs.
+After `make check`, run `make proof-variation`. The driver separately changes debit, ceiling increment and reverse-side receipt fields in disposable copies. It checks each change reaches the generated code and that this code compiles. For settlement it also recompiles affected imports against the changed translation. Only the intended contract may fail. Logs are in `evidence/proof-variation.txt`, `evidence/proof-ceiling.txt` and `evidence/proof-orientation.txt`.

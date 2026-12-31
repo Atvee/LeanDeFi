@@ -1,4 +1,4 @@
-"""Reject two independently extracted changes using the original Lean contracts."""
+"""Reject independently extracted changes using the original Lean contracts."""
 import os
 from pathlib import Path
 import re
@@ -35,13 +35,40 @@ def check(work, label, old, new, function, emitted, module, theorem, next_theore
     command = ["lake", "env", "lean", f"--root={work}"]
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.getenv("LEAN_PATH", ""))
     sp.run(command + ["-o", work / "Variation.olean", code], cwd=v, env=env, check=True)
-    original = (v / f"LeanDeFi/Refinement/{module}.lean").read_text()
+    # Recompile exactly the import closure that depends on the altered ledger.
+    # A direct import replacement alone would leave higher-level proofs linked
+    # to the original definitions via their imported helper lemmas.
+    modules = {"LeanDeFi.Generated.Ledger": "Variation"}
+
+    def relink(source):
+        def resolve(match):
+            name = match[1]
+            if name not in modules:
+                base = (v / (name.replace(".", "/") + ".lean")).read_text()
+                changed = relink(base)
+                if changed == base:
+                    modules[name] = name
+                else:
+                    renamed = f"Support{len(modules)}"
+                    path = work / (renamed + ".lean")
+                    path.write_text(changed)
+                    sp.run(command + ["-o", path.with_suffix(".olean"), path],
+                           cwd=v, env=env, check=True)
+                    modules[name] = renamed
+            return "import " + modules[name]
+        return re.sub(r"^import (LeanDeFi\.[\w.]+)$", resolve, source, flags=re.M)
+
+    original = (v / f"LeanDeFi/{module}.lean").read_text()
     contract = work / "Contract.lean"
-    contract.write_text(original.replace("import LeanDeFi.Generated.Ledger", "import Variation"))
+    changed = relink(original)
+    if changed == original:
+        raise SystemExit("Target contract has no dependency on the altered module")
+    contract.write_text(changed)
     run = sp.run(command + [contract], cwd=v, env=env, text=True,
                  stdout=sp.PIPE, stderr=sp.STDOUT)
     start = original[:original.index("theorem " + theorem)].count("\n") + 1
-    stop = original[:original.index("theorem " + next_theorem)].count("\n") + 1
+    end = "theorem " + next_theorem if next_theorem else "end LeanDeFi"
+    stop = original[:original.index(end)].count("\n") + 1
     errors = [int(n) for n in re.findall(r"Contract.lean:(\d+):\d+: error", run.stdout)]
     if (run.returncode == 0 or not errors or not all(start <= n < stop for n in errors)
             or clue not in run.stdout or "unknownIdentifier" in run.stdout):
@@ -52,9 +79,12 @@ def check(work, label, old, new, function, emitted, module, theorem, next_theore
 
 for case in [
     ("variation", "balance.checked_sub(amount)", "balance.checked_add(amount)", "debit",
-     "U64.checked_add", "Ledger", "debit_refines", "credit_refines", "checked_add"),
+     "U64.checked_add", "Refinement/Ledger", "debit_refines", "credit_refines", "checked_add"),
     ("ceiling", "q.checked_add(1)", "q.checked_add(2)", "finish",
-     "U128.checked_add q 2#u128", "Wide", "finish_refines", "mul_div_refines", "2#u128"),
+     "U128.checked_add q 2#u128", "Refinement/Wide", "finish_refines", "mul_div_refines", "2#u128"),
+    ("orientation", "Receipt::Filled(b, a, g, out, paid)", "Receipt::Filled(b, a, out, g, paid)",
+     "trade", "ok (Receipt.Filled b a out g paid)", "AMM/Settlement", "trade_refines", None,
+     "Filled"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

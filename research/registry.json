@@ -230,20 +230,24 @@
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "rescale",
     "specification": "fit(round(a×10^to/10^from))",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "both exponents ≤ 19 and result fits",
     "theorems": [
+      "LeanDeFi.rescale_refines",
+      "LeanDeFi.power10_exact",
+      "LeanDeFi.mul_div_refines",
       "LeanDeFi.scale_round_trip"
     ],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar models. Exact smallest units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Both decimal counts must be at most 19. The token metadata itself is supplied by the caller.",
     "tests": [
-      "tests/differential.py"
+      "tests/differential.py",
+      "crates/ledger/tests/conversions.rs"
     ],
     "coverage": null
   },
@@ -267,18 +271,23 @@
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "unsigned",
     "specification": "fit(x) if x ≥ 0",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "i128 input in u64 range",
-    "theorems": [],
-    "method": "Rust unit, property or differential checks",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
+    "theorems": [
+      "LeanDeFi.unsigned_refines",
+      "LeanDeFi.signed_cast_exact",
+      "LeanDeFi.narrow_refines"
+    ],
+    "method": "Charon → Aeneas → Lean, total value and typed error refinement",
+    "assumptions": "Pinned Charon and Aeneas scalar models. Exact smallest units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Signed values are rejected below zero. This conversion does not represent liabilities.",
     "tests": [
-      "crates/leandefi-math/src/lib.rs"
+      "tests/differential.py",
+      "crates/ledger/tests/conversions.rs"
     ],
     "coverage": null
   },
@@ -355,11 +364,47 @@
     "method": "Charon → Aeneas → Lean, total price outcomes and conditional minimality",
     "assumptions": "Pinned extraction and scalar semantics. Minimality assumes x > 0, 0 < w < y and fee < 10000.",
     "status": "implementation_refinement_proved",
-    "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
+    "limitations": "A price excludes reserve storage. The trade entry point checks final capacity.",
     "tests": [
       "crates/ledger/tests/ledger.rs",
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "trade",
+    "specification": "tradeSpec(x,y,f,reverse,order)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "positive reserves, valid fee, price, capacity, positive payout and limit",
+    "theorems": [
+      "LeanDeFi.trade_refines",
+      "LeanDeFi.charge_refines",
+      "LeanDeFi.settle_output_refines",
+      "LeanDeFi.execute_refines",
+      "LeanDeFi.cost_fields",
+      "LeanDeFi.output_filled",
+      "LeanDeFi.fee_identity",
+      "LeanDeFi.execute_balances",
+      "LeanDeFi.execute_valid",
+      "LeanDeFi.commit_reverse",
+      "LeanDeFi.trade_valid",
+      "LeanDeFi.retained_view",
+      "LeanDeFi.trade_step_valid",
+      "LeanDeFi.trade_history"
+    ],
+    "method": "Charon → Aeneas → Lean, total receipt refinement on positive reserves",
+    "assumptions": "Positive u64 reserves. Pinned extraction and exact transfers in indivisible units.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Pool API construction, LP ownership and token transfers remain outside this theorem.",
+    "tests": [
+      "crates/ledger/tests/settlement.rs",
+      "crates/leandefi-amm/tests/pool.rs",
+      "tests/quotes.py",
+      "tests/variations.py",
+      "tests/proof_variation.py",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -407,12 +452,13 @@
       "LeanDeFi.product_nondecreasing",
       "LeanDeFi.fee_rounding",
       "LeanDeFi.swap_input_refines",
-      "LeanDeFi.input_step"
+      "LeanDeFi.input_step",
+      "LeanDeFi.trade_refines"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -429,15 +475,18 @@
       "LeanDeFi.quote_mono",
       "LeanDeFi.product_nondecreasing",
       "LeanDeFi.swap_input_refines",
-      "LeanDeFi.input_step"
+      "LeanDeFi.input_step",
+      "LeanDeFi.trade_refines"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
-      "tests/quotes.py"
+      "tests/quotes.py",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -451,15 +500,18 @@
       "LeanDeFi.inverse_quote_iff",
       "LeanDeFi.inverse_feasible",
       "LeanDeFi.roundUp_le_iff",
-      "LeanDeFi.exact_cost_minimal"
+      "LeanDeFi.exact_cost_minimal",
+      "LeanDeFi.trade_refines"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "The cost kernel proves price and maximum. Pool orientation, forward check and retention of discrete surplus are tested.",
+    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
-      "tests/quotes.py"
+      "tests/quotes.py",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -470,14 +522,20 @@
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "positive mint, caps and limits",
     "theorems": [
-      "LeanDeFi.mint_no_dilution"
+      "LeanDeFi.mint_no_dilution",
+      "LeanDeFi.legs_preserve",
+      "LeanDeFi.lp_event_valid",
+      "LeanDeFi.no_dilution_trans",
+      "LeanDeFi.lp_history"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "Accepted LP flows are mathematical model transitions. The Rust LP methods, authorization and limit checks have no generated-code proof.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -488,14 +546,20 @@
     "source": "crates/leandefi-amm/src/lib.rs",
     "preconditions": "0<burn<supply, both releases positive",
     "theorems": [
-      "LeanDeFi.burn_no_dilution"
+      "LeanDeFi.burn_no_dilution",
+      "LeanDeFi.legs_preserve",
+      "LeanDeFi.lp_event_valid",
+      "LeanDeFi.no_dilution_trans",
+      "LeanDeFi.lp_history"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "limitations": "Accepted LP flows are mathematical model transitions. The Rust LP methods, authorization and limit checks have no generated-code proof.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },

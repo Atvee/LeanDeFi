@@ -331,4 +331,143 @@ def exact_cost
               | core.result.Result.Err _ => ok Cost.Capacity
             | core.result.Result.Err _ => ok Cost.Capacity
 
+/-- [ledger::unsigned]:
+    Source: 'crates/ledger/src/lib.rs', lines 219:0-225:1
+    Visibility: public -/
+def unsigned (x : Std.I128) : Result (core.result.Result Std.U64 Error) := do
+  if x < 0#i128
+  then ok (core.result.Result.Err Error.Negative)
+  else let i ← lift (IScalar.hcast .U128 x)
+       narrow i
+
+/-- [ledger::power10]:
+    Source: 'crates/ledger/src/lib.rs', lines 228:0-251:1 -/
+def power10 (places : Std.U8) : Result Std.U64 := do
+  match places with
+  | 0#uscalar => ok 1#u64
+  | 1#uscalar => ok 10#u64
+  | 2#uscalar => ok 100#u64
+  | 3#uscalar => ok 1000#u64
+  | 4#uscalar => ok 10000#u64
+  | 5#uscalar => ok 100000#u64
+  | 6#uscalar => ok 1000000#u64
+  | 7#uscalar => ok 10000000#u64
+  | 8#uscalar => ok 100000000#u64
+  | 9#uscalar => ok 1000000000#u64
+  | 10#uscalar => ok 10000000000#u64
+  | 11#uscalar => ok 100000000000#u64
+  | 12#uscalar => ok 1000000000000#u64
+  | 13#uscalar => ok 10000000000000#u64
+  | 14#uscalar => ok 100000000000000#u64
+  | 15#uscalar => ok 1000000000000000#u64
+  | 16#uscalar => ok 10000000000000000#u64
+  | 17#uscalar => ok 100000000000000000#u64
+  | 18#uscalar => ok 1000000000000000000#u64
+  | _ => ok 10000000000000000000#u64
+
+/-- [ledger::rescale]:
+    Source: 'crates/ledger/src/lib.rs', lines 254:0-262:1
+    Visibility: public -/
+def rescale
+  (value : Std.U64) («from» : Std.U8) («to» : Std.U8) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  if «from» > 19#u8
+  then ok (core.result.Result.Err Error.InvalidScale)
+  else
+    if «to» > 19#u8
+    then ok (core.result.Result.Err Error.InvalidScale)
+    else
+      let i ← power10 «to»
+      let i1 ← power10 «from»
+      mul_div value i i1 round
+
+/-- [ledger::Side]
+    Source: 'crates/ledger/src/lib.rs', lines 265:0-268:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Side where
+| X : Side
+| Y : Side
+
+/-- [ledger::Order]
+    Source: 'crates/ledger/src/lib.rs', lines 271:0-276:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Order where
+| Input : Std.U64 → Std.U64 → Order
+| Output : Std.U64 → Std.U64 → Order
+
+/-- [ledger::Receipt]
+    Source: 'crates/ledger/src/lib.rs', lines 279:0-286:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Receipt where
+| Invalid : Receipt
+| Capacity : Receipt
+| Slippage : Receipt
+| Dust : Receipt
+| Filled : Std.U64 → Std.U64 → Std.U64 → Std.U64 → Std.U64 → Receipt
+
+/-- [ledger::settle_output]:
+    Source: 'crates/ledger/src/lib.rs', lines 290:0-300:1 -/
+def settle_output
+  (x : Std.U64) (y : Std.U64) (want : Std.U64) (fee : Std.U64)
+  (maximum : Std.U64) :
+  Result Receipt
+  := do
+  let c ← exact_cost x y want fee maximum
+  match c with
+  | Cost.Invalid => ok Receipt.Invalid
+  | Cost.Capacity => ok Receipt.Capacity
+  | Cost.Slippage => ok Receipt.Slippage
+  | Cost.Gross g =>
+    let o ← credit x g
+    let o1 ← debit y want
+    let r ← bps g fee Round.Up
+    match o with
+    | none => ok Receipt.Capacity
+    | some a =>
+      match o1 with
+      | none => ok Receipt.Capacity
+      | some b =>
+        match r with
+        | core.result.Result.Ok paid => ok (Receipt.Filled a b g want paid)
+        | core.result.Result.Err _ => ok Receipt.Capacity
+
+/-- [ledger::execute]:
+    Source: 'crates/ledger/src/lib.rs', lines 302:0-313:1 -/
+def execute
+  (x : Std.U64) (y : Std.U64) (fee : Std.U64) (order : Order) :
+  Result Receipt
+  := do
+  match order with
+  | Order.Input g min =>
+    let s ← swap_input x y g fee min
+    match s with
+    | Swap.Invalid => ok Receipt.Invalid
+    | Swap.Capacity => ok Receipt.Capacity
+    | Swap.Dust => ok Receipt.Dust
+    | Swap.Slippage => ok Receipt.Slippage
+    | Swap.Filled a b out paid => ok (Receipt.Filled a b g out paid)
+  | Order.Output w max => settle_output x y w fee max
+
+/-- [ledger::trade]:
+    Source: 'crates/ledger/src/lib.rs', lines 316:0-324:1
+    Visibility: public -/
+def trade
+  (x : Std.U64) (y : Std.U64) (fee : Std.U64) (side : Side) (order : Order) :
+  Result Receipt
+  := do
+  match side with
+  | Side.X => execute x y fee order
+  | Side.Y =>
+    let r ← execute y x fee order
+    match r with
+    | Receipt.Invalid => ok Receipt.Invalid
+    | Receipt.Capacity => ok Receipt.Capacity
+    | Receipt.Slippage => ok Receipt.Slippage
+    | Receipt.Dust => ok Receipt.Dust
+    | Receipt.Filled a b g out paid => ok (Receipt.Filled b a g out paid)
+
 end Ledger

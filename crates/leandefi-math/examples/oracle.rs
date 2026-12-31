@@ -15,6 +15,11 @@ fn main() {
         let line = line.expect("read case");
         let mut fields = line.split_whitespace();
         let op = fields.next().expect("operation");
+        if op == "unsigned" {
+            let signed = fields.next().unwrap().parse::<i128>().unwrap();
+            println!("{}", encode(leandefi_math::unsigned(signed)));
+            continue;
+        }
         let mut next = || fields.next().unwrap().parse::<u64>().unwrap();
         let (x, y, d, up) = (next(), next(), next(), next());
         let round = if up == 0 { Round::Down } else { Round::Up };

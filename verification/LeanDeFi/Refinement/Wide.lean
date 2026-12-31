@@ -15,6 +15,8 @@ def Delivers (p : Result (core.result.Result U64 Ledger.Error)) : Outcome → Pr
   | .overflow => p = ok (.Err .Overflow)
   | .zeroDivisor => p = ok (.Err .ZeroDivisor)
   | .invalidRate => p = ok (.Err .InvalidRate)
+  | .invalidScale => p = ok (.Err .InvalidScale)
+  | .negative => p = ok (.Err .Negative)
 
 /-- Zero extension is exact across the two unsigned widths. -/
 theorem widen_exact (a : U64) : (UScalar.cast .U128 a).val = a.val :=

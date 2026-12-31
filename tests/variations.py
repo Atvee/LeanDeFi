@@ -11,6 +11,8 @@ for old, new, test in [
     ("balance.checked_sub(amount)", "Some(balance.saturating_sub(amount))", "boundary_cases"),
     ("q.checked_add(1)", "q.checked_add(2)", "rounding_sandwich"),
     ("if r == 0 {", "if r != 0 {", "rounding_sandwich"),
+    ("Receipt::Filled(b, a, g, out, paid)", "Receipt::Filled(b, a, out, g, paid)",
+     "exact_output_retains_discrete_surplus_in_both_directions"),
 ]:
     with TemporaryDirectory() as tmp:
         work = Path(tmp)

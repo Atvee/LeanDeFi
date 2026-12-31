@@ -4,27 +4,8 @@
 
 pub use ledger::{
     bps, ceil_div, credit, debit, fixed_div, fixed_mul, issue, mul_div, narrow, percent, product,
-    quotient, transfer, Amount, Error, Round, SCALE,
+    quotient, rescale, transfer, unsigned, Amount, Error, Round, SCALE,
 };
-
-pub fn unsigned(x: i128) -> Amount {
-    narrow(u128::try_from(x).map_err(|_| Error::Negative)?)
-}
-
-/// Decimal counts are restricted to 0..=19. The largest factor fits in u64.
-pub fn rescale(value: u64, from: u8, to: u8, round: Round) -> Amount {
-    if from > 19 || to > 19 {
-        return Err(Error::InvalidScale);
-    }
-    let factor = 10_u64
-        .checked_pow(u32::from(from.abs_diff(to)))
-        .ok_or(Error::InvalidScale)?;
-    if to >= from {
-        product(value, factor).ok_or(Error::Overflow)
-    } else {
-        mul_div(value, 1, factor, round)
-    }
-}
 
 #[cfg(test)]
 mod tests {
