@@ -1,4 +1,6 @@
-# Experimental results
+# Initial experimental results
+
+See [widened arithmetic and swap pricing](wide-arithmetic.md) for the subsequent study.
 
 The measured baseline is [dae9e8c](https://github.com/Atvee/LeanDeFi/commit/dae9e8c108ebe2c6ced9ac0c0269c893fd3712fc) on 31 December 2026. [Both CI jobs passed](https://github.com/Atvee/LeanDeFi/actions/runs/52940269546). The [extracted log data](evidence/dae9e8c.json) preserve the test names, theorem dependencies, versions and timing samples.
 

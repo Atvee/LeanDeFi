@@ -24,6 +24,12 @@ The proposition `Refines p spec` depends on a concrete program and a mathematica
 ## Exercises for a research review
 
 1. Explain why setting the output to zero preserves the product inequality yet violates exact quotation. Identify which theorem rules it out.
-2. Use two input units and a 7,500 bps fee to explain why net input becomes zero. Contrast kernel success with a wrapper dust error.
+2. Use two input units and a 7,500 bps fee to explain why net input becomes zero. Explain why the reserve calculation alone could succeed while the exact-input policy returns dust.
 3. Try a share ratio of 10 to 3. Explain why withdrawing 9 assets is rejected even though assets are sufficient.
-4. Show which inequality in the swap history needs the reserve cap. Propose a widened equivalent and identify which new Rust casts would need translation.
+4. Explain why `x + gross` needs a range check while `y × net` can always be calculated in the larger register. With $x=2$, $y=2^{64}-1$ and $g=e=2$, work through the old and new implementations.
+
+## Trace one exact-output order
+
+For $x=y=100$, a request for 8 output units at 30 bps needs 9 effective input units and 10 gross. With 9 gross, only 8 effective units reach pricing. The floor of $800/108$ is 7. With 10 gross the output is the floor of $900/109$, which is 8. A spending limit of 9 must reject. Try `cargo test --locked -p ledger inverse_limits_and_overflow` and read the [inverse pricing proof](../verification/LeanDeFi/AMM/Inverse.lean). Its crucial step is a general equivalence between a bound on a ceiling quotient and a multiplication inequality.
+
+Use `python3 tests/quotes.py` to exercise both public pool directions with an independent reference. It computes a ceiling on the remaining reserve and solves inverse pricing by binary search. A reported mismatch contains the full input row. Feed it to `cargo run --locked -q -p leandefi-amm --example quotes`, for instance with `printf 'out X 100 100 30 8 10\n' | cargo run --locked -q -p leandefi-amm --example quotes`. The seven result columns are X, Y, shares, fee rate, gross input, output and retained fee.

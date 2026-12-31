@@ -344,10 +344,17 @@
     "specification": "costSpec(x,y,w,fee,maximum)",
     "source": "crates/ledger/src/lib.rs",
     "preconditions": "0 < w < y, fee < 10000, required input fits and ≤ maximum",
-    "theorems": [],
-    "method": "Rust integration tests and independent binary search",
-    "assumptions": "Synthetic units. Positive input reserve for economic interpretation.",
-    "status": "tested",
+    "theorems": [
+      "LeanDeFi.exact_cost_refines",
+      "LeanDeFi.exact_cost_minimal",
+      "LeanDeFi.divide_up",
+      "LeanDeFi.inverse_quote_iff",
+      "LeanDeFi.inverse_feasible",
+      "LeanDeFi.gross_covers_net"
+    ],
+    "method": "Charon → Aeneas → Lean, total price outcomes and conditional minimality",
+    "assumptions": "Pinned extraction and scalar semantics. Minimality assumes x > 0, 0 < w < y and fee < 10000.",
+    "status": "implementation_refinement_proved",
     "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
     "tests": [
       "crates/ledger/tests/ledger.rs",
@@ -443,12 +450,13 @@
     "theorems": [
       "LeanDeFi.inverse_quote_iff",
       "LeanDeFi.inverse_feasible",
-      "LeanDeFi.roundUp_le_iff"
+      "LeanDeFi.roundUp_le_iff",
+      "LeanDeFi.exact_cost_minimal"
     ],
     "method": "Rust integration tests",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "Rust inversion, maximum input and retained surplus are tested. Separate inverse pricing theorem over naturals.",
+    "limitations": "The cost kernel proves price and maximum. Pool orientation, forward check and retention of discrete surplus are tested.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py"
