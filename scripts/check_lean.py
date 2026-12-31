@@ -21,6 +21,7 @@ modules = [
     "LeanDeFi/Generated/Ledger",
     "LeanDeFi/Specifications/Wide",
     "LeanDeFi/Refinement/Wide",
+    "LeanDeFi/Refinement/Conversions",
     "LeanDeFi/Refinement/Ledger",
     "LeanDeFi/Refinement/Transfer",
     "LeanDeFi/AMM/Refinement",

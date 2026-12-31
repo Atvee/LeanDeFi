@@ -331,4 +331,55 @@ def exact_cost
               | core.result.Result.Err _ => ok Cost.Capacity
             | core.result.Result.Err _ => ok Cost.Capacity
 
+/-- [ledger::unsigned]:
+    Source: 'crates/ledger/src/lib.rs', lines 219:0-225:1
+    Visibility: public -/
+def unsigned (x : Std.I128) : Result (core.result.Result Std.U64 Error) := do
+  if x < 0#i128
+  then ok (core.result.Result.Err Error.Negative)
+  else let i ← lift (IScalar.hcast .U128 x)
+       narrow i
+
+/-- [ledger::power10]:
+    Source: 'crates/ledger/src/lib.rs', lines 228:0-251:1 -/
+def power10 (places : Std.U8) : Result Std.U64 := do
+  match places with
+  | 0#uscalar => ok 1#u64
+  | 1#uscalar => ok 10#u64
+  | 2#uscalar => ok 100#u64
+  | 3#uscalar => ok 1000#u64
+  | 4#uscalar => ok 10000#u64
+  | 5#uscalar => ok 100000#u64
+  | 6#uscalar => ok 1000000#u64
+  | 7#uscalar => ok 10000000#u64
+  | 8#uscalar => ok 100000000#u64
+  | 9#uscalar => ok 1000000000#u64
+  | 10#uscalar => ok 10000000000#u64
+  | 11#uscalar => ok 100000000000#u64
+  | 12#uscalar => ok 1000000000000#u64
+  | 13#uscalar => ok 10000000000000#u64
+  | 14#uscalar => ok 100000000000000#u64
+  | 15#uscalar => ok 1000000000000000#u64
+  | 16#uscalar => ok 10000000000000000#u64
+  | 17#uscalar => ok 100000000000000000#u64
+  | 18#uscalar => ok 1000000000000000000#u64
+  | _ => ok 10000000000000000000#u64
+
+/-- [ledger::rescale]:
+    Source: 'crates/ledger/src/lib.rs', lines 254:0-262:1
+    Visibility: public -/
+def rescale
+  (value : Std.U64) («from» : Std.U8) («to» : Std.U8) (round : Round) :
+  Result (core.result.Result Std.U64 Error)
+  := do
+  if «from» > 19#u8
+  then ok (core.result.Result.Err Error.InvalidScale)
+  else
+    if «to» > 19#u8
+    then ok (core.result.Result.Err Error.InvalidScale)
+    else
+      let i ← power10 «to»
+      let i1 ← power10 «from»
+      mul_div value i i1 round
+
 end Ledger
