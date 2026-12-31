@@ -7,7 +7,7 @@ export CARGO_BUILD_JOBS ?= 2
 setup:
 	$(PYTHON) scripts/setup.py --extract-only
 	$(MAKE) translate
-	cd verification && elan toolchain install "$(cat lean-toolchain)"
+	elan toolchain install "$(shell cat verification/lean-toolchain)"
 	$(MAKE) cache
 
 translate:
