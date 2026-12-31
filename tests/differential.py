@@ -13,6 +13,8 @@ EDGE = [0, 1, 2, 3, 10, 100, 10_000, SCALE, 2**32, 2**63, MAX - 1, MAX]
 
 
 def reference(op, x, y, d, up):
+    if op == "unsigned":
+        return "Negative" if x < 0 else "Overflow" if x > MAX else str(x)
     if op == "move":
         return f"{x-d},{y+d}" if d <= x and y + d <= MAX else "Rejected"
     if op == "scale" and max(y, d) > 19:
@@ -42,6 +44,10 @@ def reference(op, x, y, d, up):
 
 def cases():
     rng = random.Random(SEED)
+    for x in [-(2**127), -MAX, -1, 0, 1, MAX - 1, MAX, MAX + 1, 2**127 - 1]:
+        yield "unsigned", x, 0, 0, 0
+    for x, src, dst, up in product(EDGE, [*range(21), 255], [*range(21), 255], (0, 1)):
+        yield "scale", x, src, dst, up
     for x, y in product(EDGE, repeat=2):
         for op in ("add", "sub", "mul", "div"):
             yield op, x, y, 0, 0

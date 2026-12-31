@@ -214,3 +214,49 @@ pub fn exact_cost(x: u64, y: u64, want: u64, fee: u64, maximum: u64) -> Cost {
         _ => Cost::Invalid,
     }
 }
+
+/// Signed amounts must be nonnegative before interpreting their bits as unsigned.
+pub fn unsigned(x: i128) -> Amount {
+    if x < 0 {
+        Err(Error::Negative)
+    } else {
+        narrow(x as u128)
+    }
+}
+
+// Private. The caller bounds both exponents before the lookup.
+fn power10(places: u8) -> u64 {
+    match places {
+        0 => 1,
+        1 => 10,
+        2 => 100,
+        3 => 1_000,
+        4 => 10_000,
+        5 => 100_000,
+        6 => 1_000_000,
+        7 => 10_000_000,
+        8 => 100_000_000,
+        9 => 1_000_000_000,
+        10 => 10_000_000_000,
+        11 => 100_000_000_000,
+        12 => 1_000_000_000_000,
+        13 => 10_000_000_000_000,
+        14 => 100_000_000_000_000,
+        15 => 1_000_000_000_000_000,
+        16 => 10_000_000_000_000_000,
+        17 => 100_000_000_000_000_000,
+        18 => 1_000_000_000_000_000_000,
+        _ => 10_000_000_000_000_000_000,
+    }
+}
+
+/// Convert decimal counts in 0..=19, rounding once at the target precision.
+pub fn rescale(value: u64, from: u8, to: u8, round: Round) -> Amount {
+    if from > 19 {
+        return Err(Error::InvalidScale);
+    }
+    if to > 19 {
+        return Err(Error::InvalidScale);
+    }
+    mul_div(value, power10(to), power10(from), round)
+}

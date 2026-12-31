@@ -9,6 +9,8 @@ inductive Outcome where
   | overflow
   | zeroDivisor
   | invalidRate
+  | invalidScale
+  | negative
   deriving DecidableEq
 
 def bounded (n : Nat) : Outcome :=
@@ -21,5 +23,14 @@ def mulDivSpec (a b d : Nat) (up : Bool) : Outcome :=
 
 def rateSpec (n r base : Nat) (up : Bool) : Outcome :=
   if base < r then .invalidRate else mulDivSpec n r base up
+
+def unsignedSpec (x : Int) : Outcome :=
+  if x < 0 then .negative else bounded x.toNat
+
+/-- Convert the unit in a single rational operation. Only the final value rounds. -/
+def rescaleSpec (v src dst : Nat) (up : Bool) : Outcome :=
+  if 19 < src then .invalidScale
+  else if 19 < dst then .invalidScale
+  else mulDivSpec v (10 ^ dst) (10 ^ src) up
 
 end LeanDeFi

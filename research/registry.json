@@ -230,10 +230,10 @@
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "rescale",
     "specification": "fit(round(a×10^to/10^from))",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "both exponents ≤ 19 and result fits",
     "theorems": [
       "LeanDeFi.scale_round_trip"
@@ -241,9 +241,10 @@
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
+    "limitations": "Awaiting generated-code proof for this revision.",
     "tests": [
-      "tests/differential.py"
+      "tests/differential.py",
+      "crates/ledger/tests/conversions.rs"
     ],
     "coverage": null
   },
@@ -267,18 +268,19 @@
     "coverage": null
   },
   {
-    "component": "leandefi-math",
+    "component": "ledger",
     "rust_function": "unsigned",
     "specification": "fit(x) if x ≥ 0",
-    "source": "crates/leandefi-math/src/lib.rs",
+    "source": "crates/ledger/src/lib.rs",
     "preconditions": "i128 input in u64 range",
     "theorems": [],
     "method": "Rust unit, property or differential checks",
     "assumptions": "Synthetic units. Exact integer inputs.",
     "status": "tested",
-    "limitations": "The conversion wrapper is tested. The underlying narrow or mul_div operation has its own contract.",
+    "limitations": "Awaiting generated-code proof for this revision.",
     "tests": [
-      "crates/leandefi-math/src/lib.rs"
+      "tests/differential.py",
+      "crates/ledger/tests/conversions.rs"
     ],
     "coverage": null
   },
