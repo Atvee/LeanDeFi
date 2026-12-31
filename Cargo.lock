@@ -18,5 +18,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "leandefi-vault"
+version = "0.1.0"
+dependencies = [
+ "leandefi-math",
+]
+
+[[package]]
 name = "ledger"
 version = "0.1.0"

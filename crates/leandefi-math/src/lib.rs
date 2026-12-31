@@ -2,7 +2,7 @@
 #![forbid(unsafe_code)]
 //! Token amounts in smallest units. All inexact operations take a rounding direction.
 
-pub use ledger::{credit, debit, product, quotient, transfer};
+pub use ledger::{credit, debit, issue, product, quotient, transfer};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {

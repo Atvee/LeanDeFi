@@ -44,3 +44,11 @@ pub fn swap_core(x: u64, y: u64, gross: u64, net: u64) -> Option<(u64, u64)> {
         _ => None,
     }
 }
+
+/// Apply a pair of positive or zero deltas without committing a partial issue.
+pub fn issue(assets: u64, shares: u64, da: u64, ds: u64) -> Option<(u64, u64)> {
+    match (credit(assets, da), credit(shares, ds)) {
+        (Some(a), Some(s)) => Some((a, s)),
+        _ => None,
+    }
+}

@@ -55,4 +55,15 @@ theorem quote_mono (x y a b : Nat) (hx : 0 < x) (hy : 0 < y) (hab : a ≤ b) :
   nlinarith only [h, hdiff, congrArg (fun k => y * k) eq,
     congrArg (fun k => quote x y a * k) eq]
 
+/-- Retaining the fractional part in the pool implements a ceiling fee. -/
+theorem fee_rounding (g f : Nat) (hf : f ≤ 10000) :
+    g * f ≤ (g - netInput g f) * 10000 ∧
+    (g - netInput g f) * 10000 < g * f + 10000 := by
+  have total : g * (10000 - f) + g * f = g * 10000 := by
+    rw [← Nat.mul_add, Nat.sub_add_cancel hf]
+  have h := floor_bounds (g * (10000 - f)) 10000 (by decide)
+  have hn := net_le g f
+  unfold netInput at hn ⊢
+  omega
+
 end LeanDeFi

@@ -19,6 +19,7 @@ modules = [
     "LeanDeFi/Refinement/Ledger",
     "LeanDeFi/Refinement/Transfer",
     "LeanDeFi/AMM/Refinement",
+    "LeanDeFi/Vault/Accounting",
     "LeanDeFi",
 ]
 failed = False

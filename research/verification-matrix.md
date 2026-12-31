@@ -18,11 +18,17 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | leandefi-math | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | tested | — |
 | leandefi-math | `narrow` | fit(x) | u128 input fits u64 | tested | — |
 | leandefi-math | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
-| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, ye and x+g fit | tested | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines` |
-| leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | implemented | — |
-| leandefi-amm | `state` | (x,y,supply,fee) | valid pool | implemented | — |
-| leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | implemented | `quote_error`, `quote_mono`, `product_nondecreasing` |
-| leandefi-amm | `swap` | apply quote if out≥minimum | valid quote and limit | implemented | `quote_error`, `quote_mono`, `product_nondecreasing` |
-| leandefi-amm | `exact_out` | g=ceil(10000 ceil(xw/(y−w))/(10000−fee)) | 0<w<y, cost≤maximum, capacity | implemented | — |
-| leandefi-amm | `deposit` | charge ceil(reserve×mint/supply) per leg | positive mint, caps and limits | implemented | — |
-| leandefi-amm | `withdraw` | release floor(reserve×burn/supply) per leg | 0<burn<supply, both releases positive | implemented | — |
+| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, ye and x+g fit | implementation_refinement_proved | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines` |
+| leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | tested | — |
+| leandefi-amm | `state` | (x,y,supply,fee) | valid pool | tested | — |
+| leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding` |
+| leandefi-amm | `swap` | apply quote if out≥minimum | valid quote and limit | tested | `quote_error`, `quote_mono`, `product_nondecreasing` |
+| leandefi-amm | `exact_out` | g=ceil(10000 ceil(xw/(y−w))/(10000−fee)) | 0<w<y, cost≤maximum, capacity | tested | — |
+| leandefi-amm | `deposit` | charge ceil(reserve×mint/supply) per leg | positive mint, caps and limits | tested | `mint_no_dilution` |
+| leandefi-amm | `withdraw` | release floor(reserve×burn/supply) per leg | 0<burn<supply, both releases positive | tested | — |
+| ledger | `issue` | (a+da,s+ds) or reject both | both sums fit | implemented | `issue_refines`, `issue_positive` |
+| leandefi-vault | `from_totals` | empty iff both totals zero | both zero or both positive | implemented | `convert_empty` |
+| leandefi-vault | `totals` | (assets,shares) | valid snapshot | implemented | — |
+| leandefi-vault | `to_assets` | round(shares×A/S) | 1:1 empty, otherwise result fits | implemented | `convert_monotone`, `floor_bounds`, `ceil_bounds` |
+| leandefi-vault | `to_shares` | round(assets×S/A) | 1:1 empty, otherwise result fits | implemented | `convert_monotone`, `floor_bounds`, `ceil_bounds` |
+| leandefi-vault | `apply` | deposit and redeem down, mint and withdraw up | amounts positive, valid resulting totals | implemented | `deposit_redeem_bound`, `issue_refines`, `mint_no_dilution` |

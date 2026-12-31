@@ -22,21 +22,21 @@ theorem swap_core_refines (x y g e : U64)
       a.val = x.val + g.val ∧ b.val = y.val - quote x.val y.val e.val ∧
       0 < a.val ∧ 0 < b.val ∧ x.val * y.val ≤ a.val * b.val := by
   have hd := credit_refines x e
-  rw [creditSpec, fit, if_pos (by omega : x.val + e.val ≤ limit)] at hd
+  rw [creditSpec, fit, ite_eq_left (by omega : x.val + e.val ≤ limit)] at hd
   obtain ⟨den, hden, ed⟩ := accepted hd
   have hm := product_refines y e
-  rw [productSpec, fit, if_pos hp] at hm
+  rw [productSpec, fit, ite_eq_left hp] at hm
   obtain ⟨num, hnum, en⟩ := accepted hm
   have hq := quotient_refines num den
-  rw [floorSpec, if_neg (by omega : den.val ≠ 0), ed, en] at hq
+  rw [floorSpec, ite_eq_right (by omega : den.val ≠ 0), ed, en] at hq
   obtain ⟨out, hout, eo⟩ := accepted hq
   change out.val = quote x.val y.val e.val at eo
   have hl := quote_lt x.val y.val e.val hx hy
   have hc := credit_refines x g
-  rw [creditSpec, fit, if_pos hg] at hc
+  rw [creditSpec, fit, ite_eq_left hg] at hc
   obtain ⟨a, ha, ea⟩ := accepted hc
   have hb := debit_refines y out
-  rw [debitSpec, if_pos (by omega : out.val ≤ y.val), eo] at hb
+  rw [debitSpec, ite_eq_left (by omega : out.val ≤ y.val), eo] at hb
   obtain ⟨b, hsub, eb⟩ := accepted hb
   refine ⟨a, b, ?_, ea, eb, by omega, by omega, ?_⟩
   · simp [Ledger.swap_core, hden, hnum, hout, ha, hsub]
