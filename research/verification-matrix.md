@@ -9,16 +9,17 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | ledger | `product` | fit(a×b) | product ≤ 2^64−1 | implementation_refinement_proved | `product_refines` |
 | ledger | `quotient` | floor(a/b) for b > 0 | b ≠ 0 | implementation_refinement_proved | `quotient_refines`, `quotient_bound`, `floor_bounds`, `floor_rational`, `monotone_floor` |
 | ledger | `transfer` | (a−n,b+n) or reject both | n ≤ a, b+n ≤ 2^64−1 | implementation_refinement_proved | `transfer_refines`, `rejected_iff`, `step_total`, `step_refines`, `post_valid`, `history_valid`, `trace_valid` |
-| ledger | `mul_div` | fit(round(ab/d)) | d > 0 and rounded result fits | tested | `floor_bounds`, `ceil_bounds`, `exact_when_divisible`, `wide_product_fits` |
-| ledger | `ceil_div` | fit(ceil(a/d)) | d > 0 | tested | `ceil_bounds` |
-| ledger | `fixed_mul` | fit(round(ab/10^9)) | result fits | tested | — |
-| ledger | `fixed_div` | fit(round(a×10^9/b)) | b > 0 and result fits | tested | — |
-| ledger | `percent` | round(a×p/100) | p ≤ 100 | tested | — |
-| ledger | `bps` | round(a×p/10000) | p ≤ 10000 | tested | — |
+| ledger | `mul_div` | fit(round(ab/d)) | d > 0 and rounded result fits | implementation_refinement_proved | `mul_div_refines`, `floor_bounds`, `ceil_bounds`, `exact_when_divisible`, `wide_product_fits`, `widen_exact`, `widened_product`, `divrem_agree`, `finish_refines` |
+| ledger | `ceil_div` | fit(ceil(a/d)) | d > 0 | implementation_refinement_proved | `ceil_div_refines`, `ceil_bounds` |
+| ledger | `fixed_mul` | fit(round(ab/10^9)) | result fits | implementation_refinement_proved | `fixed_mul_refines` |
+| ledger | `fixed_div` | fit(round(a×10^9/b)) | b > 0 and result fits | implementation_refinement_proved | `fixed_div_refines` |
+| ledger | `percent` | round(a×p/100) | p ≤ 100 | implementation_refinement_proved | `percent_refines` |
+| ledger | `bps` | round(a×p/10000) | p ≤ 10000 | implementation_refinement_proved | `bps_refines` |
 | leandefi-math | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | tested | `scale_round_trip` |
-| ledger | `narrow` | fit(x) | u128 input fits u64 | tested | — |
+| ledger | `narrow` | fit(x) | u128 input fits u64 | implementation_refinement_proved | `narrow_refines` |
 | leandefi-math | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
-| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, ye and x+g fit | implementation_refinement_proved | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines`, `pool_step_valid`, `pool_history` |
+| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, x+g fits | tested | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted` |
+| ledger | `swap_input` | inputSpec(x,y,g,fee,minimum) | positive reserves, fee < 10000, sum fits, output positive and ≥ minimum | tested | `fee_rounding` |
 | leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | tested | — |
 | leandefi-amm | `state` | (x,y,supply,fee) | valid pool | tested | — |
 | leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding` |

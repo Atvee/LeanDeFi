@@ -44,5 +44,18 @@ fn swap_edges() {
     assert_eq!(ledger::swap_core(100, 100, 10, 10), Some((110, 91)));
     assert_eq!(ledger::swap_core(0, 100, 0, 0), None);
     assert_eq!(ledger::swap_core(u64::MAX, 1, 1, 0), None);
-    assert_eq!(ledger::swap_core(1, u64::MAX, 2, 2), None);
+    let m = u64::MAX;
+    assert_eq!(ledger::swap_core(1, m, 2, 2), Some((3, m / 3)));
+}
+
+#[test]
+fn fee_and_minimum_policy() {
+    use ledger::{swap_input, Swap::*};
+    let m = u64::MAX;
+    assert_eq!(swap_input(m, 100, 1, 10_000, 1), Invalid);
+    assert_eq!(swap_input(m, 100, 1, 9_999, 1), Capacity);
+    assert_eq!(swap_input(m, 100, 0, 0, 1), Dust);
+    assert_eq!(swap_input(100, 100, 1, 1, 1), Dust);
+    assert_eq!(swap_input(100, 100, 10, 30, 9), Slippage);
+    assert_eq!(swap_input(100, 100, 10, 30, 8), Filled(110, 92, 8, 1));
 }

@@ -33,15 +33,15 @@ pub fn transfer(src: u64, dst: u64, amount: u64) -> Option<(u64, u64)> {
 /// Internal swap arithmetic for already validated reserves and fee-adjusted input.
 /// Protocol policies (direction, fee selection, dust and capacity) belong to the caller.
 pub fn swap_core(x: u64, y: u64, gross: u64, net: u64) -> Option<(u64, u64)> {
-    match (credit(x, net), product(y, net)) {
-        (Some(d), Some(p)) => match quotient(p, d) {
-            Some(out) => match (credit(x, gross), debit(y, out)) {
+    match credit(x, net) {
+        Some(d) => match mul_div(y, net, d, Round::Down) {
+            Ok(out) => match (credit(x, gross), debit(y, out)) {
                 (Some(a), Some(b)) => Some((a, b)),
                 _ => None,
             },
-            None => None,
+            Err(_) => None,
         },
-        _ => None,
+        None => None,
     }
 }
 
@@ -135,4 +135,44 @@ pub fn fixed_mul(a: u64, b: u64, round: Round) -> Amount {
 
 pub fn fixed_div(a: u64, b: u64, round: Round) -> Amount {
     mul_div(a, SCALE, b, round)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Swap {
+    Invalid,
+    Capacity,
+    Dust,
+    Slippage,
+    /// Next input reserve, next output reserve, output amount and retained fee.
+    Filled(u64, u64, u64, u64),
+}
+
+fn settle_fill(a: u64, b: u64, out: u64, paid: u64, minimum: u64) -> Swap {
+    if out == 0 {
+        Swap::Dust
+    } else if out < minimum {
+        Swap::Slippage
+    } else {
+        Swap::Filled(a, b, out, paid)
+    }
+}
+
+/// Exact-input transition on positive reserves with the input reserve first.
+pub fn swap_input(x: u64, y: u64, gross: u64, fee: u64, minimum: u64) -> Swap {
+    if fee >= 10_000 {
+        return Swap::Invalid;
+    }
+    match (credit(x, gross), debit(10_000, fee)) {
+        (Some(_), Some(factor)) => match bps(gross, factor, Round::Down) {
+            Ok(net) => match swap_core(x, y, gross, net) {
+                Some((a, b)) => match (debit(y, b), debit(gross, net)) {
+                    (Some(out), Some(paid)) => settle_fill(a, b, out, paid, minimum),
+                    _ => Swap::Invalid,
+                },
+                None => Swap::Capacity,
+            },
+            Err(_) => Swap::Invalid,
+        },
+        _ => Swap::Capacity,
+    }
 }

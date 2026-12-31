@@ -58,3 +58,39 @@ fn exact_output_is_minimal_across_fee_steps() {
         }
     }
 }
+
+#[test]
+fn full_width_quotes_match_the_complementary_reserve_formula() {
+    let large = [2, 1 << 32, 1 << 63, CAP - 1, CAP];
+    for x in large {
+        for y in large {
+            for fee in [0, 1, 30, 9_999] {
+                let pool = Pool::new(x, y, fee).unwrap();
+                for gross in [0, 1, 10_000, 1 << 32, CAP - x, CAP] {
+                    let result = pool.quote(Side::X, gross);
+                    if gross > CAP - x {
+                        assert_eq!(result, Err(Error::Capacity));
+                        continue;
+                    }
+                    let paid = (u128::from(gross) * u128::from(fee)).div_ceil(10_000);
+                    let den = u128::from(x) + u128::from(gross) - paid;
+                    let k = u128::from(x) * u128::from(y);
+                    let reserve = k.div_ceil(den);
+                    if reserve == u128::from(y) {
+                        assert_eq!(result, Err(Error::Dust));
+                        continue;
+                    }
+                    let fill = result.unwrap();
+                    let (a, b, s, f) = fill.pool.state();
+                    assert_eq!((a, s, f), (x + gross, x, fee));
+                    assert_eq!((u128::from(b), u128::from(fill.fee)), (reserve, paid));
+                    assert_eq!(b + fill.output, y);
+                    assert!(u128::from(a) * u128::from(b) >= k);
+                    assert_eq!(pool.swap(Side::X, gross, fill.output), Ok(fill));
+                    let high = fill.output + 1;
+                    assert_eq!(pool.swap(Side::X, gross, high), Err(Error::Slippage));
+                }
+            }
+        }
+    }
+}

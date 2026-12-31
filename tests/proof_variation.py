@@ -10,6 +10,7 @@ root = Path(__file__).resolve().parents[1]
 v = root / "verification"
 tools = root / ".tools/aeneas"
 
+
 def check(work, label, old, new, function, emitted, module, theorem, next_theorem, clue):
     for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]:
         shutil.copy2(root / name, work)
