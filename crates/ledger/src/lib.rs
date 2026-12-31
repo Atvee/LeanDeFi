@@ -29,3 +29,18 @@ pub fn transfer(src: u64, dst: u64, amount: u64) -> Option<(u64, u64)> {
         _ => None,
     }
 }
+
+/// Internal swap arithmetic for already validated reserves and fee-adjusted input.
+/// Protocol policies (direction, fee selection, dust and capacity) belong to the caller.
+pub fn swap_core(x: u64, y: u64, gross: u64, net: u64) -> Option<(u64, u64)> {
+    match (credit(x, net), product(y, net)) {
+        (Some(d), Some(p)) => match quotient(p, d) {
+            Some(out) => match (credit(x, gross), debit(y, out)) {
+                (Some(a), Some(b)) => Some((a, b)),
+                _ => None,
+            },
+            None => None,
+        },
+        _ => None,
+    }
+}

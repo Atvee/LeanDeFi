@@ -7,7 +7,12 @@ fn main() {
     let count = 1_000_000_u64;
     let start = Instant::now();
     for n in 0..count {
-        let q = mul_div(black_box(n), black_box(9997), black_box(10_000), Round::Down);
+        let q = mul_div(
+            black_box(n),
+            black_box(9997),
+            black_box(10_000),
+            Round::Down,
+        );
         black_box(q.unwrap());
     }
     let ns = start.elapsed().as_nanos();

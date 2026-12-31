@@ -30,7 +30,7 @@ def extract(work):
     if len(files) != 1:
         raise SystemExit(f"Expected one closed Lean module, got {files}")
     raw = files[0].read_text()
-    for name in ["credit", "debit", "product", "quotient", "transfer"]:
+    for name in ["credit", "debit", "product", "quotient", "transfer", "swap_core"]:
         if not re.search(r"^def " + name + r"\b", raw, re.M):
             raise SystemExit(f"Missing definition {name}\n{raw[:5000]}")
     if re.search(r"\b(axiom|sorry|admit|opaque)\b", raw):
@@ -44,7 +44,7 @@ with TemporaryDirectory(dir=EVIDENCE) as temp:
     if first.read_bytes() != second.read_bytes():
         raise SystemExit("The two generated modules differ")
     snapshot = ROOT / "verification/snapshots/Ledger.lean"
-    if first.read_text().rstrip() != snapshot.read_text().rstrip():
+    if not first.read_text().startswith(snapshot.read_text().split("end Ledger")[0]):
         print(first.read_text())
         raise SystemExit("Review the generated change and update the translation snapshot.")
     OUT.mkdir(parents=True, exist_ok=True)

@@ -18,3 +18,4 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | leandefi-math | `rescale` | fit(round(a×10^to/10^from)) | both exponents ≤ 19 and result fits | tested | — |
 | leandefi-math | `narrow` | fit(x) | u128 input fits u64 | tested | — |
 | leandefi-math | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
+| ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, ye and x+g fit | implemented | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing` |

@@ -253,5 +253,28 @@
       "crates/leandefi-math/src/lib.rs"
     ],
     "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "swap_core",
+    "specification": "(x+g, y−floor(ye/(x+e)))",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "x,y positive, e≤g, ye and x+g fit",
+    "theorems": [
+      "LeanDeFi.ideal_product",
+      "LeanDeFi.quote_lt",
+      "LeanDeFi.quote_mono",
+      "LeanDeFi.quote_error",
+      "LeanDeFi.net_le",
+      "LeanDeFi.product_nondecreasing"
+    ],
+    "method": "Rust boundary examples and Lean model",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implemented",
+    "limitations": "Only the arithmetic kernel is extracted. Fee policy and wrapper guards are separate.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs"
+    ],
+    "coverage": null
   }
 ]

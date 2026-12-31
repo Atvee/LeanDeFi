@@ -38,3 +38,11 @@ fn histories_conserve_the_full_issuance() {
         s = (s.1, s.0);
     }
 }
+
+#[test]
+fn swap_edges() {
+    assert_eq!(ledger::swap_core(100, 100, 10, 10), Some((110, 91)));
+    assert_eq!(ledger::swap_core(0, 100, 0, 0), None);
+    assert_eq!(ledger::swap_core(u64::MAX, 1, 1, 0), None);
+    assert_eq!(ledger::swap_core(1, u64::MAX, 2, 2), None);
+}
