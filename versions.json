@@ -1,0 +1,22 @@
+{
+  "rust": "1.85.1",
+  "aeneas": "f06cd91e15348b9f52dd41a932ba96f5c3cfbb95",
+  "charon": "bea3fcc27f625ee05ffe2a1acd1d761e8d2f32b9",
+  "charonRust": "nightly-2026-11-25",
+  "lean": "leanprover/lean4:v4.38.0-rc2",
+  "mathlib": "3b556f815b813d7d43e156c4ffc2c07abb413ce0",
+  "aeneasRelease": {
+    "tag": "nightly-2026.12.31-f06cd91",
+    "assets": {
+      "aeneas-linux-aarch64.tar.gz": "3bc4226627d18f7dfbf400bd0edc0a9249a213f53571213f8500f07f01b628eb",
+      "aeneas-linux-x86_64.tar.gz": "e9972ba2e1ab3a93dc7fe93fe63b45a1e408c76436a005bed049377f5cb4511b",
+      "aeneas-macos-aarch64.tar.gz": "c0449fce719dcb5a5838a8bbd2909a5ecaf12cc1c6f9e01f4985f9d8c499516a"
+    }
+  },
+  "elanRelease": {
+    "tag": "v4.5.0",
+    "assets": {
+      "elan-x86_64-unknown-linux-gnu.tar.gz": "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4"
+    }
+  }
+}

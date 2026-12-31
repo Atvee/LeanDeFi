@@ -1,0 +1,7 @@
+/target/
+/.tools/
+/evidence/
+/verification/.lake/
+/verification/LeanDeFi/Generated/
+__pycache__/
+.DS_Store
