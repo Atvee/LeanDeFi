@@ -385,7 +385,14 @@
       "LeanDeFi.execute_refines",
       "LeanDeFi.cost_fields",
       "LeanDeFi.output_filled",
-      "LeanDeFi.fee_identity"
+      "LeanDeFi.fee_identity",
+      "LeanDeFi.execute_balances",
+      "LeanDeFi.execute_valid",
+      "LeanDeFi.commit_reverse",
+      "LeanDeFi.trade_valid",
+      "LeanDeFi.retained_view",
+      "LeanDeFi.trade_step_valid",
+      "LeanDeFi.trade_history"
     ],
     "method": "Charon → Aeneas → Lean, total receipt refinement on positive reserves",
     "assumptions": "Positive u64 reserves. Pinned extraction and exact transfers in indivisible units.",
@@ -394,7 +401,10 @@
     "tests": [
       "crates/ledger/tests/settlement.rs",
       "crates/leandefi-amm/tests/pool.rs",
-      "tests/quotes.py"
+      "tests/quotes.py",
+      "tests/variations.py",
+      "tests/proof_variation.py",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -474,7 +484,9 @@
     "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
-      "tests/quotes.py"
+      "tests/quotes.py",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -497,7 +509,9 @@
     "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
-      "tests/quotes.py"
+      "tests/quotes.py",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -515,7 +529,9 @@
     "status": "tested",
     "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },
@@ -533,7 +549,9 @@
     "status": "tested",
     "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "crates/leandefi-amm/examples/history.rs",
+      "tests/liquidity.py"
     ],
     "coverage": null
   },

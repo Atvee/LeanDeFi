@@ -23,6 +23,7 @@ test:
 	cargo test --workspace --locked
 	$(PYTHON) tests/differential.py
 	$(PYTHON) tests/quotes.py
+	$(PYTHON) tests/liquidity.py
 
 fmt:
 	cargo fmt --all -- --check
