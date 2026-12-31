@@ -1,0 +1,257 @@
+[
+  {
+    "component": "ledger",
+    "rust_function": "credit",
+    "specification": "fit(a+b)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "sum ≤ 2^64−1",
+    "theorems": [
+      "LeanDeFi.credit_refines"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "debit",
+    "specification": "some(a−b) iff b ≤ a",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "b ≤ a",
+    "theorems": [
+      "LeanDeFi.debit_refines"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "product",
+    "specification": "fit(a×b)",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "product ≤ 2^64−1",
+    "theorems": [
+      "LeanDeFi.product_refines"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "quotient",
+    "specification": "floor(a/b) for b > 0",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "b ≠ 0",
+    "theorems": [
+      "LeanDeFi.quotient_refines",
+      "LeanDeFi.quotient_bound",
+      "LeanDeFi.floor_bounds",
+      "LeanDeFi.floor_rational",
+      "LeanDeFi.monotone_floor"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "ledger",
+    "rust_function": "transfer",
+    "specification": "(a−n,b+n) or reject both",
+    "source": "crates/ledger/src/lib.rs",
+    "preconditions": "n ≤ a, b+n ≤ 2^64−1",
+    "theorems": [
+      "LeanDeFi.transfer_refines",
+      "LeanDeFi.rejected_iff",
+      "LeanDeFi.step_total",
+      "LeanDeFi.step_refines",
+      "LeanDeFi.post_valid",
+      "LeanDeFi.history_valid",
+      "LeanDeFi.trace_valid"
+    ],
+    "method": "Charon → Aeneas → Lean and Rust tests",
+    "assumptions": "Synthetic units. Pinned Rust MIR extraction and Aeneas scalar models.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Excludes machine code, external transfers and participant identity.",
+    "tests": [
+      "crates/ledger/tests/ledger.rs",
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "mul_div",
+    "specification": "fit(round(ab/d))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "d > 0 and rounded result fits",
+    "theorems": [
+      "LeanDeFi.floor_bounds",
+      "LeanDeFi.ceil_bounds",
+      "LeanDeFi.exact_when_divisible"
+    ],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "ceil_div",
+    "specification": "fit(ceil(a/d))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "d > 0",
+    "theorems": [
+      "LeanDeFi.ceil_bounds"
+    ],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "crates/leandefi-math/src/lib.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "fixed_mul",
+    "specification": "fit(round(ab/10^9))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "result fits",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "fixed_div",
+    "specification": "fit(round(a×10^9/b))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "b > 0 and result fits",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "percent",
+    "specification": "round(a×p/100)",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "p ≤ 100",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "bps",
+    "specification": "round(a×p/10000)",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "p ≤ 10000",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "rescale",
+    "specification": "fit(round(a×10^to/10^from))",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "both exponents ≤ 19 and result fits",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "tests/differential.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "narrow",
+    "specification": "fit(x)",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "u128 input fits u64",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "crates/leandefi-math/src/lib.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "leandefi-math",
+    "rust_function": "unsigned",
+    "specification": "fit(x) if x ≥ 0",
+    "source": "crates/leandefi-math/src/lib.rs",
+    "preconditions": "i128 input in u64 range",
+    "theorems": [],
+    "method": "Rust unit, property or differential checks",
+    "assumptions": "Synthetic units. Exact integer inputs.",
+    "status": "tested",
+    "limitations": "Model lemmas, if listed, cover only ideal rounding. Rust widening and casts are tested separately.",
+    "tests": [
+      "crates/leandefi-math/src/lib.rs"
+    ],
+    "coverage": null
+  }
+]

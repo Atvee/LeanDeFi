@@ -1,0 +1,28 @@
+"""Run controlled arithmetic variations on temporary copies. Never edit the checkout."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import shutil
+import subprocess
+
+root = Path(__file__).resolve().parents[1]
+baseline = ["cargo", "test", "--locked", "--workspace", "--quiet"]
+subprocess.run(baseline, cwd=root, check=True)
+for old, new, test in [
+    ("balance.checked_sub(amount)", "Some(balance.saturating_sub(amount))", "boundary_cases"),
+    ("if round == Round::Up", "if round == Round::Down", "rounding_sandwich"),
+]:
+    with TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]:
+            shutil.copy2(root / name, work)
+        shutil.copytree(root / "crates", work / "crates")
+        hits = [p for p in work.glob("crates/*/src/lib.rs") if old in p.read_text()]
+        if len(hits) != 1 or hits[0].read_text().count(old) != 1:
+            raise SystemExit("Variation did not identify exactly one site")
+        hits[0].write_text(hits[0].read_text().replace(old, new))
+        subprocess.run(baseline + ["--no-run"], cwd=work, check=True)
+        result = subprocess.run(["cargo", "test", "--locked", "--workspace", test],
+                                cwd=work, text=True, capture_output=True)
+        if result.returncode == 0 or f"{test} ... FAILED" not in result.stdout:
+            raise SystemExit(f"Unexpected outcome: {result.stdout} {result.stderr}")
+        print(f"{test} rejected {new}")

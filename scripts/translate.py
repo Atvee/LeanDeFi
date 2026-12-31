@@ -43,6 +43,10 @@ with TemporaryDirectory(dir=EVIDENCE) as temp:
     second, _ = extract(Path(temp) / "second")
     if first.read_bytes() != second.read_bytes():
         raise SystemExit("The two generated modules differ")
+    snapshot = ROOT / "verification/snapshots/Ledger.lean"
+    if first.read_text().rstrip() != snapshot.read_text().rstrip():
+        print(first.read_text())
+        raise SystemExit("Review the generated change and update the translation snapshot.")
     OUT.mkdir(parents=True, exist_ok=True)
     dst = OUT / "Ledger.lean"
     shutil.copyfile(first, dst)

@@ -21,7 +21,8 @@ theorem post_valid {s : Nat × Nat} {issued : Nat} (h : Valid issued s) (n : Nat
 theorem rejected_iff (s : Nat × Nat) (n : Nat) :
     moveSpec s n = none ↔ s.1 < n ∨ limit < s.2 + n := by
   unfold moveSpec
-  split <;> simp_all <;> omega
+  split <;> simp_all
+  omega
 
 /-- Left fold makes a rejected request a no-op. -/
 theorem history_valid {issued : Nat} (ns : List Nat) {s : Nat × Nat}

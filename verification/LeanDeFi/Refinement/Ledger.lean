@@ -14,7 +14,7 @@ def Refines (program : Result (Option U64)) (spec : Option Nat) : Prop :=
 theorem debit_refines (a b : U64) :
     Refines (Ledger.debit a b) (debitSpec a.val b.val) := by
   refine ⟨U64.checked_sub a b, ?_, ?_⟩
-  · simp [Ledger.debit, lift]
+  · simp [Ledger.debit]
   have h := U64.checked_sub_bv_spec a b
   cases e : U64.checked_sub a b with
   | none =>
@@ -30,7 +30,7 @@ theorem debit_refines (a b : U64) :
 theorem credit_refines (a b : U64) :
     Refines (Ledger.credit a b) (creditSpec a.val b.val) := by
   refine ⟨U64.checked_add a b, ?_, ?_⟩
-  · simp [Ledger.credit, lift]
+  · simp [Ledger.credit]
   have h := U64.checked_add_bv_spec a b
   cases e : U64.checked_add a b with
   | none =>
@@ -46,7 +46,7 @@ theorem credit_refines (a b : U64) :
 theorem product_refines (a b : U64) :
     Refines (Ledger.product a b) (productSpec a.val b.val) := by
   refine ⟨U64.checked_mul a b, ?_, ?_⟩
-  · simp [Ledger.product, lift]
+  · simp [Ledger.product]
   have h := U64.checked_mul_bv_spec a b
   cases e : U64.checked_mul a b with
   | none =>
@@ -62,7 +62,7 @@ theorem product_refines (a b : U64) :
 theorem quotient_refines (a b : U64) :
     Refines (Ledger.quotient a b) (floorSpec a.val b.val) := by
   refine ⟨U64.checked_div a b, ?_, ?_⟩
-  · simp [Ledger.quotient, lift]
+  · simp [Ledger.quotient]
   have h := U64.checked_div_bv_spec a b
   cases e : U64.checked_div a b with
   | none =>

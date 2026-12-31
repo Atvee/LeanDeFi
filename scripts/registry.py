@@ -1,0 +1,60 @@
+"""Validate the status registry against source, theorem names and optionally audit evidence."""
+import json
+from pathlib import Path
+import re
+import sys
+
+base = Path(__file__).resolve().parents[1]
+research = base / "research"
+rows = json.loads((research / "registry.json").read_text())
+entries = set()
+decls = {}
+for path in (base / "verification/LeanDeFi").rglob("*.lean"):
+    if "Generated" not in path.parts:
+        for name in re.findall(r"^theorem\s+(\w+)", path.read_text(), re.M):
+            decls["LeanDeFi." + name] = str(path.relative_to(base))
+matrix = [
+    "# Verification matrix", "",
+    "The status covers only the named Rust function. A model lemma alone does not grant implementation coverage. Full assumptions, tests and limits are in [registry.json](registry.json).",
+    "", "| Component | Rust function | Specification | Success condition | Status | Related theorems |",
+    "|---|---|---|---|---|---|",
+]
+for r in rows:
+    key = (r["component"], r["rust_function"])
+    if key in entries:
+        raise SystemExit(f"Duplicate {key}")
+    entries.add(key)
+    for k in ("method", "preconditions", "limitations", "specification", "assumptions", "tests"):
+        if not r[k]:
+            raise SystemExit(f"Empty field {key} {k}")
+    if r["status"] not in {"implemented", "tested", "implementation_refinement_proved", "partially_verified"}:
+        raise SystemExit(f"Unknown status for {key}")
+    if r["status"] == "implementation_refinement_proved":
+        if key[0] != "ledger" or "LeanDeFi." + key[1] + "_refines" not in r["theorems"]:
+            raise SystemExit(f"Unlinked claim {key}")
+    if not all((base / t).is_file() for t in r["tests"]):
+        raise SystemExit(f"Missing test source {key}")
+    for t in r["theorems"]:
+        if t not in decls:
+            raise SystemExit(f"Unknown theorem {t}")
+    if not re.search(r"pub fn " + re.escape(key[1]) + r"\b", (base / r["source"]).read_text()):
+        raise SystemExit(f"Missing Rust definition {key}")
+    names = ", ".join(f"`{x[9:]}`" for x in r["theorems"]) or "—"
+    matrix.append("| " + " | ".join([key[0], f"`{key[1]}`", r["specification"],
+                                      r["preconditions"], r["status"], names]) + " |")
+public = {(p.parents[1].name, fn) for p in base.glob("crates/*/src/lib.rs")
+          for fn in re.findall(r"pub fn (\w+)", p.read_text())}
+if entries != public:
+    raise SystemExit(f"Registry mismatch {entries ^ public}")
+if "--evidence" in sys.argv:
+    proofs = json.loads((base / "evidence/proofs.json").read_text())
+    if {k: r["file"] for k, r in proofs.items()} != decls:
+        raise SystemExit("The audit and theorem inventory disagree")
+matrix_path = research / "verification-matrix.md"
+expected = "\n".join(matrix) + "\n"
+if "--check" in sys.argv:
+    if matrix_path.read_text() != expected:
+        raise SystemExit("Regenerate matrix with python3 scripts/registry.py")
+else:
+    matrix_path.write_text(expected)
+print(f"{len(entries)} registered operations, {len(decls)} theorem declarations")
