@@ -284,4 +284,51 @@ def swap_input
               | some paid => settle_fill a b out paid minimum
         | core.result.Result.Err _ => ok Swap.Invalid
 
+/-- [ledger::Cost]
+    Source: 'crates/ledger/src/lib.rs', lines 181:0-186:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Cost where
+| Invalid : Cost
+| Capacity : Cost
+| Slippage : Cost
+| Gross : Std.U64 → Cost
+
+/-- [ledger::exact_cost]:
+    Source: 'crates/ledger/src/lib.rs', lines 190:0-216:1
+    Visibility: public -/
+def exact_cost
+  (x : Std.U64) (y : Std.U64) (want : Std.U64) (fee : Std.U64)
+  (maximum : Std.U64) :
+  Result Cost
+  := do
+  if want = 0#u64
+  then ok Cost.Invalid
+  else
+    if want >= y
+    then ok Cost.Invalid
+    else
+      if fee >= 10000#u64
+      then ok Cost.Invalid
+      else
+        let o ← debit y want
+        let o1 ← debit 10000#u64 fee
+        match o with
+        | none => ok Cost.Invalid
+        | some left =>
+          match o1 with
+          | none => ok Cost.Invalid
+          | some factor =>
+            let r ← mul_div x want left Round.Up
+            match r with
+            | core.result.Result.Ok net =>
+              let r1 ← mul_div net 10000#u64 factor Round.Up
+              match r1 with
+              | core.result.Result.Ok gross =>
+                if gross > maximum
+                then ok Cost.Slippage
+                else ok (Cost.Gross gross)
+              | core.result.Result.Err _ => ok Cost.Capacity
+            | core.result.Result.Err _ => ok Cost.Capacity
+
 end Ledger

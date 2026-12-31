@@ -27,6 +27,7 @@ modules = [
     "LeanDeFi/Vault/Accounting",
     "LeanDeFi/Specifications/Swap",
     "LeanDeFi/AMM/Input",
+    "LeanDeFi/AMM/Cost",
     "LeanDeFi/AMM/History",
     "LeanDeFi",
 ]

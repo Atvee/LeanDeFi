@@ -347,7 +347,7 @@
     "theorems": [],
     "method": "Rust integration tests and independent binary search",
     "assumptions": "Synthetic units. Positive input reserve for economic interpretation.",
-    "status": "implemented",
+    "status": "tested",
     "limitations": "Price only. Reserve storage and surplus handling are checked by the caller.",
     "tests": [
       "crates/ledger/tests/ledger.rs",

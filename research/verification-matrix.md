@@ -20,7 +20,7 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | leandefi-math | `unsigned` | fit(x) if x ≥ 0 | i128 input in u64 range | tested | — |
 | ledger | `swap_core` | (x+g, y−floor(ye/(x+e))) | x,y positive, e≤g, x+g fits | implementation_refinement_proved | `ideal_product`, `quote_lt`, `quote_mono`, `quote_error`, `net_le`, `product_nondecreasing`, `accepted`, `swap_core_refines`, `pool_step_valid`, `pool_history`, `mul_div_refines` |
 | ledger | `swap_input` | inputSpec(x,y,g,fee,minimum) | positive reserves, fee < 10000, sum fits, output positive and ≥ minimum | implementation_refinement_proved | `fee_rounding`, `swap_input_refines`, `effective_refines`, `settle_fill_refines`, `refused`, `input_filled`, `input_step`, `pool_step_valid`, `pool_history` |
-| ledger | `exact_cost` | costSpec(x,y,w,fee,maximum) | 0 < w < y, fee < 10000, required input fits and ≤ maximum | implemented | — |
+| ledger | `exact_cost` | costSpec(x,y,w,fee,maximum) | 0 < w < y, fee < 10000, required input fits and ≤ maximum | tested | — |
 | leandefi-amm | `new` | shares=x, one locked | 1<x≤cap, 0<y≤cap, fee<10000 | tested | — |
 | leandefi-amm | `state` | (x,y,supply,fee) | valid pool | tested | — |
 | leandefi-amm | `quote` | e=floor(g(10000−fee)/10000), out=floor(ye/(x+e)) | input positive, capacity, output positive | tested | `quote_error`, `quote_mono`, `product_nondecreasing`, `fee_rounding`, `swap_input_refines`, `input_step` |
