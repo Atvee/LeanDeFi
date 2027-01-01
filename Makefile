@@ -24,6 +24,7 @@ test:
 	$(PYTHON) tests/differential.py
 	$(PYTHON) tests/quotes.py
 	$(PYTHON) tests/liquidity.py
+	$(PYTHON) tests/limits.py
 
 fmt:
 	cargo fmt --all -- --check
