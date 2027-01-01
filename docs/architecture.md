@@ -10,7 +10,7 @@ Tests exercise the public Rust interfaces. A separate Python oracle uses arbitra
 |---|---|---|
 | Mathematical semantics | verification/LeanDeFi/Specifications, Arithmetic and AMM/Model | Are units, rounding and the valid domain correct? |
 | Executable arithmetic | crates/ledger, crates/leandefi-math | Are failures observable and intermediates representable? |
-| Protocol policy | crates/ledger/src/pool.rs, crates/leandefi-amm, crates/leandefi-vault | Which inputs and external promises does the caller supply? |
+| Protocol policy | crates/ledger/src/pool.rs, crates/ledger/src/vault.rs and their public re-exports | Which inputs and external promises does the caller supply? |
 | Refinement | verification/LeanDeFi/Refinement, AMM and Vault | Does the theorem refer to a generated symbol? |
 | Validation | tests, scripts and GitHub Actions | Can another machine reproduce the evidence? |
 
@@ -30,7 +30,7 @@ Tests exercise the public Rust interfaces. A separate Python oracle uses arbitra
 
 **07 · Specify the error as part of the result.** An arithmetic rejection must distinguish a zero divisor, overflow and a rate beyond the stated base. The Lean relation requires normal completion of the generated program in all cases. A manual cast follows a comparison in the larger type, so a high bit cannot disappear before the guard. The original public math interface re-exports the extracted definitions.
 
-**08 · Select extraction roots explicitly.** Extracting the entire crate after adding enums pulled in compiler-generated formatting methods with missing definitions. Charon now starts at each public free function and follows its dependencies, including the private rounding and fill helpers. A missing root, stub or changed snapshot fails the check. Free functions use plain `pub fn` declarations starting in column one. The pool has its own module root. Additional modules, methods or macros require reviewing the inventory and extraction driver.
+**08 · Select extraction roots explicitly.** Extracting the entire crate after adding enums pulled in compiler-generated formatting methods with missing definitions. Charon now starts at each public free function and follows its dependencies, including the private rounding and fill helpers. A missing root, stub or changed snapshot fails the check. Free functions use plain `pub fn` declarations starting in column one. Each protocol has its own module root. Additional modules, methods or macros require reviewing the inventory and extraction driver.
 
 **09 · Retire the 32-bit pool cap.** The earlier price path rejected a wide numerator before division. The new proof derives representability from the strict output bound. The only additional reserve space needed is for the gross input. The simulation prints products in u128. Rejecting a fill never needs rollback because no partial state is exposed.
 
@@ -45,3 +45,7 @@ Tests exercise the public Rust interfaces. A separate Python oracle uses arbitra
 **14 · Extract the public pool directly.** Rust requires inherent methods to be defined in the same crate as their type. The ledger owns Pool, Fill, PoolError and the implementation in [pool.rs](../crates/ledger/src/pool.rs). The AMM crate re-exports the same items, including the Error alias. This keeps the consumer imports stable and avoids a second implementation of the wrapper. Explicit matches expose the order in which typed errors return. The price of this move is that the ledger now contains protocol-specific code alongside its scalar kernel.
 
 **15 · State the commit rule.** Both layers pass small immutable values. Each history step requires a normal return from one public state-changing method. A success installs the new pool. An error keeps the old pool. A query changes nothing. The history proof assumes that the caller follows this rule and that the starting state is valid. It does not certify a caller that discards an accepted pool, commits stale state or moves a different number of tokens.
+
+**16 · Keep one vault state transition.** The [Rust vault module](../crates/ledger/src/vault.rs) separates pricing, positive-flow checks, balance changes and validation of the remaining totals. The public crate re-exports the original names. Explicit matches on each result make the extracted branches easy to inspect. All conversion paths reuse widened multiplication. Both protocols use the same pair-credit lemma in the arithmetic refinement layer.
+
+**17 · Count public financial operations.** The registry counts nineteen public ledger free functions, seven pool methods and five vault methods. A re-export creates no new implementation. Helpers, data types, derived traits, examples and test utilities fall outside this denominator. Symbol checks and a transitive axiom audit support review. Neither establishes that a statement captures all economically relevant behavior.

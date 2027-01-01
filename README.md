@@ -6,7 +6,7 @@ LeanDeFi is a reproducible research engine for synthetic balances, constant-prod
 
 A debit illustrates the distinction. Rust's memory safety still permits a developer to choose saturating subtraction. That would quietly accept an overdraft. LeanDeFi specifies exactly when to reject and checks that contract against the function produced from the Rust crate by Charon and Aeneas.
 
-[CI runs](https://github.com/Atvee/LeanDeFi/actions?query=branch%3Abuild%2Fliquidity-refinement) · [Evidence](research/liquidity-refinement.md) · [Verification matrix](research/verification-matrix.md) · [Mathematics](docs/mathematical-model.md) · [License](LICENSE)
+[CI runs](https://github.com/Atvee/LeanDeFi/actions?query=branch%3Abuild%2Fliquidity-refinement) · [Evidence](research/vault-refinement.md) · [Verification matrix](research/verification-matrix.md) · [Mathematics](docs/mathematical-model.md) · [License](LICENSE)
 
 ## Run it
 
@@ -53,9 +53,9 @@ To inspect a longer history, run `cargo run --locked -q -p leandefi-amm --exampl
 | [ledger](crates/ledger/src/lib.rs) | Checked balance operations, transfer, paired issuance and widened arithmetic. The trade entry point settles either order type in both directions. |
 | [math](crates/leandefi-math/src/lib.rs) | Re-exports ledger arithmetic. Signed conversion and decimal rescaling have total value and error contracts. |
 | [AMM](crates/leandefi-amm/src/lib.rs) | All seven public pool methods have implementation contracts. Across swaps, mints and burns the pool maintains positive reserves and supply, preserves the configured rate and never decreases the reserve product per squared share under the stated commit rule. |
-| [vault](crates/leandefi-vault/src/lib.rs) | Deposit, mint, withdraw, redeem and directional conversion. Paired credit is linked to generated code. Price and rounding laws concern the model. Dispatch and ownership are outside that proof. |
+| [vault](crates/leandefi-vault/src/lib.rs) | All five public vault methods have implementation contracts. Every accepted change conserves the two reported flows. A valid history keeps assets and shares either both positive or both zero. |
 
-The [current experiment](research/liquidity-refinement.md) recorded 99 audited theorems and 25 passing Rust tests. Independent references checked 37,175 arithmetic and transfer cases, 3,600 trades, 4,096 successive pool states, 3,711 independent liquidity requests and 3,520 vault cases. Implementation contracts cover 26 of 31 registered Rust operations. The denominator includes getters and protocol wrappers. The [historical baseline](research/experimental-results.md) provides a comparison. See the [machine-readable registry](research/registry.json) for the preconditions and limits of each claim.
+The [current experiment](research/vault-refinement.md) recorded 113 audited theorems and 25 passing Rust tests. Independent references checked 37,175 arithmetic and transfer cases, 3,600 trades, 4,096 successive pool states, 3,711 independent liquidity requests and 3,520 vault cases. All 31 registered public operations have a contract against generated Lean code, subject to each statement’s hypotheses. The denominator includes getters and protocol wrappers. The [historical baseline](research/experimental-results.md) provides a comparison. See the [machine-readable registry](research/registry.json) for the preconditions and limits of each claim.
 
 ## Inspect a proof
 
@@ -66,6 +66,7 @@ The [current experiment](research/liquidity-refinement.md) recorded 99 audited t
 5. Inspect [settlement](verification/LeanDeFi/AMM/Settlement.lean) and [mixed order histories](verification/LeanDeFi/AMM/Mixed.lean). Compare the [liquidity model](verification/LeanDeFi/AMM/Liquidity.lean) with the [vault accounting lemmas](verification/LeanDeFi/Vault/Accounting.lean).
 6. Check [the sign guard and decimal table](verification/LeanDeFi/Refinement/Conversions.lean) against [the numeric specifications](verification/LeanDeFi/Specifications/Wide.lean).
 7. Compare the [public pool methods](crates/ledger/src/pool.rs) and [liquidity rules](verification/LeanDeFi/Specifications/LP.lean). Follow [the two liquidity contracts](verification/LeanDeFi/AMM/LPRefinement.lean) and [public order contracts](verification/LeanDeFi/AMM/Pool.lean) into [the public history theorem](verification/LeanDeFi/AMM/PoolHistory.lean).
+8. Read the [vault action specification](verification/LeanDeFi/Specifications/Vault.lean), [generated-code contracts](verification/LeanDeFi/Vault/Refinement.lean) and [conservation proof](verification/LeanDeFi/Vault/History.lean).
 
 This implementation makes no claims about compiled binary equivalence, external asset transfers, economic solvency, participant authorization or live deployment. Use synthetic assets only. See [the trust boundary](docs/threat-model.md) and [limitations](research/limitations.md).
 

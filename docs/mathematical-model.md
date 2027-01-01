@@ -73,3 +73,11 @@ The two [generated-code contracts](../verification/LeanDeFi/AMM/LPRefinement.lea
 ### Vault accounting
 
 For a vault, $A$ and $S$ must either both be zero or both be positive. Empty conversion uses equal units. Deposit rounds issued shares down, mint rounds required assets up, withdrawal rounds charged shares up, redemption rounds returned assets down. Zero legs and residual one-sided states reject. With 10 assets and 3 shares, depositing 4 issues 1 share. Redeeming that share from the resulting 14/4 state returns 3 assets. No external change is assumed. A caller must authenticate the owner of burned shares.
+
+### Signed vault flows
+
+Let the pre-state hold $A$ assets and $S$ shares. In a nonempty vault define $r=A/S$. Use $r=1$ in the empty state. Treat incoming quantities as positive and outgoing quantities as negative. When the request fixes the signed asset change $d_A$, the [independent oracle](../tests/vault.py) computes $d_S=\lfloor d_A/r\rfloor$. When the request fixes $d_S$, compute $d_A=\lceil d_S r\rceil$. For negative arguments $\lfloor -t\rfloor=-\lceil t\rceil$, which recovers the withdrawal rule. This signed convention exercises all four branches of the unsigned implementation.
+
+The constructor refuses a starting pair with exactly one zero. Under the [vault contract](../verification/LeanDeFi/Specifications/Vault.lean), a withdrawal or redemption above its corresponding total fails before pricing. Quoted amounts must fit, both legs must be positive, and the final balances must each fit. Exactly one zero after the change is invalid. Withdrawing nine from (10,3) charges all three shares and would leave (1,0). The request is refused. Withdrawing ten leaves (0,0) and succeeds.
+
+The [implementation proof](../verification/LeanDeFi/Vault/Refinement.lean) follows the two representations of each amount. A Rust error is still a normal execution in the outer effect type. [Conservation](../verification/LeanDeFi/Vault/History.lean) recovers signed balance equations and consistent final totals for every successful generated change. The history theorem carries consistent emptiness through any finite sequence of calls with retention on refusal. It allows a full exit followed by a fresh initialization.

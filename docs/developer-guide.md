@@ -55,3 +55,9 @@ python3 tests/limits.py
 Each row starts afresh. The fields are operation, X, Y, fee in basis points, optional preliminary trade (0 for none, 1 for X input, 2 for Y input), share count and the two spending limits. A preliminary trade uses 100 units with minimum one. A burn ignores the two limits. The reply gives both reserves, supply, rate and absolute transfers or a typed refusal.
 
 The proof of `deposit_refines` splits on representability before user limits. A contribution might exceed a register even when the requested share count fits. The proof projects a register to a natural number with `.val`. An existential witness ties the mathematical answer to an actual returned register. At the history level `PublicPoolStep` is indexed by the two snapshots. Its constructors require evidence that a generated call returned the result used in the step. The induction covers arbitrarily long finite histories, including those with rejected calls.
+
+## Trace a vault exit
+
+Run `printf 'withdraw 10 3 9\nwithdraw 10 3 10\n' | cargo run --locked -q -p leandefi-vault --example flows`. Each fixture supplies the action, current assets, current shares and requested amount. The first result is InvalidTotals. The second gives zero balances and reports 10 assets and 3 shares. Try the full grid with `python3 tests/vault.py`.
+
+Start with [the pricing contract](../verification/LeanDeFi/Vault/Refinement.lean). The signed-flow reference and the unsigned model reach the same rounding decision by different routes. In Lean, `Books` connects a mathematical outcome to a normal return of the translated code. In the [invariant proof](../verification/LeanDeFi/Vault/History.lean), the equation for a successful return rules out each refusal constructor. Substituting the remaining witness into the model conservation law gives an equation about the actual amounts in the Rust change record.

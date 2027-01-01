@@ -10,6 +10,7 @@ The intended user is a researcher working with synthetic local state. An invalid
 | Rounding past the register bound | An exact typed outcome after the ceiling step | The caller handles overflow as rejection |
 | Overpaying for an exact output | Least-input proof and independent search on the public API | Caller uses the intended reserves, fee and maximum |
 | Dilution | Public LP refinement and normalized product bound across generated calls | Caller commits the returned state on success, retains the old one on refusal and enforces ownership and exact transfers |
+| One-sided vault totals | Exact generated action decisions, flow conservation and history proof | Consistent initial vault and installation of successful changes |
 | Misreported proof coverage | Re-extraction, snapshot comparison and transitive axiom audit | Reviewed specifications, registry and workflow |
 | Rounding drift | One-operation residual bounds and repeated synthetic transitions | No global bound on multi-asset portfolio loss |
 

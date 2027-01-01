@@ -635,14 +635,17 @@
     "source": "crates/ledger/src/vault.rs",
     "preconditions": "both zero or both positive",
     "theorems": [
-      "LeanDeFi.convert_empty"
+      "LeanDeFi.convert_empty",
+      "LeanDeFi.from_totals_refines"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -651,14 +654,18 @@
     "rust_function": "totals",
     "specification": "(assets,shares)",
     "source": "crates/ledger/src/vault.rs",
-    "preconditions": "valid snapshot",
-    "theorems": [],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "preconditions": "any stored fields",
+    "theorems": [
+      "LeanDeFi.totals_refines"
+    ],
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -671,14 +678,18 @@
     "theorems": [
       "LeanDeFi.convert_monotone",
       "LeanDeFi.floor_bounds",
-      "LeanDeFi.ceil_bounds"
+      "LeanDeFi.ceil_bounds",
+      "LeanDeFi.to_assets_refines",
+      "LeanDeFi.price_refines"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -691,14 +702,18 @@
     "theorems": [
       "LeanDeFi.convert_monotone",
       "LeanDeFi.floor_bounds",
-      "LeanDeFi.ceil_bounds"
+      "LeanDeFi.ceil_bounds",
+      "LeanDeFi.to_shares_refines",
+      "LeanDeFi.price_refines"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -707,19 +722,30 @@
     "rust_function": "apply",
     "specification": "deposit and redeem down, mint and withdraw up",
     "source": "crates/ledger/src/vault.rs",
-    "preconditions": "amounts positive, valid resulting totals",
+    "preconditions": "admissible amount, positive legs, representable operations and consistent residual totals",
     "theorems": [
       "LeanDeFi.deposit_redeem_bound",
       "LeanDeFi.issue_refines",
       "LeanDeFi.mint_no_dilution",
-      "LeanDeFi.burn_no_dilution"
+      "LeanDeFi.burn_no_dilution",
+      "LeanDeFi.apply_refines",
+      "LeanDeFi.book_refines",
+      "LeanDeFi.close_refines",
+      "LeanDeFi.assets_known",
+      "LeanDeFi.shares_known",
+      "LeanDeFi.booked_conserves",
+      "LeanDeFi.vault_conserves",
+      "LeanDeFi.change_conserves",
+      "LeanDeFi.vault_history"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   }
