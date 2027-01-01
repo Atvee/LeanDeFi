@@ -23,10 +23,35 @@ theorem booked_conserves (a s : Nat) (u v : Option Nat) (incoming : Bool) :
     cases v with
     | none => trivial
     | some y =>
-      cases incoming <;>
-        simp only [pricedBook, book, closeTotals, Bool.false_eq_true, ↓reduceIte] <;>
-        split_ifs <;> simp only [Conserves, Bool.false_eq_true, ↓reduceIte] <;>
-        first | trivial | omega
+      simp only [pricedBook, book]
+      by_cases dust : x = 0 ∨ y = 0
+      · rw [ite_eq_left dust]
+        exact True.intro
+      rw [ite_eq_right dust]
+      have hx : 0 < x := by omega
+      have hy : 0 < y := by omega
+      cases incoming with
+      | true =>
+        simp only [↓reduceIte]
+        by_cases room : a + x ≤ limit ∧ s + y ≤ limit
+        · rw [ite_eq_left room, closeTotals]
+          have good : a + x = 0 ↔ s + y = 0 := by omega
+          rw [ite_eq_left good]
+          exact ⟨good, hx, hy, rfl, rfl⟩
+        · rw [ite_eq_right room]
+          exact True.intro
+      | false =>
+        simp only [Bool.false_eq_true, ↓reduceIte]
+        by_cases enough : x ≤ a ∧ y ≤ s
+        · rw [ite_eq_left enough, closeTotals]
+          by_cases good : a - x = 0 ↔ s - y = 0
+          · rw [ite_eq_left good]
+            exact ⟨good, hx, hy, (Nat.sub_add_cancel enough.1).symm,
+              (Nat.sub_add_cancel enough.2).symm⟩
+          · rw [ite_eq_right good]
+            exact True.intro
+        · rw [ite_eq_right enough]
+          exact True.intro
 
 theorem vault_conserves (a s : Nat) (q : VaultRequest) :
     Conserves a s (increases q) (vaultSpec a s q) := by
