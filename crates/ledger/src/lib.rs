@@ -322,3 +322,33 @@ pub fn trade(x: u64, y: u64, fee: u64, side: Side, order: Order) -> Receipt {
         },
     }
 }
+
+pub const CAP: u64 = u64::MAX;
+pub const LOCKED: u64 = 1;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PoolError {
+    Invalid,
+    Capacity,
+    Dust,
+    Slippage,
+    Insufficient,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Pool {
+    x: u64,
+    y: u64,
+    shares: u64,
+    fee: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Fill {
+    pub pool: Pool,
+    pub input: u64,
+    pub output: u64,
+    pub fee: u64,
+}
+
+mod pool;

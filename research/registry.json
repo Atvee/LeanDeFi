@@ -412,7 +412,7 @@
     "component": "leandefi-amm",
     "rust_function": "new",
     "specification": "shares=x, one locked",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "1<x≤cap, 0<y≤cap, fee<10000",
     "theorems": [],
     "method": "Rust integration tests",
@@ -428,7 +428,7 @@
     "component": "leandefi-amm",
     "rust_function": "state",
     "specification": "(x,y,supply,fee)",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "valid pool",
     "theorems": [],
     "method": "Rust integration tests",
@@ -444,7 +444,7 @@
     "component": "leandefi-amm",
     "rust_function": "quote",
     "specification": "e=floor(g(10000−fee)/10000), out=floor(ye/(x+e))",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "input positive, capacity, output positive",
     "theorems": [
       "LeanDeFi.quote_error",
@@ -468,7 +468,7 @@
     "component": "leandefi-amm",
     "rust_function": "swap",
     "specification": "apply quote if out≥minimum",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "valid quote and limit",
     "theorems": [
       "LeanDeFi.quote_error",
@@ -494,7 +494,7 @@
     "component": "leandefi-amm",
     "rust_function": "exact_out",
     "specification": "g=ceil(10000 ceil(xw/(y−w))/(10000−fee))",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "0<w<y, cost≤maximum, capacity",
     "theorems": [
       "LeanDeFi.inverse_quote_iff",
@@ -519,7 +519,7 @@
     "component": "leandefi-amm",
     "rust_function": "deposit",
     "specification": "charge ceil(reserve×mint/supply) per leg",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "positive mint, caps and limits",
     "theorems": [
       "LeanDeFi.mint_no_dilution",
@@ -543,7 +543,7 @@
     "component": "leandefi-amm",
     "rust_function": "withdraw",
     "specification": "release floor(reserve×burn/supply) per leg",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "0<burn<supply, both releases positive",
     "theorems": [
       "LeanDeFi.burn_no_dilution",

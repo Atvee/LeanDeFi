@@ -51,6 +51,8 @@ for r in rows:
                                       r["preconditions"], r["status"], names]) + " |")
 public = {(p.parents[1].name, fn) for p in base.glob("crates/*/src/lib.rs")
           for fn in re.findall(r"pub fn (\w+)", p.read_text())}
+public.update(("leandefi-amm", name) for name in re.findall(
+    r"^    pub fn (\w+)", (base / "crates/ledger/src/pool.rs").read_text(), re.M))
 if entries != public:
     raise SystemExit(f"Registry mismatch {entries ^ public}")
 if "--evidence" in sys.argv:
