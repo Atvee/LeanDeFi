@@ -20,3 +20,5 @@ import LeanDeFi.Specifications.Vault
 import LeanDeFi.Vault.Refinement
 import LeanDeFi.Vault.History
 import LeanDeFi.Specifications.Ownership
+import LeanDeFi.Invariants.Ownership
+import LeanDeFi.Refinement.Ownership

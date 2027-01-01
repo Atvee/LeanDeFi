@@ -15,6 +15,7 @@ for old, new, test in [
      "exact_output_retains_discrete_surplus_in_both_directions"),
     ("if dx > max_x {", "if dx >= max_x {", "rounded_contributions_are_inclusive_limits"),
     ("self.to_assets(s, Round::Up)", "self.to_assets(s, Round::Down)", "direction_and_conservation"),
+    ("debit(old, amount)", "debit(old, 0)", "owner_debit_cannot_spend_other_claims"),
 ]:
     with TemporaryDirectory() as tmp:
         work = Path(tmp)

@@ -93,6 +93,8 @@ for case in [
     ("vault-mint", "self.to_assets(s, Round::Up)", "self.to_assets(s, Round::Down)",
      "vault.Vault.apply", "to_assets self s Round.Down", "Vault/Refinement",
      "apply_refines", None, "Up"),
+    ("owner-burn", "debit(old, amount)", "debit(old, 0)", "positions.post",
+     "debit old 0#u64", "Refinement/Ownership", "post_refines", "package_post", "0#u64"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

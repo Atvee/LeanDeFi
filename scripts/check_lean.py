@@ -42,6 +42,8 @@ modules = [
     "LeanDeFi/Vault/Refinement",
     "LeanDeFi/Vault/History",
     "LeanDeFi/Specifications/Ownership",
+    "LeanDeFi/Invariants/Ownership",
+    "LeanDeFi/Refinement/Ownership",
     "LeanDeFi",
 ]
 started = time.perf_counter()
