@@ -81,3 +81,24 @@ Let the pre-state hold $A$ assets and $S$ shares. In a nonempty vault define $r=
 The constructor refuses a starting pair with exactly one zero. Under the [vault contract](../verification/LeanDeFi/Specifications/Vault.lean), a withdrawal or redemption above its corresponding total fails before pricing. Quoted amounts must fit, both legs must be positive, and the final balances must each fit. Exactly one zero after the change is invalid. Withdrawing nine from (10,3) charges all three shares and would leave (1,0). The request is refused. Withdrawing ten leaves (0,0) and succeeds.
 
 The [implementation proof](../verification/LeanDeFi/Vault/Refinement.lean) follows the two representations of each amount. A Rust error is still a normal execution in the outer effect type. [Conservation](../verification/LeanDeFi/Vault/History.lean) recovers signed balance equations and consistent final totals for every successful generated change. The history theorem carries consistent emptiness through any finite sequence of calls with retention on refusal. It allows a full exit followed by a fresh initialization.
+
+## Individual share accounting
+
+Write $B$ for the list of outstanding individual balances and $S$ for total supply. The [ownership specification](../verification/LeanDeFi/Specifications/Ownership.lean) defines reconciliation as
+
+$$
+\sum_{j=0}^{N-1} B_j + L = S,
+\qquad L_{\mathrm{pool}}=1,\quad L_{\mathrm{vault}}=0.
+$$
+
+The pool founder initially receives $x-1$. No array index represents the locked share. In an empty vault all entries are zero. A book with no slots can represent an empty vault, but no index can acquire shares there. For a live position, $B_i/S$ describes the aggregate claim in units of total supply. The circulating pool balances cover only $(S-1)/S$ of that supply.
+
+After a successful proposal the owner index $i$ must be in range. A mint of $m$ sets $B'_i=B_i+m$ after a width check. A burn requires $m\le B_i$ before subtraction. In both cases $B'_j=B_j$ for every $j\ne i$. The key equality avoids negative values in natural arithmetic.
+
+$$
+\sum_j B'_j + B_i = \sum_j B_j + B'_i.
+$$
+
+[The list proof](../verification/LeanDeFi/Invariants/Ownership.lean) derives this by induction on the prefix before the selected index. Adding the same lock on both sides and using the exact change in $S$ proves reconciliation of the successor state. Trades and donations leave the entire array unchanged. In the pool, forgetting the balances maps every accepted owned transition to a public aggregate step. A refused transition maps to the empty path. This [projection](../verification/LeanDeFi/Invariants/Books.lean) transports the earlier fee and normalized product laws without treating a rejected proposal as a committed trade.
+
+For example, let a vault have 10 assets, 3 shares and two holders with 2 and 1 shares. A withdrawal of 4 assets costs $\lceil 4\cdot3/10\rceil=2$ shares. Aggregate accounting accepts the request. Only the first holder can pay. The new totals would be 6 assets and 1 share, leaving the second holder's share untouched. An index represents a location in a trusted input book. Caller identity and custody require separate mechanisms.
