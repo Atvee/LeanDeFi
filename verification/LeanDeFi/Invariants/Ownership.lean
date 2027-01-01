@@ -40,20 +40,20 @@ theorem post_local {xs ys : List Nat} {i n : Nat} {mint : Bool}
       simp only [↓reduceIte] at h
       split at h
       · cases h
-        refine ⟨old, old + n, he, ?_, rfl, ?_, replace_sum he _⟩
-        · simp [List.getElem?_set, hi]
+        refine ⟨old, old + n, rfl, ?_, rfl, ?_, replace_sum he _⟩
+        · simp [hi]
         · intro j hj
-          simp [List.getElem?_set, hj, Ne.symm hj]
+          simp [Ne.symm hj]
       · contradiction
     | false =>
       simp only [Bool.false_eq_true, ↓reduceIte] at h
       split at h
       next enough =>
         cases h
-        refine ⟨old, old - n, he, ?_, (Nat.sub_add_cancel enough).symm, ?_, replace_sum he _⟩
-        · simp [List.getElem?_set, hi]
+        refine ⟨old, old - n, rfl, ?_, (Nat.sub_add_cancel enough).symm, ?_, replace_sum he _⟩
+        · simp [hi]
         · intro j hj
-          simp [List.getElem?_set, hj, Ne.symm hj]
+          simp [Ne.symm hj]
       next => contradiction
 
 /-- The locked amount stays outside the list and is never a funding source. -/

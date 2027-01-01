@@ -22,3 +22,5 @@ import LeanDeFi.Vault.History
 import LeanDeFi.Specifications.Ownership
 import LeanDeFi.Invariants.Ownership
 import LeanDeFi.Refinement.Ownership
+import LeanDeFi.Refinement.Books
+import LeanDeFi.Invariants.Books
