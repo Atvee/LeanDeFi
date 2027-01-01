@@ -205,9 +205,11 @@ theorem exchange_balanced {N : Usize} {b : LPBook N} {side : Ledger.Side}
       cases same
       have edge : PublicPoolStep b.state f.pool := by
         cases order with
-        | Input g m => exact PublicPoolStep.swap (p := b.state) (side := side)
+        | Input g m =>
+          exact PublicPoolStep.swap (p := b.state) (side := side)
             (g := g) (minOut := m) (r := .Ok f) call
-        | Output w m => exact PublicPoolStep.exactOut (p := b.state) (side := side)
+        | Output w m =>
+          exact PublicPoolStep.exactOut (p := b.state) (side := side)
             (want := w) (maxIn := m) (r := .Ok f) call
       have path := Relation.ReflTransGen.single edge
       refine ⟨⟨⟨(public_pool_history path hb.1).1, ?_⟩, path⟩, rfl⟩

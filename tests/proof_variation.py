@@ -95,6 +95,9 @@ for case in [
      "apply_refines", None, "Up"),
     ("owner-burn", "debit(old, amount)", "debit(old, 0)", "positions.post",
      "debit old 0#u64", "Refinement/Ownership", "post_refines", "package_post", "0#u64"),
+    ("recipient", "post(book.balances, owner, mint, true)", "post(book.balances, 0, mint, true)",
+     "positions.provide", "post book.balances 0#usize mint true", "Refinement/Books",
+     "provide_refines", "remove_refines", "0#usize"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

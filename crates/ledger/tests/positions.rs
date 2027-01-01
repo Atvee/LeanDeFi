@@ -83,3 +83,15 @@ fn boundary_slots_and_rejection_priority() {
     assert_eq!(donate(b, 1), Err(Error::Capacity));
     assert_eq!(donate(b, 0), Err(Error::Vault(VaultError::Dust)));
 }
+
+#[test]
+fn equal_supply_does_not_identify_the_recipient() {
+    let b = open_pool::<3>(30, 60, 0, 2).unwrap();
+    let (left, _, _) = provide(b, 0, 5, 5, 10).unwrap();
+    let (right, _, _) = provide(b, 1, 5, 5, 10).unwrap();
+    check_pool(left);
+    check_pool(right);
+    assert_eq!(snapshot(left).0, snapshot(right).0);
+    assert_eq!(snapshot(left).1, [5, 0, 29]);
+    assert_eq!(snapshot(right).1, [0, 5, 29]);
+}
