@@ -11,6 +11,7 @@ entries = set()
 # Protocol re-exports share their implementation with the translated ledger.
 roots = {
     "ledger": ("crates/ledger/src/lib.rs", "Ledger."),
+    "leandefi-vault": ("crates/ledger/src/vault.rs", "Ledger.vault.Vault."),
     "leandefi-amm": ("crates/ledger/src/pool.rs", "Ledger.pool.Pool."),
 }
 snapshot = (base / "verification/snapshots/Ledger.lean").read_text()
@@ -66,6 +67,8 @@ public = {(p.parents[1].name, fn) for p in base.glob("crates/*/src/lib.rs")
           for fn in re.findall(r"pub fn (\w+)", p.read_text())}
 public.update(("leandefi-amm", name) for name in re.findall(
     r"^    pub fn (\w+)", (base / "crates/ledger/src/pool.rs").read_text(), re.M))
+public.update(("leandefi-vault", name) for name in re.findall(
+    r"^    pub fn (\w+)", (base / "crates/ledger/src/vault.rs").read_text(), re.M))
 if entries != public:
     raise SystemExit(f"Registry mismatch {entries ^ public}")
 if "--evidence" in sys.argv:

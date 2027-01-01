@@ -16,3 +16,4 @@ import LeanDeFi.Specifications.LP
 import LeanDeFi.AMM.LPRefinement
 import LeanDeFi.AMM.Pool
 import LeanDeFi.AMM.PoolHistory
+import LeanDeFi.Specifications.Vault

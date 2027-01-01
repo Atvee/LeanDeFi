@@ -632,7 +632,7 @@
     "component": "leandefi-vault",
     "rust_function": "from_totals",
     "specification": "empty iff both totals zero",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "both zero or both positive",
     "theorems": [
       "LeanDeFi.convert_empty"
@@ -650,7 +650,7 @@
     "component": "leandefi-vault",
     "rust_function": "totals",
     "specification": "(assets,shares)",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "valid snapshot",
     "theorems": [],
     "method": "Rust tests and related model laws",
@@ -666,7 +666,7 @@
     "component": "leandefi-vault",
     "rust_function": "to_assets",
     "specification": "round(shares×A/S)",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "1:1 empty, otherwise result fits",
     "theorems": [
       "LeanDeFi.convert_monotone",
@@ -686,7 +686,7 @@
     "component": "leandefi-vault",
     "rust_function": "to_shares",
     "specification": "round(assets×S/A)",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "1:1 empty, otherwise result fits",
     "theorems": [
       "LeanDeFi.convert_monotone",
@@ -706,7 +706,7 @@
     "component": "leandefi-vault",
     "rust_function": "apply",
     "specification": "deposit and redeem down, mint and withdraw up",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "amounts positive, valid resulting totals",
     "theorems": [
       "LeanDeFi.deposit_redeem_bound",

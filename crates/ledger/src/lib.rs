@@ -352,3 +352,34 @@ pub struct Fill {
 }
 
 mod pool;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VaultError {
+    InvalidTotals,
+    Insufficient,
+    Dust,
+    Overflow,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Vault {
+    assets: u64,
+    shares: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Action {
+    Deposit(u64),
+    Mint(u64),
+    Withdraw(u64),
+    Redeem(u64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Change {
+    pub next: Vault,
+    pub assets: u64,
+    pub shares: u64,
+}
+
+mod vault;

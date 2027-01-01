@@ -21,6 +21,7 @@ name = "leandefi-vault"
 version = "0.1.0"
 dependencies = [
  "leandefi-math",
+ "ledger",
 ]
 
 [[package]]
