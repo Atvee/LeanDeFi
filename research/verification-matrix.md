@@ -35,3 +35,11 @@ The status covers only the named Rust function. A model lemma alone does not gra
 | leandefi-vault | `to_assets` | round(shares×A/S) | 1:1 empty, otherwise result fits | implementation_refinement_proved | `convert_monotone`, `floor_bounds`, `ceil_bounds`, `to_assets_refines`, `price_refines` |
 | leandefi-vault | `to_shares` | round(assets×S/A) | 1:1 empty, otherwise result fits | implementation_refinement_proved | `convert_monotone`, `floor_bounds`, `ceil_bounds`, `to_shares_refines`, `price_refines` |
 | leandefi-vault | `apply` | deposit and redeem down, mint and withdraw up | admissible amount, positive legs, representable operations and consistent residual totals | implementation_refinement_proved | `deposit_redeem_bound`, `issue_refines`, `mint_no_dilution`, `burn_no_dilution`, `apply_refines`, `book_refines`, `close_refines`, `assets_known`, `shares_known`, `booked_conserves`, `vault_conserves`, `change_conserves`, `vault_history` |
+| positions | `snapshot` | Exact protocol state and ordered balances | any owned snapshot | implemented | — |
+| positions | `open_pool` | Allocate supply minus one locked share to founder | valid pool and founder index | implemented | — |
+| positions | `open_vault` | Initialize zero assets, zero supply and all balances zero | any account count | implemented | — |
+| positions | `provide` | Deposit and credit only the specified owner | successful pool deposit and valid owner credit | implemented | — |
+| positions | `remove` | Withdraw and debit only the specified owner | successful withdrawal, known owner, enough personal shares | implemented | — |
+| positions | `exchange` | Execute either swap and preserve every share balance | valid pool and accepted order | implemented | — |
+| positions | `transact` | Apply the vault action and post the rounded share flow | accepted action and sufficient personal balance for exits | implemented | — |
+| positions | `donate` | Increase assets without issuing claims | positive contribution, live vault and sum fits | implemented | — |

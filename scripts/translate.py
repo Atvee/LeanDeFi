@@ -26,7 +26,7 @@ def extract(work):
     if not names:
         raise SystemExit("No public ledger functions")
     roots = [f"--start-from=crate::{name}" for name in names]
-    roots.extend(["--start-from=crate::pool", "--start-from=crate::vault"])
+    roots.extend(["--start-from=crate::pool", "--start-from=crate::vault", "--start-from=crate::positions"])
     sp.run([BIN / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
             f"--dest-file={llbc}", "--", "--lib", "--locked"], cwd=SRC, check=True)
     sp.run([BIN / "aeneas", "-backend", "lean", llbc, "-dest", work,
@@ -49,6 +49,10 @@ def extract(work):
             if not re.search(r"^def " + re.escape(symbol) + r"\b", raw, re.M):
                 print(raw, flush=True)
                 raise SystemExit(f"Missing generated method {symbol}")
+    for method in re.findall(r"^pub fn (\w+)", (SRC / "src/positions.rs").read_text(), re.M):
+        if not re.search(r"^def positions\." + method + r"\b", raw, re.M):
+            print(raw, flush=True)
+            raise SystemExit(f"Missing generated account operation {method}")
     return files[0], llbc
 
 
@@ -67,6 +71,7 @@ with TemporaryDirectory(dir=EVIDENCE) as temp:
     print(dst.read_text(), flush=True)
     data = {"source_sha256": digest(SRC / "src/lib.rs"), "pool_sha256": digest(SRC / "src/pool.rs"),
             "vault_sha256": digest(SRC / "src/vault.rs"),
+            "positions_sha256": digest(SRC / "src/positions.rs"),
             "llbc_sha256": digest(llbc),
             "generated_sha256": digest(dst), "identical_translations": 2}
     (EVIDENCE / "translation.json").write_text(json.dumps(data, indent=2) + "\n")

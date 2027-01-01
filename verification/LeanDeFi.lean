@@ -19,3 +19,4 @@ import LeanDeFi.AMM.PoolHistory
 import LeanDeFi.Specifications.Vault
 import LeanDeFi.Vault.Refinement
 import LeanDeFi.Vault.History
+import LeanDeFi.Specifications.Ownership

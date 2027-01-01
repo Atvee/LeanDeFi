@@ -383,3 +383,22 @@ pub struct Change {
 }
 
 mod vault;
+
+/// A protocol snapshot and every circulating share balance, committed together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Owned<T, const N: usize> {
+    state: T,
+    balances: [u64; N],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PositionError {
+    Pool(PoolError),
+    Vault(VaultError),
+    UnknownOwner,
+    InsufficientShares,
+    Capacity,
+    EmptyVault,
+}
+
+pub mod positions;

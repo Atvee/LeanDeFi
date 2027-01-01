@@ -748,5 +748,133 @@
       "tests/vault.py"
     ],
     "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "snapshot",
+    "specification": "Exact protocol state and ordered balances",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "any owned snapshot",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "open_pool",
+    "specification": "Allocate supply minus one locked share to founder",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "valid pool and founder index",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "open_vault",
+    "specification": "Initialize zero assets, zero supply and all balances zero",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "any account count",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "provide",
+    "specification": "Deposit and credit only the specified owner",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "successful pool deposit and valid owner credit",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "remove",
+    "specification": "Withdraw and debit only the specified owner",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "successful withdrawal, known owner, enough personal shares",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "exchange",
+    "specification": "Execute either swap and preserve every share balance",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "valid pool and accepted order",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "transact",
+    "specification": "Apply the vault action and post the rounded share flow",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "accepted action and sufficient personal balance for exits",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "donate",
+    "specification": "Increase assets without issuing claims",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "positive contribution, live vault and sum fits",
+    "theorems": [],
+    "method": "Rust implementation pending checks",
+    "assumptions": "Caller authenticates the selected index and installs only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances. Fixed account count per book. No custody or identity checks.",
+    "tests": [
+      "crates/ledger/tests/positions.rs"
+    ],
+    "coverage": null
   }
 ]

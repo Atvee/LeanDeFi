@@ -10,6 +10,7 @@ rows = json.loads((research / "registry.json").read_text())
 entries = set()
 # Protocol re-exports share their implementation with the translated ledger.
 roots = {
+    "positions": ("crates/ledger/src/positions.rs", "Ledger.positions."),
     "ledger": ("crates/ledger/src/lib.rs", "Ledger."),
     "leandefi-vault": ("crates/ledger/src/vault.rs", "Ledger.vault.Vault."),
     "leandefi-amm": ("crates/ledger/src/pool.rs", "Ledger.pool.Pool."),
@@ -69,6 +70,8 @@ public.update(("leandefi-amm", name) for name in re.findall(
     r"^    pub fn (\w+)", (base / "crates/ledger/src/pool.rs").read_text(), re.M))
 public.update(("leandefi-vault", name) for name in re.findall(
     r"^    pub fn (\w+)", (base / "crates/ledger/src/vault.rs").read_text(), re.M))
+public.update(("positions", name) for name in re.findall(
+    r"^pub fn (\w+)", (base / "crates/ledger/src/positions.rs").read_text(), re.M))
 if entries != public:
     raise SystemExit(f"Registry mismatch {entries ^ public}")
 if "--evidence" in sys.argv:

@@ -18,14 +18,14 @@ def check(work, label, old, new, function, emitted, module, theorem, next_theore
     ledger = work / "crates/ledger"
     lib = ledger / "src/lib.rs"
     module_name = function.partition(".")[0]
-    src = ledger / f"src/{module_name}.rs" if module_name in {"pool", "vault"} else lib
+    src = ledger / f"src/{module_name}.rs" if module_name in {"pool", "vault", "positions"} else lib
     if src.read_text().count(old) != 1:
         raise SystemExit(f"Unexpected mutation site for {label}")
     src.write_text(src.read_text().replace(old, new))
     llbc = work / "ledger.llbc"
     names = re.findall(r"^pub fn (\w+)", lib.read_text(), re.M)
     roots = [f"--start-from=crate::{name}" for name in names]
-    roots.extend(["--start-from=crate::pool", "--start-from=crate::vault"])
+    roots.extend(["--start-from=crate::pool", "--start-from=crate::vault", "--start-from=crate::positions"])
     sp.run([tools / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
             f"--dest-file={llbc}", "--", "--lib", "--locked"], cwd=ledger, check=True)
     sp.run([tools / "aeneas", "-backend", "lean", llbc, "-dest", work,
