@@ -25,6 +25,7 @@ test:
 	$(PYTHON) tests/quotes.py
 	$(PYTHON) tests/liquidity.py
 	$(PYTHON) tests/limits.py
+	$(PYTHON) tests/vault.py
 
 fmt:
 	cargo fmt --all -- --check

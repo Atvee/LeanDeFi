@@ -93,24 +93,24 @@ inductive PublicPoolStep : Ledger.Pool → Ledger.Pool → Prop
 theorem pool_step_event {p q : Ledger.Pool} (step : PublicPoolStep p q) (hp : PoolValid p) :
     p = q ∨ (LPEvent (point p) (point q) ∧ q.fee = p.fee) := by
   cases step with
-  | @deposit p m mx my r h =>
+  | @deposit m mx my r h =>
     cases r with
     | Err _ => exact .inl rfl
     | Ok data =>
       obtain ⟨q, dx, dy⟩ := data
       obtain ⟨ev, fee, _⟩ := deposit_event hp h
       exact .inr ⟨ev, fee⟩
-  | @withdraw p b r h =>
+  | @withdraw b r h =>
     cases r with
     | Err _ => exact .inl rfl
     | Ok data =>
       obtain ⟨q, dx, dy⟩ := data
       exact .inr (withdraw_event h)
-  | @swap p side g minOut r h =>
+  | @swap side g minOut r h =>
     cases r with
     | Err _ => exact .inl rfl
     | Ok fill => exact .inr (settle_event side (.Input g minOut) hp h)
-  | @exactOut p side want maxIn r h =>
+  | @exactOut side want maxIn r h =>
     cases r with
     | Err _ => exact .inl rfl
     | Ok fill => exact .inr (settle_event side (.Output want maxIn) hp h)
