@@ -43,7 +43,7 @@ def extract(work):
         raise SystemExit("Unexpected stub in translated code")
     methods = re.findall(r"^    pub fn (\w+)", (SRC / "src/pool.rs").read_text(), re.M)
     for method in methods:
-        if not re.search(r"^def (?:[\w.]+\.)?" + method + r"\b", raw, re.M):
+        if not re.search(r"^def pool\.Pool\." + method + r"\b", raw, re.M):
             print(raw, flush=True)
             raise SystemExit(f"Missing generated Pool method {method}")
     return files[0], llbc

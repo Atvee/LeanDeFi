@@ -16,12 +16,13 @@ def check(work, label, old, new, function, emitted, module, theorem, next_theore
         shutil.copy2(root / name, work)
     shutil.copytree(root / "crates", work / "crates")
     ledger = work / "crates/ledger"
-    src = ledger / "src/lib.rs"
+    lib = ledger / "src/lib.rs"
+    src = ledger / "src/pool.rs" if function.startswith("pool.Pool.") else lib
     if src.read_text().count(old) != 1:
         raise SystemExit(f"Unexpected mutation site for {label}")
     src.write_text(src.read_text().replace(old, new))
     llbc = work / "ledger.llbc"
-    names = re.findall(r"^pub fn (\w+)", src.read_text(), re.M)
+    names = re.findall(r"^pub fn (\w+)", lib.read_text(), re.M)
     roots = [f"--start-from=crate::{name}" for name in names]
     roots.append("--start-from=crate::pool")
     sp.run([tools / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
@@ -86,6 +87,8 @@ for case in [
     ("orientation", "Receipt::Filled(b, a, g, out, paid)", "Receipt::Filled(b, a, out, g, paid)",
      "trade", "ok (Receipt.Filled b a out g paid)", "AMM/Settlement", "trade_refines", None,
      "Filled"),
+    ("mint-limit", "if dx > max_x {", "if dx >= max_x {", "pool.Pool.deposit",
+     "if x >= max_x", "AMM/LPRefinement", "deposit_refines", None, "mx"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

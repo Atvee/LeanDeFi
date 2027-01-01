@@ -8,10 +8,18 @@ base = Path(__file__).resolve().parents[1]
 research = base / "research"
 rows = json.loads((research / "registry.json").read_text())
 entries = set()
+# Protocol re-exports share their implementation with the translated ledger.
+roots = {
+    "ledger": ("crates/ledger/src/lib.rs", "Ledger."),
+    "leandefi-amm": ("crates/ledger/src/pool.rs", "Ledger.pool.Pool."),
+}
+snapshot = (base / "verification/snapshots/Ledger.lean").read_text()
 decls = {}
 for path in (base / "verification/LeanDeFi").rglob("*.lean"):
     if "Generated" not in path.parts:
         for name in re.findall(r"^theorem\s+(\w+)", path.read_text(), re.M):
+            if "LeanDeFi." + name in decls:
+                raise SystemExit(f"Duplicate theorem name {name}")
             decls["LeanDeFi." + name] = str(path.relative_to(base))
 matrix = [
     "# Verification matrix", "",
@@ -32,12 +40,17 @@ for r in rows:
     if r["status"] == "implementation_refinement_proved":
         name = key[1] + "_refines"
         claim = "LeanDeFi." + name
-        if key[0] != "ledger" or claim not in r["theorems"] or claim not in decls:
+        if key[0] not in roots or claim not in r["theorems"] or claim not in decls:
             raise SystemExit(f"Unlinked claim {key}")
         # A naming convention alone cannot distinguish a model-only statement.
         proof = (base / decls[claim]).read_text()
         statement = proof.split("theorem " + name, 1)[1].split(":=", 1)[0]
-        if not re.search(r"\bLedger\." + re.escape(key[1]) + r"\b", statement):
+        source, prefix = roots[key[0]]
+        symbol = prefix + key[1]
+        if r["source"] != source or not re.search(
+                r"^def " + re.escape(symbol.removeprefix("Ledger.")) + r"\b", snapshot, re.M):
+            raise SystemExit(f"Invalid extraction target for {key}")
+        if not re.search(r"\b" + re.escape(symbol) + r"\b", statement):
             raise SystemExit(f"Missing generated symbol in {name}")
     if not all((base / t).is_file() for t in r["tests"]):
         raise SystemExit(f"Missing test source {key}")
