@@ -26,7 +26,7 @@ theorem deposit_event {p q : Ledger.Pool} {m mx my dx dy : U64}
     LPEvent (point p) (point q) ∧ q.fee = p.fee ∧ dx.val ≤ mx.val ∧ dy.val ≤ my.val := by
   obtain ⟨spec, fee⟩ := lp_returned (deposit_refines p m mx my hp.1.2.1) hr
   simp only [depositSpec, fundSpec] at spec
-  split_ifs at spec <;> try contradiction
+  split_ifs at spec
   injection spec with x y s a b
   refine ⟨LPEvent.deposit m.val dx.val dy.val (by omega) s.symm ?_
     a.symm b.symm ?_ ?_, fee, by omega, by omega⟩
@@ -43,7 +43,7 @@ theorem withdraw_event {p q : Ledger.Pool} {b dx dy : U64}
     LPEvent (point p) (point q) ∧ q.fee = p.fee := by
   obtain ⟨spec, fee⟩ := lp_returned (withdraw_refines p b) hr
   simp only [withdrawSpec] at spec
-  split_ifs at spec <;> try contradiction
+  split_ifs at spec
   injection spec with x y s a c
   have hb : b.val < p.shares.val := by omega
   obtain ⟨_, _, ex, bx⟩ := payout_leg p.x b p.shares hb
@@ -79,18 +79,18 @@ def afterOrder (p : Ledger.Pool) : FillResult → Ledger.Pool
 
 /-- These edges require actual generated returns, including for rejected calls.
     A quote is read-only. Installing its result is a swap with minimum zero. -/
-inductive PoolStep : Ledger.Pool → Ledger.Pool → Prop
+inductive PublicPoolStep : Ledger.Pool → Ledger.Pool → Prop
   | deposit {p m mx my r} (h : Ledger.pool.Pool.deposit p m mx my = ok r) :
-      PoolStep p (afterLP p r)
+      PublicPoolStep p (afterLP p r)
   | withdraw {p b r} (h : Ledger.pool.Pool.withdraw p b = ok r) :
-      PoolStep p (afterLP p r)
+      PublicPoolStep p (afterLP p r)
   | swap {p side g minOut r} (h : Ledger.pool.Pool.swap p side g minOut = ok r) :
-      PoolStep p (afterOrder p r)
+      PublicPoolStep p (afterOrder p r)
   | exactOut {p side want maxIn r} (h : Ledger.pool.Pool.exact_out p side want maxIn = ok r) :
-      PoolStep p (afterOrder p r)
+      PublicPoolStep p (afterOrder p r)
 
 /-- Successful operations refine LP events. Rejected operations stutter. -/
-theorem pool_step_event {p q : Ledger.Pool} (step : PoolStep p q) (hp : PoolValid p) :
+theorem pool_step_event {p q : Ledger.Pool} (step : PublicPoolStep p q) (hp : PoolValid p) :
     p = q ∨ (LPEvent (point p) (point q) ∧ q.fee = p.fee) := by
   cases step with
   | @deposit p m mx my r h =>
@@ -117,7 +117,7 @@ theorem pool_step_event {p q : Ledger.Pool} (step : PoolStep p q) (hp : PoolVali
 
 /-- For any finite history of public calls, all reserves and supply stay
     positive, the rate is constant, and K per squared share cannot fall. -/
-theorem public_pool_history {p q : Ledger.Pool} (path : Relation.ReflTransGen PoolStep p q)
+theorem public_pool_history {p q : Ledger.Pool} (path : Relation.ReflTransGen PublicPoolStep p q)
     (hp : PoolValid p) : PoolValid q ∧ q.fee = p.fee ∧ NoDilution (point p) (point q) := by
   induction path with
   | refl => exact ⟨hp, rfl, le_rfl⟩
