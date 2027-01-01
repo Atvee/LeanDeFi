@@ -73,29 +73,6 @@ theorem withdraw_refines (p : Ledger.Pool) (b : U64) :
   simp only [ht, he, hf, Aeneas.Std.bind_ok]
   exact ⟨_, dx, dy, rfl, ea, ec, et, rfl, rfl, rfl⟩
 
-/-- Paired reserve credits commit both legs iff both sums fit. -/
-theorem issue_pair (x y dx dy : U64) :
-    if x.val + dx.val ≤ limit ∧ y.val + dy.val ≤ limit then
-      ∃ a b : U64, Ledger.issue x y dx dy = ok (some (a, b)) ∧
-        a.val = x.val + dx.val ∧ b.val = y.val + dy.val
-    else Ledger.issue x y dx dy = ok none := by
-  have ex := credit_refines x dx
-  have ey := credit_refines y dy
-  unfold creditSpec fit at ex ey
-  by_cases hx : x.val + dx.val ≤ limit
-  · rw [ite_eq_left hx] at ex
-    obtain ⟨a, ha, ea⟩ := accepted ex
-    by_cases hy : y.val + dy.val ≤ limit
-    · rw [ite_eq_left hy] at ey
-      obtain ⟨b, hb, eb⟩ := accepted ey
-      rw [ite_eq_left (And.intro hx hy)]
-      exact ⟨a, b, by simp [Ledger.issue, ha, hb], ea, eb⟩
-    · rw [ite_eq_right hy] at ey
-      simp [hx, hy, Ledger.issue, ha, refused ey]
-  · rw [ite_eq_right hx] at ex
-    obtain ⟨r, hr, _⟩ := ey
-    simp [hx, Ledger.issue, refused ex, hr]
-
 /-- A mint uses both price widths, both inclusive user limits, and both reserve
     capacities, in that order after the supply check. -/
 theorem deposit_refines (p : Ledger.Pool) (m mx my : U64) (hs : 0 < p.shares.val) :

@@ -6,14 +6,6 @@ open Aeneas Aeneas.Std Result
 
 namespace LeanDeFi
 
-/-- Recover the concrete register whose abstraction is the specified natural. -/
-theorem accepted {p : Result (Option U64)} {n : Nat} (h : Refines p (some n)) :
-    ∃ a : U64, p = ok (some a) ∧ a.val = n := by
-  obtain ⟨r, e, hr⟩ := h
-  cases r with
-  | none => simp at hr
-  | some a => exact ⟨a, e, by simpa using hr⟩
-
 /-- The executed reserve update is exact for fees supplied as effective units.
     Only the reserve sum needs a capacity assumption. The product uses 128 bits. -/
 theorem swap_core_refines (x y g e : U64)

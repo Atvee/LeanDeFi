@@ -14,6 +14,7 @@ for old, new, test in [
     ("Receipt::Filled(b, a, g, out, paid)", "Receipt::Filled(b, a, out, g, paid)",
      "exact_output_retains_discrete_surplus_in_both_directions"),
     ("if dx > max_x {", "if dx >= max_x {", "rounded_contributions_are_inclusive_limits"),
+    ("self.to_assets(s, Round::Up)", "self.to_assets(s, Round::Down)", "direction_and_conservation"),
 ]:
     with TemporaryDirectory() as tmp:
         work = Path(tmp)

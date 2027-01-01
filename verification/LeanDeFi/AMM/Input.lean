@@ -33,12 +33,6 @@ theorem effective_refines (g f : U64) (hf : f.val < 10000) :
   obtain ⟨net, hnet, en⟩ := hn
   exact ⟨factor, net, hfactor, hnet, en⟩
 
-theorem refused {p : Result (Option U64)} (h : Refines p none) : p = ok none := by
-  obtain ⟨r, er, hr⟩ := h
-  cases r with
-  | none => exact er
-  | some _ => simp at hr
-
 /-- Dust precedes the minimum-output comparison, and equality at the limit succeeds. -/
 theorem settle_fill_refines (a b o p m : U64) (x y g : Nat)
     (ea : a.val = x + g) (eb : b.val = y - o.val) :

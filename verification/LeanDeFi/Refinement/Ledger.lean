@@ -87,4 +87,41 @@ theorem quotient_bound (a b z : U64) (h : Ledger.quotient a b = ok (some z)) :
     rw [he]
     exact ⟨hz, floor_rational _ _ (Nat.pos_of_ne_zero hz)⟩
 
+/-- Recover the concrete register whose abstraction is the specified natural. -/
+theorem accepted {p : Result (Option U64)} {n : Nat} (h : Refines p (some n)) :
+    ∃ a : U64, p = ok (some a) ∧ a.val = n := by
+  obtain ⟨r, e, hr⟩ := h
+  cases r with
+  | none => simp at hr
+  | some a => exact ⟨a, e, by simpa using hr⟩
+
+theorem refused {p : Result (Option U64)} (h : Refines p none) : p = ok none := by
+  obtain ⟨r, er, hr⟩ := h
+  cases r with
+  | none => exact er
+  | some _ => simp at hr
+
+/-- Paired reserve credits commit both legs iff both sums fit. -/
+theorem issue_pair (x y dx dy : U64) :
+    if x.val + dx.val ≤ limit ∧ y.val + dy.val ≤ limit then
+      ∃ a b : U64, Ledger.issue x y dx dy = ok (some (a, b)) ∧
+        a.val = x.val + dx.val ∧ b.val = y.val + dy.val
+    else Ledger.issue x y dx dy = ok none := by
+  have ex := credit_refines x dx
+  have ey := credit_refines y dy
+  unfold creditSpec fit at ex ey
+  by_cases hx : x.val + dx.val ≤ limit
+  · rw [ite_eq_left hx] at ex
+    obtain ⟨a, ha, ea⟩ := accepted ex
+    by_cases hy : y.val + dy.val ≤ limit
+    · rw [ite_eq_left hy] at ey
+      obtain ⟨b, hb, eb⟩ := accepted ey
+      rw [ite_eq_left (And.intro hx hy)]
+      exact ⟨a, b, by simp [Ledger.issue, ha, hb], ea, eb⟩
+    · rw [ite_eq_right hy] at ey
+      simp [hx, hy, Ledger.issue, ha, refused ey]
+  · rw [ite_eq_right hx] at ex
+    obtain ⟨r, hr, _⟩ := ey
+    simp [hx, Ledger.issue, refused ex, hr]
+
 end LeanDeFi

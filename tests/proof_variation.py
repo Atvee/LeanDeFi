@@ -17,7 +17,8 @@ def check(work, label, old, new, function, emitted, module, theorem, next_theore
     shutil.copytree(root / "crates", work / "crates")
     ledger = work / "crates/ledger"
     lib = ledger / "src/lib.rs"
-    src = ledger / "src/pool.rs" if function.startswith("pool.Pool.") else lib
+    module_name = function.partition(".")[0]
+    src = ledger / f"src/{module_name}.rs" if module_name in {"pool", "vault"} else lib
     if src.read_text().count(old) != 1:
         raise SystemExit(f"Unexpected mutation site for {label}")
     src.write_text(src.read_text().replace(old, new))
@@ -89,6 +90,9 @@ for case in [
      "Filled"),
     ("mint-limit", "if dx > max_x {", "if dx >= max_x {", "pool.Pool.deposit",
      "if x >= max_x", "AMM/LPRefinement", "deposit_refines", None, "mx"),
+    ("vault-mint", "self.to_assets(s, Round::Up)", "self.to_assets(s, Round::Down)",
+     "vault.Vault.apply", "to_assets self s Round.Down", "Vault/Refinement",
+     "apply_refines", None, "Up"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)
