@@ -12,3 +12,10 @@ import LeanDeFi.Specifications.Settlement
 import LeanDeFi.AMM.Settlement
 import LeanDeFi.AMM.Mixed
 import LeanDeFi.AMM.Liquidity
+import LeanDeFi.Specifications.LP
+import LeanDeFi.AMM.LPRefinement
+import LeanDeFi.AMM.Pool
+import LeanDeFi.AMM.PoolHistory
+import LeanDeFi.Specifications.Vault
+import LeanDeFi.Vault.Refinement
+import LeanDeFi.Vault.History

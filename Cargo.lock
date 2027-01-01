@@ -6,7 +6,6 @@ version = 4
 name = "leandefi-amm"
 version = "0.1.0"
 dependencies = [
- "leandefi-math",
  "ledger",
 ]
 
@@ -22,6 +21,7 @@ name = "leandefi-vault"
 version = "0.1.0"
 dependencies = [
  "leandefi-math",
+ "ledger",
 ]
 
 [[package]]

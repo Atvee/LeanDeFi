@@ -26,6 +26,7 @@ def extract(work):
     if not names:
         raise SystemExit("No public ledger functions")
     roots = [f"--start-from=crate::{name}" for name in names]
+    roots.extend(["--start-from=crate::pool", "--start-from=crate::vault"])
     sp.run([BIN / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
             f"--dest-file={llbc}", "--", "--lib", "--locked"], cwd=SRC, check=True)
     sp.run([BIN / "aeneas", "-backend", "lean", llbc, "-dest", work,
@@ -40,6 +41,14 @@ def extract(work):
     if re.search(r"\b(axiom|sorry|admit|opaque)\b", raw):
         print(raw)
         raise SystemExit("Unexpected stub in translated code")
+    for module, struct in [("pool", "Pool"), ("vault", "Vault")]:
+        src = SRC / f"src/{module}.rs"
+        methods = re.findall(r"^    pub fn (\w+)", src.read_text(), re.M)
+        for method in methods:
+            symbol = f"{module}.{struct}.{method}"
+            if not re.search(r"^def " + re.escape(symbol) + r"\b", raw, re.M):
+                print(raw, flush=True)
+                raise SystemExit(f"Missing generated method {symbol}")
     return files[0], llbc
 
 
@@ -56,7 +65,9 @@ with TemporaryDirectory(dir=EVIDENCE) as temp:
     dst = OUT / "Ledger.lean"
     shutil.copyfile(first, dst)
     print(dst.read_text(), flush=True)
-    data = {"source_sha256": digest(SRC / "src/lib.rs"), "llbc_sha256": digest(llbc),
+    data = {"source_sha256": digest(SRC / "src/lib.rs"), "pool_sha256": digest(SRC / "src/pool.rs"),
+            "vault_sha256": digest(SRC / "src/vault.rs"),
+            "llbc_sha256": digest(llbc),
             "generated_sha256": digest(dst), "identical_translations": 2}
     (EVIDENCE / "translation.json").write_text(json.dumps(data, indent=2) + "\n")
     shutil.copyfile(llbc, EVIDENCE / "ledger.llbc")

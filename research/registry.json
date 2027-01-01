@@ -412,15 +412,20 @@
     "component": "leandefi-amm",
     "rust_function": "new",
     "specification": "shares=x, one locked",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "1<x≤cap, 0<y≤cap, fee<10000",
-    "theorems": [],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "theorems": [
+      "LeanDeFi.new_refines"
+    ],
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "All input words. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "crates/leandefi-amm/tests/limits.rs",
+      "crates/leandefi-amm/examples/limits.rs",
+      "tests/limits.py"
     ],
     "coverage": null
   },
@@ -428,23 +433,28 @@
     "component": "leandefi-amm",
     "rust_function": "state",
     "specification": "(x,y,supply,fee)",
-    "source": "crates/leandefi-amm/src/lib.rs",
-    "preconditions": "valid pool",
-    "theorems": [],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Aggregate positions only. Pool wrappers, side selection and caller authorization are outside refinement.",
+    "source": "crates/ledger/src/pool.rs",
+    "preconditions": "any stored fields",
+    "theorems": [
+      "LeanDeFi.state_refines"
+    ],
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "All input words. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
-      "crates/leandefi-amm/tests/pool.rs"
+      "crates/leandefi-amm/tests/pool.rs",
+      "crates/leandefi-amm/tests/limits.rs",
+      "crates/leandefi-amm/examples/limits.rs",
+      "tests/limits.py"
     ],
     "coverage": null
   },
   {
     "component": "leandefi-amm",
     "rust_function": "quote",
-    "specification": "e=floor(g(10000−fee)/10000), out=floor(ye/(x+e))",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "specification": "oriented tradeSpec at minimum zero, including fee, supply and errors",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "input positive, capacity, output positive",
     "theorems": [
       "LeanDeFi.quote_error",
@@ -453,12 +463,17 @@
       "LeanDeFi.fee_rounding",
       "LeanDeFi.swap_input_refines",
       "LeanDeFi.input_step",
-      "LeanDeFi.trade_refines"
+      "LeanDeFi.trade_refines",
+      "LeanDeFi.settle_refines",
+      "LeanDeFi.quote_refines",
+      "LeanDeFi.settle_event",
+      "LeanDeFi.pool_step_event",
+      "LeanDeFi.public_pool_history"
     ],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "PoolValid including positive reserves and supply, fee below 10000 bps. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs"
     ],
@@ -467,8 +482,8 @@
   {
     "component": "leandefi-amm",
     "rust_function": "swap",
-    "specification": "apply quote if out≥minimum",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "specification": "oriented tradeSpec with inclusive output minimum and unchanged rate and supply",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "valid quote and limit",
     "theorems": [
       "LeanDeFi.quote_error",
@@ -476,17 +491,25 @@
       "LeanDeFi.product_nondecreasing",
       "LeanDeFi.swap_input_refines",
       "LeanDeFi.input_step",
-      "LeanDeFi.trade_refines"
+      "LeanDeFi.trade_refines",
+      "LeanDeFi.settle_refines",
+      "LeanDeFi.swap_refines",
+      "LeanDeFi.settle_event",
+      "LeanDeFi.pool_step_event",
+      "LeanDeFi.public_pool_history"
     ],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "PoolValid including positive reserves and supply, fee below 10000 bps. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py",
       "crates/leandefi-amm/examples/history.rs",
-      "tests/liquidity.py"
+      "tests/liquidity.py",
+      "crates/leandefi-amm/tests/limits.rs",
+      "crates/leandefi-amm/examples/limits.rs",
+      "tests/limits.py"
     ],
     "coverage": null
   },
@@ -494,19 +517,24 @@
     "component": "leandefi-amm",
     "rust_function": "exact_out",
     "specification": "g=ceil(10000 ceil(xw/(y−w))/(10000−fee))",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "0<w<y, cost≤maximum, capacity",
     "theorems": [
       "LeanDeFi.inverse_quote_iff",
       "LeanDeFi.inverse_feasible",
       "LeanDeFi.roundUp_le_iff",
       "LeanDeFi.exact_cost_minimal",
-      "LeanDeFi.trade_refines"
+      "LeanDeFi.trade_refines",
+      "LeanDeFi.settle_refines",
+      "LeanDeFi.exact_out_refines",
+      "LeanDeFi.settle_event",
+      "LeanDeFi.pool_step_event",
+      "LeanDeFi.public_pool_history"
     ],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "The ledger proves settlement and orientation. The Pool adapter and external transfer authorization are tested or assumed.",
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "PoolValid including positive reserves and supply, fee below 10000 bps. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "tests/quotes.py",
@@ -519,23 +547,32 @@
     "component": "leandefi-amm",
     "rust_function": "deposit",
     "specification": "charge ceil(reserve×mint/supply) per leg",
-    "source": "crates/leandefi-amm/src/lib.rs",
-    "preconditions": "positive mint, caps and limits",
+    "source": "crates/ledger/src/pool.rs",
+    "preconditions": "positive supply and mint, both costs within inclusive limits, costs and sums fit",
     "theorems": [
       "LeanDeFi.mint_no_dilution",
       "LeanDeFi.legs_preserve",
       "LeanDeFi.lp_event_valid",
       "LeanDeFi.no_dilution_trans",
-      "LeanDeFi.lp_history"
+      "LeanDeFi.lp_history",
+      "LeanDeFi.issue_pair",
+      "LeanDeFi.deposit_refines",
+      "LeanDeFi.lp_returned",
+      "LeanDeFi.deposit_event",
+      "LeanDeFi.pool_step_event",
+      "LeanDeFi.public_pool_history"
     ],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Accepted LP flows are mathematical model transitions. The Rust LP methods, authorization and limit checks have no generated-code proof.",
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Positive supply. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "crates/leandefi-amm/examples/history.rs",
-      "tests/liquidity.py"
+      "tests/liquidity.py",
+      "crates/leandefi-amm/tests/limits.rs",
+      "crates/leandefi-amm/examples/limits.rs",
+      "tests/limits.py"
     ],
     "coverage": null
   },
@@ -543,23 +580,32 @@
     "component": "leandefi-amm",
     "rust_function": "withdraw",
     "specification": "release floor(reserve×burn/supply) per leg",
-    "source": "crates/leandefi-amm/src/lib.rs",
+    "source": "crates/ledger/src/pool.rs",
     "preconditions": "0<burn<supply, both releases positive",
     "theorems": [
       "LeanDeFi.burn_no_dilution",
       "LeanDeFi.legs_preserve",
       "LeanDeFi.lp_event_valid",
       "LeanDeFi.no_dilution_trans",
-      "LeanDeFi.lp_history"
+      "LeanDeFi.lp_history",
+      "LeanDeFi.payout_leg",
+      "LeanDeFi.withdraw_refines",
+      "LeanDeFi.lp_returned",
+      "LeanDeFi.withdraw_event",
+      "LeanDeFi.pool_step_event",
+      "LeanDeFi.public_pool_history"
     ],
-    "method": "Rust integration tests",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Accepted LP flows are mathematical model transitions. The Rust LP methods, authorization and limit checks have no generated-code proof.",
+    "method": "Charon extraction of the public method, Aeneas Lean refinement, transitive axiom audit and Rust tests",
+    "assumptions": "All input words. The history theorem starts from PoolValid. Caller installs successful states and retains the old value on error.",
+    "status": "implementation_refinement_proved",
+    "limitations": "Aggregate synthetic state. No individual balances, authorization, custody or external transfer guarantees.",
     "tests": [
       "crates/leandefi-amm/tests/pool.rs",
       "crates/leandefi-amm/examples/history.rs",
-      "tests/liquidity.py"
+      "tests/liquidity.py",
+      "crates/leandefi-amm/tests/limits.rs",
+      "crates/leandefi-amm/examples/limits.rs",
+      "tests/limits.py"
     ],
     "coverage": null
   },
@@ -586,17 +632,20 @@
     "component": "leandefi-vault",
     "rust_function": "from_totals",
     "specification": "empty iff both totals zero",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "both zero or both positive",
     "theorems": [
-      "LeanDeFi.convert_empty"
+      "LeanDeFi.convert_empty",
+      "LeanDeFi.from_totals_refines"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -604,15 +653,19 @@
     "component": "leandefi-vault",
     "rust_function": "totals",
     "specification": "(assets,shares)",
-    "source": "crates/leandefi-vault/src/lib.rs",
-    "preconditions": "valid snapshot",
-    "theorems": [],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "source": "crates/ledger/src/vault.rs",
+    "preconditions": "any stored fields",
+    "theorems": [
+      "LeanDeFi.totals_refines"
+    ],
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -620,19 +673,23 @@
     "component": "leandefi-vault",
     "rust_function": "to_assets",
     "specification": "round(shares×A/S)",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "1:1 empty, otherwise result fits",
     "theorems": [
       "LeanDeFi.convert_monotone",
       "LeanDeFi.floor_bounds",
-      "LeanDeFi.ceil_bounds"
+      "LeanDeFi.ceil_bounds",
+      "LeanDeFi.to_assets_refines",
+      "LeanDeFi.price_refines"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -640,19 +697,23 @@
     "component": "leandefi-vault",
     "rust_function": "to_shares",
     "specification": "round(assets×S/A)",
-    "source": "crates/leandefi-vault/src/lib.rs",
+    "source": "crates/ledger/src/vault.rs",
     "preconditions": "1:1 empty, otherwise result fits",
     "theorems": [
       "LeanDeFi.convert_monotone",
       "LeanDeFi.floor_bounds",
-      "LeanDeFi.ceil_bounds"
+      "LeanDeFi.ceil_bounds",
+      "LeanDeFi.to_shares_refines",
+      "LeanDeFi.price_refines"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   },
@@ -660,20 +721,31 @@
     "component": "leandefi-vault",
     "rust_function": "apply",
     "specification": "deposit and redeem down, mint and withdraw up",
-    "source": "crates/leandefi-vault/src/lib.rs",
-    "preconditions": "amounts positive, valid resulting totals",
+    "source": "crates/ledger/src/vault.rs",
+    "preconditions": "admissible amount, positive legs, representable operations and consistent residual totals",
     "theorems": [
       "LeanDeFi.deposit_redeem_bound",
       "LeanDeFi.issue_refines",
       "LeanDeFi.mint_no_dilution",
-      "LeanDeFi.burn_no_dilution"
+      "LeanDeFi.burn_no_dilution",
+      "LeanDeFi.apply_refines",
+      "LeanDeFi.book_refines",
+      "LeanDeFi.close_refines",
+      "LeanDeFi.assets_known",
+      "LeanDeFi.shares_known",
+      "LeanDeFi.booked_conserves",
+      "LeanDeFi.vault_conserves",
+      "LeanDeFi.change_conserves",
+      "LeanDeFi.vault_history"
     ],
-    "method": "Rust tests and related model laws",
-    "assumptions": "Synthetic units. Exact integer inputs.",
-    "status": "tested",
-    "limitations": "Conversion and action dispatch are outside the generated Rust subset.",
+    "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
+    "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
-      "crates/leandefi-vault/tests/flows.rs"
+      "crates/leandefi-vault/tests/flows.rs",
+      "crates/leandefi-vault/examples/flows.rs",
+      "tests/vault.py"
     ],
     "coverage": null
   }

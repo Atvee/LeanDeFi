@@ -470,4 +470,360 @@ def trade
     | Receipt.Dust => ok Receipt.Dust
     | Receipt.Filled a b g out paid => ok (Receipt.Filled b a g out paid)
 
+/-- [ledger::LOCKED]
+    Source: 'crates/ledger/src/lib.rs', lines 327:0-327:26
+    Visibility: public -/
+@[global_simps, irreducible] def LOCKED : Std.U64 := 1#u64
+
+/-- [ledger::PoolError]
+    Source: 'crates/ledger/src/lib.rs', lines 330:0-336:1
+    Visibility: public -/
+@[discriminant isize]
+inductive PoolError where
+| Invalid : PoolError
+| Capacity : PoolError
+| Dust : PoolError
+| Slippage : PoolError
+| Insufficient : PoolError
+
+/-- [ledger::Pool]
+    Source: 'crates/ledger/src/lib.rs', lines 339:0-344:1
+    Visibility: public -/
+structure Pool where
+  x : Std.U64
+  y : Std.U64
+  shares : Std.U64
+  fee : Std.U64
+
+/-- [ledger::Fill]
+    Source: 'crates/ledger/src/lib.rs', lines 347:0-352:1
+    Visibility: public -/
+structure Fill where
+  pool : Pool
+  input : Std.U64
+  output : Std.U64
+  fee : Std.U64
+
+/-- [ledger::VaultError]
+    Source: 'crates/ledger/src/lib.rs', lines 357:0-362:1
+    Visibility: public -/
+@[discriminant isize]
+inductive VaultError where
+| InvalidTotals : VaultError
+| Insufficient : VaultError
+| Dust : VaultError
+| Overflow : VaultError
+
+/-- [ledger::Vault]
+    Source: 'crates/ledger/src/lib.rs', lines 365:0-368:1
+    Visibility: public -/
+structure Vault where
+  assets : Std.U64
+  shares : Std.U64
+
+/-- [ledger::Action]
+    Source: 'crates/ledger/src/lib.rs', lines 371:0-376:1
+    Visibility: public -/
+@[discriminant isize]
+inductive Action where
+| Deposit : Std.U64 → Action
+| Mint : Std.U64 → Action
+| Withdraw : Std.U64 → Action
+| Redeem : Std.U64 → Action
+
+/-- [ledger::Change]
+    Source: 'crates/ledger/src/lib.rs', lines 379:0-383:1
+    Visibility: public -/
+structure Change where
+  next : Vault
+  assets : Std.U64
+  shares : Std.U64
+
+/-- [ledger::pool::{ledger::Pool}::new]:
+    Source: 'crates/ledger/src/pool.rs', lines 7:4-23:5
+    Visibility: public -/
+def pool.Pool.new
+  (x : Std.U64) (y : Std.U64) (fee : Std.U64) :
+  Result (core.result.Result Pool PoolError)
+  := do
+  if x <= LOCKED
+  then ok (core.result.Result.Err PoolError.Invalid)
+  else
+    if y = 0#u64
+    then ok (core.result.Result.Err PoolError.Invalid)
+    else
+      if fee >= 10000#u64
+      then ok (core.result.Result.Err PoolError.Invalid)
+      else ok (core.result.Result.Ok { x, y, shares := x, fee })
+
+/-- [ledger::pool::{ledger::Pool}::state]:
+    Source: 'crates/ledger/src/pool.rs', lines 25:4-27:5
+    Visibility: public -/
+def pool.Pool.state
+  (self : Pool) : Result (Std.U64 × Std.U64 × Std.U64 × Std.U64) := do
+  ok (self.x, self.y, self.shares, self.fee)
+
+/-- [ledger::pool::{ledger::Pool}::settle]:
+    Source: 'crates/ledger/src/pool.rs', lines 29:4-42:5 -/
+def pool.Pool.settle
+  (self : Pool) (side : Side) (order : Order) :
+  Result (core.result.Result Fill PoolError)
+  := do
+  let r ← trade self.x self.y self.fee side order
+  match r with
+  | Receipt.Invalid => ok (core.result.Result.Err PoolError.Invalid)
+  | Receipt.Capacity => ok (core.result.Result.Err PoolError.Capacity)
+  | Receipt.Slippage => ok (core.result.Result.Err PoolError.Slippage)
+  | Receipt.Dust => ok (core.result.Result.Err PoolError.Dust)
+  | Receipt.Filled x y input output fee =>
+    ok (core.result.Result.Ok
+      { pool := { self with x, y }, input, output, fee })
+
+/-- [ledger::pool::{ledger::Pool}::swap]:
+    Source: 'crates/ledger/src/pool.rs', lines 49:4-51:5
+    Visibility: public -/
+def pool.Pool.swap
+  (self : Pool) (side : Side) (input : Std.U64) (min : Std.U64) :
+  Result (core.result.Result Fill PoolError)
+  := do
+  pool.Pool.settle self side (Order.Input input min)
+
+/-- [ledger::pool::{ledger::Pool}::quote]:
+    Source: 'crates/ledger/src/pool.rs', lines 45:4-47:5
+    Visibility: public -/
+def pool.Pool.quote
+  (self : Pool) (side : Side) (input : Std.U64) :
+  Result (core.result.Result Fill PoolError)
+  := do
+  pool.Pool.swap self side input 0#u64
+
+/-- [ledger::pool::{ledger::Pool}::exact_out]:
+    Source: 'crates/ledger/src/pool.rs', lines 54:4-56:5
+    Visibility: public -/
+def pool.Pool.exact_out
+  (self : Pool) (side : Side) (want : Std.U64) (max : Std.U64) :
+  Result (core.result.Result Fill PoolError)
+  := do
+  pool.Pool.settle self side (Order.Output want max)
+
+/-- [ledger::pool::{ledger::Pool}::deposit]:
+    Source: 'crates/ledger/src/pool.rs', lines 59:4-94:5
+    Visibility: public -/
+def pool.Pool.deposit
+  (self : Pool) (m : Std.U64) (max_x : Std.U64) (max_y : Std.U64) :
+  Result (core.result.Result (Pool × Std.U64 × Std.U64) PoolError)
+  := do
+  if m = 0#u64
+  then ok (core.result.Result.Err PoolError.Dust)
+  else
+    let o ← credit self.shares m
+    match o with
+    | none => ok (core.result.Result.Err PoolError.Capacity)
+    | some s =>
+      let r ← mul_div self.x m self.shares Round.Up
+      match r with
+      | core.result.Result.Ok x =>
+        let r1 ← mul_div self.y m self.shares Round.Up
+        match r1 with
+        | core.result.Result.Ok y =>
+          if x > max_x
+          then ok (core.result.Result.Err PoolError.Slippage)
+          else
+            if y > max_y
+            then ok (core.result.Result.Err PoolError.Slippage)
+            else
+              let o1 ← issue self.x self.y x y
+              match o1 with
+              | none => ok (core.result.Result.Err PoolError.Capacity)
+              | some p =>
+                let (x1, y1) := p
+                ok (core.result.Result.Ok
+                  ({ self with x := x1, y := y1, shares := s }, x, y))
+        | core.result.Result.Err _ =>
+          ok (core.result.Result.Err PoolError.Capacity)
+      | core.result.Result.Err _ =>
+        ok (core.result.Result.Err PoolError.Capacity)
+
+/-- [ledger::pool::{ledger::Pool}::withdraw]:
+    Source: 'crates/ledger/src/pool.rs', lines 97:4-135:5
+    Visibility: public -/
+def pool.Pool.withdraw
+  (self : Pool) (burn : Std.U64) :
+  Result (core.result.Result (Pool × Std.U64 × Std.U64) PoolError)
+  := do
+  if burn = 0#u64
+  then ok (core.result.Result.Err PoolError.Dust)
+  else
+    if burn >= self.shares
+    then ok (core.result.Result.Err PoolError.Insufficient)
+    else
+      let r ← mul_div self.x burn self.shares Round.Down
+      match r with
+      | core.result.Result.Ok x =>
+        let r1 ← mul_div self.y burn self.shares Round.Down
+        match r1 with
+        | core.result.Result.Ok y =>
+          if x = 0#u64
+          then ok (core.result.Result.Err PoolError.Dust)
+          else
+            if y = 0#u64
+            then ok (core.result.Result.Err PoolError.Dust)
+            else
+              let o ← debit self.shares burn
+              let o1 ← debit self.x x
+              let o2 ← debit self.y y
+              match o with
+              | none => ok (core.result.Result.Err PoolError.Insufficient)
+              | some shares =>
+                match o1 with
+                | none => ok (core.result.Result.Err PoolError.Insufficient)
+                | some x1 =>
+                  match o2 with
+                  | none => ok (core.result.Result.Err PoolError.Insufficient)
+                  | some y1 =>
+                    ok (core.result.Result.Ok
+                      ({ self with x := x1, y := y1, shares }, x, y))
+        | core.result.Result.Err _ =>
+          ok (core.result.Result.Err PoolError.Capacity)
+      | core.result.Result.Err _ =>
+        ok (core.result.Result.Err PoolError.Capacity)
+
+/-- [ledger::vault::price]:
+    Source: 'crates/ledger/src/vault.rs', lines 4:0-12:1 -/
+def vault.price
+  (n : Std.U64) (num : Std.U64) (den : Std.U64) (round : Round) :
+  Result (core.result.Result Std.U64 VaultError)
+  := do
+  if den = 0#u64
+  then ok (core.result.Result.Ok n)
+  else
+    let r ← mul_div n num den round
+    match r with
+    | core.result.Result.Ok x => ok (core.result.Result.Ok x)
+    | core.result.Result.Err _ =>
+      ok (core.result.Result.Err VaultError.Overflow)
+
+/-- [ledger::vault::{ledger::Vault}::from_totals]:
+    Source: 'crates/ledger/src/vault.rs', lines 66:4-75:5
+    Visibility: public -/
+def vault.Vault.from_totals
+  (assets : Std.U64) (shares : Std.U64) :
+  Result (core.result.Result Vault VaultError)
+  := do
+  if assets = 0#u64
+  then
+    if shares != 0#u64
+    then ok (core.result.Result.Err VaultError.InvalidTotals)
+    else ok (core.result.Result.Ok { assets, shares })
+  else
+    if shares = 0#u64
+    then ok (core.result.Result.Err VaultError.InvalidTotals)
+    else ok (core.result.Result.Ok { assets, shares })
+
+/-- [ledger::vault::close]:
+    Source: 'crates/ledger/src/vault.rs', lines 14:0-23:1 -/
+def vault.close
+  (a : Std.U64) (s : Std.U64) (assets : Std.U64) (shares : Std.U64) :
+  Result (core.result.Result Change VaultError)
+  := do
+  let r ← vault.Vault.from_totals a s
+  match r with
+  | core.result.Result.Ok next =>
+    ok (core.result.Result.Ok { next, assets, shares })
+  | core.result.Result.Err e => ok (core.result.Result.Err e)
+
+/-- [ledger::vault::book]:
+    Source: 'crates/ledger/src/vault.rs', lines 25:0-47:1 -/
+def vault.book
+  (pool : Vault) (assets : Std.U64) (shares : Std.U64) (incoming : Bool) :
+  Result (core.result.Result Change VaultError)
+  := do
+  if assets = 0#u64
+  then ok (core.result.Result.Err VaultError.Dust)
+  else
+    if shares = 0#u64
+    then ok (core.result.Result.Err VaultError.Dust)
+    else
+      if incoming
+      then
+        let o ← issue pool.assets pool.shares assets shares
+        match o with
+        | none => ok (core.result.Result.Err VaultError.Overflow)
+        | some p => let (a, s) := p
+                    vault.close a s assets shares
+      else
+        let o ← debit pool.assets assets
+        match o with
+        | none => ok (core.result.Result.Err VaultError.Insufficient)
+        | some n =>
+          let o1 ← debit pool.shares shares
+          match o1 with
+          | none => ok (core.result.Result.Err VaultError.Insufficient)
+          | some s => vault.close n s assets shares
+
+/-- [ledger::vault::priced]:
+    Source: 'crates/ledger/src/vault.rs', lines 49:0-62:1 -/
+def vault.priced
+  (pool : Vault) (assets : core.result.Result Std.U64 VaultError)
+  (shares : core.result.Result Std.U64 VaultError) (incoming : Bool) :
+  Result (core.result.Result Change VaultError)
+  := do
+  match assets with
+  | core.result.Result.Ok a =>
+    match shares with
+    | core.result.Result.Ok s => vault.book pool a s incoming
+    | core.result.Result.Err e => ok (core.result.Result.Err e)
+  | core.result.Result.Err e => ok (core.result.Result.Err e)
+
+/-- [ledger::vault::{ledger::Vault}::totals]:
+    Source: 'crates/ledger/src/vault.rs', lines 77:4-79:5
+    Visibility: public -/
+def vault.Vault.totals (self : Vault) : Result (Std.U64 × Std.U64) := do
+  ok (self.assets, self.shares)
+
+/-- [ledger::vault::{ledger::Vault}::to_shares]:
+    Source: 'crates/ledger/src/vault.rs', lines 81:4-83:5
+    Visibility: public -/
+def vault.Vault.to_shares
+  (self : Vault) (assets : Std.U64) (r : Round) :
+  Result (core.result.Result Std.U64 VaultError)
+  := do
+  vault.price assets self.shares self.assets r
+
+/-- [ledger::vault::{ledger::Vault}::to_assets]:
+    Source: 'crates/ledger/src/vault.rs', lines 85:4-87:5
+    Visibility: public -/
+def vault.Vault.to_assets
+  (self : Vault) (shares : Std.U64) (r : Round) :
+  Result (core.result.Result Std.U64 VaultError)
+  := do
+  vault.price shares self.assets self.shares r
+
+/-- [ledger::vault::{ledger::Vault}::apply]:
+    Source: 'crates/ledger/src/vault.rs', lines 90:4-107:5
+    Visibility: public -/
+def vault.Vault.apply
+  (self : Vault) (action : Action) :
+  Result (core.result.Result Change VaultError)
+  := do
+  match action with
+  | Action.Deposit a =>
+    let r ← vault.Vault.to_shares self a Round.Down
+    vault.priced self (core.result.Result.Ok a) r true
+  | Action.Mint s =>
+    let r ← vault.Vault.to_assets self s Round.Up
+    vault.priced self r (core.result.Result.Ok s) true
+  | Action.Withdraw a =>
+    if a > self.assets
+    then ok (core.result.Result.Err VaultError.Insufficient)
+    else
+      let r ← vault.Vault.to_shares self a Round.Up
+      vault.priced self (core.result.Result.Ok a) r false
+  | Action.Redeem s =>
+    if s > self.shares
+    then ok (core.result.Result.Err VaultError.Insufficient)
+    else
+      let r ← vault.Vault.to_assets self s Round.Down
+      vault.priced self r (core.result.Result.Ok s) false
+
 end Ledger

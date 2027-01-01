@@ -2,14 +2,12 @@
 
 ## Reproduced scope
 
-The ledger covers signed and decimal conversions, widened arithmetic, paired balance changes and full-width settlement for both order types and directions. [The matrix](research/verification-matrix.md) distinguishes generated contracts from related model lemmas. The liquidity model accounts for explicit flows and uses a supply-adjusted product across mixed histories.
+The ledger covers signed and decimal conversions, widened arithmetic, paired balance changes and full-width settlement for both order types and directions. [The matrix](research/verification-matrix.md) distinguishes generated contracts from related model lemmas. The [public pool study](research/liquidity-refinement.md) connects the full Rust pool surface, including mint and burn admission, to a supply-adjusted product invariant across mixed executions. The [vault study](research/vault-refinement.md) covers dispatch, conversion, residual totals and histories of generated changes.
 
 ## Next experiments
 
-1. Translate liquidity mint and burn admission, balance changes and supply updates. Prove that each successful Rust change constructs a modeled liquidity event. Cover dust and spending limits on refusal.
-2. Close the gap between public Pool methods and the ledger. Check that request construction, error conversion and share metadata survive the adapter.
-3. Connect deposit, mint, withdrawal and redemption dispatch to their conversion theorems. Add per-account share ownership, then model donations as explicit actions.
-4. Run the replication protocol on Apple Silicon and a fixed Linux worker. Collect developer time, change size and repeated timings before comparing costs. Review claims independently before an open-source release tag.
+1. Add per-account share ownership and prove the sum of balances equals circulating supply. Include the permanent locked unit in the pool reconciliation. Then model donations as explicit actions.
+2. Run the replication protocol on Apple Silicon and a fixed Linux worker. Collect developer time, change size and repeated timings before comparing costs. Review claims independently before an open-source release tag.
 
 ## Deferred
 

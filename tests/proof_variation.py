@@ -16,13 +16,16 @@ def check(work, label, old, new, function, emitted, module, theorem, next_theore
         shutil.copy2(root / name, work)
     shutil.copytree(root / "crates", work / "crates")
     ledger = work / "crates/ledger"
-    src = ledger / "src/lib.rs"
+    lib = ledger / "src/lib.rs"
+    module_name = function.partition(".")[0]
+    src = ledger / f"src/{module_name}.rs" if module_name in {"pool", "vault"} else lib
     if src.read_text().count(old) != 1:
         raise SystemExit(f"Unexpected mutation site for {label}")
     src.write_text(src.read_text().replace(old, new))
     llbc = work / "ledger.llbc"
-    names = re.findall(r"^pub fn (\w+)", src.read_text(), re.M)
+    names = re.findall(r"^pub fn (\w+)", lib.read_text(), re.M)
     roots = [f"--start-from=crate::{name}" for name in names]
+    roots.extend(["--start-from=crate::pool", "--start-from=crate::vault"])
     sp.run([tools / "charon", "cargo", "--preset=aeneas", "--sysroot=default", *roots,
             f"--dest-file={llbc}", "--", "--lib", "--locked"], cwd=ledger, check=True)
     sp.run([tools / "aeneas", "-backend", "lean", llbc, "-dest", work,
@@ -85,6 +88,11 @@ for case in [
     ("orientation", "Receipt::Filled(b, a, g, out, paid)", "Receipt::Filled(b, a, out, g, paid)",
      "trade", "ok (Receipt.Filled b a out g paid)", "AMM/Settlement", "trade_refines", None,
      "Filled"),
+    ("mint-limit", "if dx > max_x {", "if dx >= max_x {", "pool.Pool.deposit",
+     "if x >= max_x", "AMM/LPRefinement", "deposit_refines", None, "mx"),
+    ("vault-mint", "self.to_assets(s, Round::Up)", "self.to_assets(s, Round::Down)",
+     "vault.Vault.apply", "to_assets self s Round.Down", "Vault/Refinement",
+     "apply_refines", None, "Up"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

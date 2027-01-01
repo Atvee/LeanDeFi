@@ -57,8 +57,27 @@ $$xyT^2 \le x'y'S^2.$$
 
 A trade keeps the supply constant and invokes the [generated-order invariant](../verification/LeanDeFi/AMM/Mixed.lean). On a mint or burn the two rounding lemmas imply $xT\le x'S$ and $yT\le y'S$. Multiplying them proves the same combined inequality. For consecutive transitions, cancel the positive intermediate squared supply. This is where permanently locking one share matters. The theorem compares reserve quantities. It makes no statement about market value or investor returns.
 
-The model records both asset flows and all three balance equations for a mint or burn. The Rust liquidity methods are checked with independent traces. Their admission rules and correspondence to every modeled event remain separate proof obligations.
+The [admission specification](../verification/LeanDeFi/Specifications/LP.lean) decides the outcome in a fixed order. Let $M=2^{64}-1$. For a mint, compute $d_X=\lceil xm/S\rceil$ and $d_Y=\lceil ym/S\rceil$ in naturals. For a burn, use floors with $b$ in place of $m$.
+
+| Priority | Mint | Burn |
+|---|---|---|
+| 1 | Zero shares gives Dust | Zero shares gives Dust |
+| 2 | $S+m>M$ gives Capacity | $b\ge S$ gives Insufficient |
+| 3 | Either contribution above $M$ gives Capacity | Either zero payout gives Dust |
+| 4 | Either contribution above its maximum gives Slippage | Pay both legs and subtract $b$ |
+| 5 | Either final reserve above $M$ gives Capacity | |
+| 6 | Credit both legs and increase supply by $m$ | |
+
+The two [generated-code contracts](../verification/LeanDeFi/AMM/LPRefinement.lean) identify these outcomes with the public methods. In particular, $b<S$ implies $\lfloor xb/S\rfloor\le x$, so a successful withdrawal cannot lose a debit to natural-number truncation. The [public history theorem](../verification/LeanDeFi/AMM/PoolHistory.lean) embeds each success into the model. Rejections keep the old state under the stated caller policy. This proves a forward implication from program executions to legal events. The model permits some events independently of spending limits, so the converse is unnecessary.
 
 ### Vault accounting
 
 For a vault, $A$ and $S$ must either both be zero or both be positive. Empty conversion uses equal units. Deposit rounds issued shares down, mint rounds required assets up, withdrawal rounds charged shares up, redemption rounds returned assets down. Zero legs and residual one-sided states reject. With 10 assets and 3 shares, depositing 4 issues 1 share. Redeeming that share from the resulting 14/4 state returns 3 assets. No external change is assumed. A caller must authenticate the owner of burned shares.
+
+### Signed vault flows
+
+Let the pre-state hold $A$ assets and $S$ shares. In a nonempty vault define $r=A/S$. Use $r=1$ in the empty state. Treat incoming quantities as positive and outgoing quantities as negative. When the request fixes the signed asset change $d_A$, the [independent oracle](../tests/vault.py) computes $d_S=\lfloor d_A/r\rfloor$. When the request fixes $d_S$, compute $d_A=\lceil d_S r\rceil$. For negative arguments $\lfloor -t\rfloor=-\lceil t\rceil$, which recovers the withdrawal rule. This signed convention exercises all four branches of the unsigned implementation.
+
+The constructor refuses a starting pair with exactly one zero. Under the [vault contract](../verification/LeanDeFi/Specifications/Vault.lean), a withdrawal or redemption above its corresponding total fails before pricing. Quoted amounts must fit, both legs must be positive, and the final balances must each fit. Exactly one zero after the change is invalid. Withdrawing nine from (10,3) charges all three shares and would leave (1,0). The request is refused. Withdrawing ten leaves (0,0) and succeeds.
+
+The [implementation proof](../verification/LeanDeFi/Vault/Refinement.lean) follows the two representations of each amount. A Rust error is still a normal execution in the outer effect type. [Conservation](../verification/LeanDeFi/Vault/History.lean) recovers signed balance equations and consistent final totals for every successful generated change. The history theorem carries consistent emptiness through any finite sequence of calls with retention on refusal. It allows a full exit followed by a fresh initialization.

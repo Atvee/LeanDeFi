@@ -13,13 +13,15 @@ for old, new, test in [
     ("if r == 0 {", "if r != 0 {", "rounding_sandwich"),
     ("Receipt::Filled(b, a, g, out, paid)", "Receipt::Filled(b, a, out, g, paid)",
      "exact_output_retains_discrete_surplus_in_both_directions"),
+    ("if dx > max_x {", "if dx >= max_x {", "rounded_contributions_are_inclusive_limits"),
+    ("self.to_assets(s, Round::Up)", "self.to_assets(s, Round::Down)", "direction_and_conservation"),
 ]:
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]:
             shutil.copy2(root / name, work)
         shutil.copytree(root / "crates", work / "crates")
-        hits = [p for p in work.glob("crates/*/src/lib.rs") if old in p.read_text()]
+        hits = [p for p in work.glob("crates/*/src/*.rs") if old in p.read_text()]
         if len(hits) != 1 or hits[0].read_text().count(old) != 1:
             raise SystemExit("Variation did not identify exactly one site")
         hits[0].write_text(hits[0].read_text().replace(old, new))
