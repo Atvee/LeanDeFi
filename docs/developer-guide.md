@@ -41,3 +41,17 @@ Start with 100 X and 2 Y. The buyer supplies Y, requests one X and will pay up t
 Now imagine the balances are correct but the receipt reports one input and two output. The product is unchanged by this reporting mistake. Read `trade_refines` to see why the proof still fails. Its conclusion uses a witness for a concrete returned receipt and requires equality of all five projected fields. The `Side::Y` branch changes only reserve order. The proof splits on the returned enum, so even the error cases have to agree.
 
 Finally, compare `trade_history` and `lp_history`. The induction step for swaps composes product inequalities. With liquidity changes, the middle state's share supply must be positive so its square can be cancelled. Try deriving that cancellation for an empty pool. This explains both the locked share and the domain of the separate liquidity theorem.
+
+## Follow one mint across the proof boundary
+
+Start from three X, seven Y and three shares. Minting two shares costs two X and five Y because the second leg rounds 14/3 upward. Four Y is too little. A limit of five is sufficient. Burning the two shares immediately returns two X and four Y, leaving the pool with three X, eight Y and three shares. Both roundings favor the remaining shares.
+
+```bash
+cargo test --locked -p leandefi-amm --test limits
+printf 'mint 3 7 37 0 2 2 5\nmint 3 7 37 0 2 2 4\n' | cargo run --locked -q -p leandefi-amm --example limits
+python3 tests/limits.py
+```
+
+Each row starts afresh. The fields are operation, X, Y, fee in basis points, optional preliminary trade (0 for none, 1 for X input, 2 for Y input), share count and the two spending limits. A preliminary trade uses 100 units with minimum one. A burn ignores the two limits. The reply gives both reserves, supply, rate and absolute transfers or a typed refusal.
+
+The proof of `deposit_refines` splits on representability before user limits. A contribution might exceed a register even when the requested share count fits. The proof projects a register to a natural number with `.val`. An existential witness ties the mathematical answer to an actual returned register. At the history level `PublicPoolStep` is indexed by the two snapshots. Its constructors require evidence that a generated call returned the result used in the step. The induction covers arbitrarily long finite histories, including those with rejected calls.

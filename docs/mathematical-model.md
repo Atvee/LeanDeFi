@@ -57,7 +57,18 @@ $$xyT^2 \le x'y'S^2.$$
 
 A trade keeps the supply constant and invokes the [generated-order invariant](../verification/LeanDeFi/AMM/Mixed.lean). On a mint or burn the two rounding lemmas imply $xT\le x'S$ and $yT\le y'S$. Multiplying them proves the same combined inequality. For consecutive transitions, cancel the positive intermediate squared supply. This is where permanently locking one share matters. The theorem compares reserve quantities. It makes no statement about market value or investor returns.
 
-The model records both asset flows and all three balance equations for a mint or burn. The Rust liquidity methods are checked with independent traces. Their admission rules and correspondence to every modeled event remain separate proof obligations.
+The [admission specification](../verification/LeanDeFi/Specifications/LP.lean) decides the outcome in a fixed order. Let $M=2^{64}-1$. For a mint, compute $d_X=\lceil xm/S\rceil$ and $d_Y=\lceil ym/S\rceil$ in naturals. For a burn, use floors with $b$ in place of $m$.
+
+| Priority | Mint | Burn |
+|---|---|---|
+| 1 | Zero shares gives Dust | Zero shares gives Dust |
+| 2 | $S+m>M$ gives Capacity | $b\ge S$ gives Insufficient |
+| 3 | Either contribution above $M$ gives Capacity | Either zero payout gives Dust |
+| 4 | Either contribution above its maximum gives Slippage | Pay both legs and subtract $b$ |
+| 5 | Either final reserve above $M$ gives Capacity | |
+| 6 | Credit both legs and increase supply by $m$ | |
+
+The two [generated-code contracts](../verification/LeanDeFi/AMM/LPRefinement.lean) identify these outcomes with the public methods. In particular, $b<S$ implies $\lfloor xb/S\rfloor\le x$, so a successful withdrawal cannot lose a debit to natural-number truncation. The [public history theorem](../verification/LeanDeFi/AMM/PoolHistory.lean) embeds each success into the model. Rejections keep the old state under the stated caller policy. This proves a forward implication from program executions to legal events. The model permits some events independently of spending limits, so the converse is unnecessary.
 
 ### Vault accounting
 
