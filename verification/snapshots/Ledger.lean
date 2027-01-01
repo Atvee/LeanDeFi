@@ -539,6 +539,25 @@ structure Change where
   assets : Std.U64
   shares : Std.U64
 
+/-- [ledger::Owned]
+    Source: 'crates/ledger/src/lib.rs', lines 389:0-392:1
+    Visibility: public -/
+structure Owned (T : Type _) (N : Std.Usize) where
+  state : T
+  balances : Array Std.U64 N
+
+/-- [ledger::PositionError]
+    Source: 'crates/ledger/src/lib.rs', lines 395:0-402:1
+    Visibility: public -/
+@[discriminant isize]
+inductive PositionError where
+| Pool : PoolError → PositionError
+| Vault : VaultError → PositionError
+| UnknownOwner : PositionError
+| InsufficientShares : PositionError
+| Capacity : PositionError
+| EmptyVault : PositionError
+
 /-- [ledger::pool::{ledger::Pool}::new]:
     Source: 'crates/ledger/src/pool.rs', lines 7:4-23:5
     Visibility: public -/
@@ -688,6 +707,133 @@ def pool.Pool.withdraw
       | core.result.Result.Err _ =>
         ok (core.result.Result.Err PoolError.Capacity)
 
+/-- [ledger::positions::snapshot]:
+    Source: 'crates/ledger/src/positions.rs', lines 6:0-8:1
+    Visibility: public -/
+def positions.snapshot
+  {T : Type _} {N : Std.Usize} (book : Owned T N) :
+  Result (T × (Array Std.U64 N))
+  := do
+  ok (book.state, book.balances)
+
+/-- [ledger::positions::post]:
+    Source: 'crates/ledger/src/positions.rs', lines 10:0-32:1 -/
+def positions.post
+  {N : Std.Usize} (balances : Array Std.U64 N) (owner : Std.Usize)
+  (amount : Std.U64) (mint : Bool) :
+  Result (core.result.Result (Array Std.U64 N) PositionError)
+  := do
+  if owner >= N
+  then ok (core.result.Result.Err PositionError.UnknownOwner)
+  else
+    let old ← Array.index_usize balances owner
+    if mint
+    then
+      let o ← credit old amount
+      match o with
+      | none => ok (core.result.Result.Err PositionError.Capacity)
+      | some next =>
+        let balances1 ← Array.update balances owner next
+        ok (core.result.Result.Ok balances1)
+    else
+      let o ← debit old amount
+      match o with
+      | none => ok (core.result.Result.Err PositionError.InsufficientShares)
+      | some next =>
+        let balances1 ← Array.update balances owner next
+        ok (core.result.Result.Ok balances1)
+
+/-- [ledger::positions::open_pool]:
+    Source: 'crates/ledger/src/positions.rs', lines 35:0-53:1
+    Visibility: public -/
+def positions.open_pool
+  (N : Std.Usize) (x : Std.U64) (y : Std.U64) (fee : Std.U64)
+  (founder : Std.Usize) :
+  Result (core.result.Result (Owned Pool N) PositionError)
+  := do
+  let r ← pool.Pool.new x y fee
+  match r with
+  | core.result.Result.Ok p =>
+    let o ← debit p.shares LOCKED
+    match o with
+    | none => ok (core.result.Result.Err PositionError.InsufficientShares)
+    | some n =>
+      let a := Array.repeat N 0#u64
+      let r1 ← positions.post a founder n true
+      match r1 with
+      | core.result.Result.Ok balances =>
+        ok (core.result.Result.Ok { state := p, balances })
+      | core.result.Result.Err e => ok (core.result.Result.Err e)
+  | core.result.Result.Err e =>
+    ok (core.result.Result.Err (PositionError.Pool e))
+
+/-- [ledger::positions::provide]:
+    Source: 'crates/ledger/src/positions.rs', lines 56:0-70:1
+    Visibility: public -/
+def positions.provide
+  {N : Std.Usize} (book : Owned Pool N) (owner : Std.Usize) (mint : Std.U64)
+  (max_x : Std.U64) (max_y : Std.U64) :
+  Result (core.result.Result ((Owned Pool N) × Std.U64 × Std.U64)
+    PositionError)
+  := do
+  let r ← pool.Pool.deposit book.state mint max_x max_y
+  match r with
+  | core.result.Result.Ok t =>
+    let (state, x, y) := t
+    let r1 ← positions.post book.balances owner mint true
+    match r1 with
+    | core.result.Result.Ok balances =>
+      ok (core.result.Result.Ok ({ state, balances }, x, y))
+    | core.result.Result.Err e => ok (core.result.Result.Err e)
+  | core.result.Result.Err e =>
+    ok (core.result.Result.Err (PositionError.Pool e))
+
+/-- [ledger::positions::remove]:
+    Source: 'crates/ledger/src/positions.rs', lines 73:0-85:1
+    Visibility: public -/
+def positions.remove
+  {N : Std.Usize} (book : Owned Pool N) (owner : Std.Usize) (burn : Std.U64) :
+  Result (core.result.Result ((Owned Pool N) × Std.U64 × Std.U64)
+    PositionError)
+  := do
+  let r ← pool.Pool.withdraw book.state burn
+  match r with
+  | core.result.Result.Ok t =>
+    let (state, x, y) := t
+    let r1 ← positions.post book.balances owner burn false
+    match r1 with
+    | core.result.Result.Ok balances =>
+      ok (core.result.Result.Ok ({ state, balances }, x, y))
+    | core.result.Result.Err e => ok (core.result.Result.Err e)
+  | core.result.Result.Err e =>
+    ok (core.result.Result.Err (PositionError.Pool e))
+
+/-- [ledger::positions::exchange]:
+    Source: 'crates/ledger/src/positions.rs', lines 88:0-109:1
+    Visibility: public -/
+def positions.exchange
+  {N : Std.Usize} (book : Owned Pool N) (side : Side) (order : Order) :
+  Result (core.result.Result ((Owned Pool N) × Std.U64 × Std.U64 × Std.U64)
+    PositionError)
+  := do
+  let result ←
+    match order with
+    | Order.Input g m => pool.Pool.swap book.state side g m
+    | Order.Output w m => pool.Pool.exact_out book.state side w m
+  match result with
+  | core.result.Result.Ok fill =>
+    ok (core.result.Result.Ok ({ book with state := fill.pool }, fill.input,
+      fill.output, fill.fee))
+  | core.result.Result.Err e =>
+    ok (core.result.Result.Err (PositionError.Pool e))
+
+/-- [ledger::positions::open_vault]:
+    Source: 'crates/ledger/src/positions.rs', lines 112:0-120:1
+    Visibility: public -/
+def positions.open_vault (N : Std.Usize) : Result (Owned Vault N) := do
+  let a := Array.repeat N 0#u64
+  ok { state := { assets := 0#u64, shares := 0#u64 }, balances := a }
+
 /-- [ledger::vault::price]:
     Source: 'crates/ledger/src/vault.rs', lines 4:0-12:1 -/
 def vault.price
@@ -702,6 +848,24 @@ def vault.price
     | core.result.Result.Ok x => ok (core.result.Result.Ok x)
     | core.result.Result.Err _ =>
       ok (core.result.Result.Err VaultError.Overflow)
+
+/-- [ledger::vault::{ledger::Vault}::to_assets]:
+    Source: 'crates/ledger/src/vault.rs', lines 85:4-87:5
+    Visibility: public -/
+def vault.Vault.to_assets
+  (self : Vault) (shares : Std.U64) (r : Round) :
+  Result (core.result.Result Std.U64 VaultError)
+  := do
+  vault.price shares self.assets self.shares r
+
+/-- [ledger::vault::{ledger::Vault}::to_shares]:
+    Source: 'crates/ledger/src/vault.rs', lines 81:4-83:5
+    Visibility: public -/
+def vault.Vault.to_shares
+  (self : Vault) (assets : Std.U64) (r : Round) :
+  Result (core.result.Result Std.U64 VaultError)
+  := do
+  vault.price assets self.shares self.assets r
 
 /-- [ledger::vault::{ledger::Vault}::from_totals]:
     Source: 'crates/ledger/src/vault.rs', lines 66:4-75:5
@@ -775,30 +939,6 @@ def vault.priced
     | core.result.Result.Err e => ok (core.result.Result.Err e)
   | core.result.Result.Err e => ok (core.result.Result.Err e)
 
-/-- [ledger::vault::{ledger::Vault}::totals]:
-    Source: 'crates/ledger/src/vault.rs', lines 77:4-79:5
-    Visibility: public -/
-def vault.Vault.totals (self : Vault) : Result (Std.U64 × Std.U64) := do
-  ok (self.assets, self.shares)
-
-/-- [ledger::vault::{ledger::Vault}::to_shares]:
-    Source: 'crates/ledger/src/vault.rs', lines 81:4-83:5
-    Visibility: public -/
-def vault.Vault.to_shares
-  (self : Vault) (assets : Std.U64) (r : Round) :
-  Result (core.result.Result Std.U64 VaultError)
-  := do
-  vault.price assets self.shares self.assets r
-
-/-- [ledger::vault::{ledger::Vault}::to_assets]:
-    Source: 'crates/ledger/src/vault.rs', lines 85:4-87:5
-    Visibility: public -/
-def vault.Vault.to_assets
-  (self : Vault) (shares : Std.U64) (r : Round) :
-  Result (core.result.Result Std.U64 VaultError)
-  := do
-  vault.price shares self.assets self.shares r
-
 /-- [ledger::vault::{ledger::Vault}::apply]:
     Source: 'crates/ledger/src/vault.rs', lines 90:4-107:5
     Visibility: public -/
@@ -825,5 +965,58 @@ def vault.Vault.apply
     else
       let r ← vault.Vault.to_assets self s Round.Down
       vault.priced self r (core.result.Result.Ok s) false
+
+/-- [ledger::positions::transact]:
+    Source: 'crates/ledger/src/positions.rs', lines 123:0-146:1
+    Visibility: public -/
+def positions.transact
+  {N : Std.Usize} (book : Owned Vault N) (owner : Std.Usize) (action : Action)
+  :
+  Result (core.result.Result ((Owned Vault N) × Std.U64 × Std.U64)
+    PositionError)
+  := do
+  let mint ←
+    match action with
+    | Action.Deposit _ => ok true
+    | Action.Mint _ => ok true
+    | Action.Withdraw _ => ok false
+    | Action.Redeem _ => ok false
+  let r ← vault.Vault.apply book.state action
+  match r with
+  | core.result.Result.Ok c =>
+    let r1 ← positions.post book.balances owner c.shares mint
+    match r1 with
+    | core.result.Result.Ok balances =>
+      ok (core.result.Result.Ok ({ state := c.next, balances }, c.assets,
+        c.shares))
+    | core.result.Result.Err e => ok (core.result.Result.Err e)
+  | core.result.Result.Err e =>
+    ok (core.result.Result.Err (PositionError.Vault e))
+
+/-- [ledger::positions::donate]:
+    Source: 'crates/ledger/src/positions.rs', lines 149:0-169:1
+    Visibility: public -/
+def positions.donate
+  {N : Std.Usize} (book : Owned Vault N) (amount : Std.U64) :
+  Result (core.result.Result (Owned Vault N) PositionError)
+  := do
+  if amount = 0#u64
+  then ok (core.result.Result.Err (PositionError.Vault VaultError.Dust))
+  else
+    if book.state.shares = 0#u64
+    then ok (core.result.Result.Err PositionError.EmptyVault)
+    else
+      let o ← credit book.state.assets amount
+      match o with
+      | none => ok (core.result.Result.Err PositionError.Capacity)
+      | some assets =>
+        ok (core.result.Result.Ok
+          { book with state := { book.state with assets } })
+
+/-- [ledger::vault::{ledger::Vault}::totals]:
+    Source: 'crates/ledger/src/vault.rs', lines 77:4-79:5
+    Visibility: public -/
+def vault.Vault.totals (self : Vault) : Result (Std.U64 × Std.U64) := do
+  ok (self.assets, self.shares)
 
 end Ledger

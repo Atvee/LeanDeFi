@@ -61,3 +61,36 @@ The proof of `deposit_refines` splits on representability before user limits. A 
 Run `printf 'withdraw 10 3 9\nwithdraw 10 3 10\n' | cargo run --locked -q -p leandefi-vault --example flows`. Each fixture supplies the action, current assets, current shares and requested amount. The first result is InvalidTotals. The second gives zero balances and reports 10 assets and 3 shares. Try the full grid with `python3 tests/vault.py`.
 
 Start with [the pricing contract](../verification/LeanDeFi/Vault/Refinement.lean). The signed-flow reference and the unsigned model reach the same rounding decision by different routes. In Lean, `Books` connects a mathematical outcome to a normal return of the translated code. In the [invariant proof](../verification/LeanDeFi/Vault/History.lean), the equation for a successful return rules out each refusal constructor. Substituting the remaining witness into the model conservation law gives an equation about the actual amounts in the Rust change record.
+
+## Follow an owned vault withdrawal
+
+Use the ledger crate directly when an example needs indexed claims.
+
+```rust
+use ledger::positions::{donate, open_vault, snapshot, transact};
+use ledger::{Action, PositionError};
+
+let b = open_vault::<2>();
+let (b, _, _) = transact(b, 0, Action::Deposit(2)).unwrap();
+let (b, _, _) = transact(b, 1, Action::Mint(1)).unwrap();
+let b = donate(b, 7).unwrap();
+assert_eq!(snapshot(b).1, [2, 1]);
+assert_eq!(transact(b, 1, Action::Withdraw(4)),
+           Err(PositionError::InsufficientShares));
+let (q, assets, shares) = transact(b, 0, Action::Withdraw(4)).unwrap();
+assert_eq!((assets, shares), (4, 2));
+assert_eq!(snapshot(q).1, [0, 1]);
+assert_eq!(snapshot(q).0.totals(), (6, 1));
+```
+
+The shadowed binding `b` holds each accepted snapshot. Because these concrete snapshots implement Copy, the old value remains available after a refusal. The caller must not install two successes computed from the same stale input. The array length is a compile-time parameter. The selected index is a runtime input, so the guard must establish that both the read and the write are in range.
+
+Run `cargo test --locked -p ledger --test positions` for targeted checks. To see a sequence of six requests, run the following from the workspace root.
+
+```bash
+printf 'deposit 0 2 0\nmint 1 1 0\ndonate 0 7 0\nwithdraw 1 4 0\nwithdraw 0 4 0\nredeem 1 1 0\n' |
+  cargo run --locked -q -p ledger --example ownership
+python3 tests/ownership.py
+```
+
+The [replay binary](../crates/ledger/examples/ownership.rs) accepts four fields per line. They are operation, index, amount and limit. A donation ignores index and limit. For swaps, even indices select X input and odd indices Y input. `provide` uses the same maximum for both contributions. With eight slots per book, indices 8 and 9 exercise errors. Each output row has 26 comma-separated fields. The first four are status and three transfer fields. The next six are X, Y, LP supply, pool rate, vault assets and vault supply. The last sixteen are all LP balances followed by all vault balances. Error rows report zero flows. The [reference](../tests/ownership.py) reconstructs balances from signed changes of aggregate supply and checks the entire row.

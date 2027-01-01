@@ -11,9 +11,10 @@ The intended user is a researcher working with synthetic local state. An invalid
 | Overpaying for an exact output | Least-input proof and independent search on the public API | Caller uses the intended reserves, fee and maximum |
 | Dilution | Public LP refinement and normalized product bound across generated calls | Caller commits the returned state on success, retains the old one on refusal and enforces ownership and exact transfers |
 | One-sided vault totals | Exact generated action decisions, flow conservation and history proof | Consistent initial vault and installation of successful changes |
+| Wrong owner credited or debited | Exact indexed array replacement, unchanged other slots and personal debit bound | Caller supplies the authenticated index and current book |
 | Misreported proof coverage | Re-extraction, snapshot comparison and transitive axiom audit | Reviewed specifications, registry and workflow |
 | Rounding drift | One-operation residual bounds and repeated synthetic transitions | No global bound on multi-asset portfolio loss |
 
-This is an aggregate accounting model. It excludes unauthorized minting decisions by an external caller, external token callbacks, rebasing, transfer fees, donations, concurrency, reorganization, ordering effects, gas, price feeds, cross-chain messaging, economic equilibrium and solvency. The experiments make no assumptions about real-world returns.
+The optional ownership layer tracks individual shares in a fixed set of slots. The aggregate methods alone cannot check an individual's balance. Explicit vault donations are modeled as authorized inflows. The project excludes unauthorized minting decisions by an external caller, external token callbacks, rebasing, transfer fees, unsolicited balance changes, concurrency, reorganization, ordering effects, gas, price feeds, cross-chain messaging, economic equilibrium and solvency. The experiments make no assumptions about real-world returns.
 
 The Rust compiler, Charon, Aeneas transformations, standard-library models, Lean kernel, imported artifacts, action runners and supply chain are trusted to the extent used. A theorem about a generated expression can still target a mistaken specification. Review the abstraction and the cash-flow assumptions separately from proof acceptance.

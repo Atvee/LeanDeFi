@@ -19,3 +19,8 @@ import LeanDeFi.AMM.PoolHistory
 import LeanDeFi.Specifications.Vault
 import LeanDeFi.Vault.Refinement
 import LeanDeFi.Vault.History
+import LeanDeFi.Specifications.Ownership
+import LeanDeFi.Invariants.Ownership
+import LeanDeFi.Refinement.Ownership
+import LeanDeFi.Refinement.Books
+import LeanDeFi.Invariants.Books

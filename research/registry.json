@@ -641,7 +641,7 @@
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
     "status": "implementation_refinement_proved",
-    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
+    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs",
       "crates/leandefi-vault/examples/flows.rs",
@@ -661,7 +661,7 @@
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
     "status": "implementation_refinement_proved",
-    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
+    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs",
       "crates/leandefi-vault/examples/flows.rs",
@@ -685,7 +685,7 @@
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
     "status": "implementation_refinement_proved",
-    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
+    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs",
       "crates/leandefi-vault/examples/flows.rs",
@@ -709,7 +709,7 @@
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
     "status": "implementation_refinement_proved",
-    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
+    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs",
       "crates/leandefi-vault/examples/flows.rs",
@@ -741,11 +741,216 @@
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
     "status": "implementation_refinement_proved",
-    "limitations": "No owner ledger, external token behavior, donations or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
+    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs",
       "crates/leandefi-vault/examples/flows.rs",
       "tests/vault.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "snapshot",
+    "specification": "Exact protocol state and ordered balances",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "any owned snapshot",
+    "theorems": [
+      "LeanDeFi.snapshot_refines"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Representable fixed-size snapshot. Projection preserves the original slot order.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "open_pool",
+    "specification": "Allocate supply minus one locked share to founder",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "valid pool and founder index",
+    "theorems": [
+      "LeanDeFi.open_pool_refines",
+      "LeanDeFi.post_refines",
+      "LeanDeFi.post_local",
+      "LeanDeFi.post_reconciles",
+      "LeanDeFi.placed_success",
+      "LeanDeFi.new_refines",
+      "LeanDeFi.claims_empty",
+      "LeanDeFi.initial_pool_balanced",
+      "LeanDeFi.owner_projection",
+      "LeanDeFi.owned_pool_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "open_vault",
+    "specification": "Initialize zero assets, zero supply and all balances zero",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "any account count",
+    "theorems": [
+      "LeanDeFi.open_vault_refines",
+      "LeanDeFi.claims_empty",
+      "LeanDeFi.initial_vault_balanced",
+      "LeanDeFi.owned_vault_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array with a representable layout. The vault history theorem requires a valid reconciled starting state.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "provide",
+    "specification": "Deposit and credit only the specified owner",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "successful pool deposit and valid owner credit",
+    "theorems": [
+      "LeanDeFi.provide_refines",
+      "LeanDeFi.post_refines",
+      "LeanDeFi.post_local",
+      "LeanDeFi.post_reconciles",
+      "LeanDeFi.placed_success",
+      "LeanDeFi.deposit_refines",
+      "LeanDeFi.routed_lp_success",
+      "LeanDeFi.provide_balanced",
+      "LeanDeFi.owner_projection",
+      "LeanDeFi.owned_pool_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots. The result contract assumes PoolValid.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "remove",
+    "specification": "Withdraw and debit only the specified owner",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "successful withdrawal, known owner, enough personal shares",
+    "theorems": [
+      "LeanDeFi.remove_refines",
+      "LeanDeFi.post_refines",
+      "LeanDeFi.post_local",
+      "LeanDeFi.post_reconciles",
+      "LeanDeFi.placed_success",
+      "LeanDeFi.withdraw_refines",
+      "LeanDeFi.routed_lp_success",
+      "LeanDeFi.remove_balanced",
+      "LeanDeFi.owner_projection",
+      "LeanDeFi.owned_pool_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "exchange",
+    "specification": "Execute either swap and preserve every share balance",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "valid pool and accepted order",
+    "theorems": [
+      "LeanDeFi.exchange_refines",
+      "LeanDeFi.settle_refines",
+      "LeanDeFi.settled_supply",
+      "LeanDeFi.exchange_balanced",
+      "LeanDeFi.owner_projection",
+      "LeanDeFi.owned_pool_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots. The result contract assumes PoolValid.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "transact",
+    "specification": "Apply the vault action and post the rounded share flow",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "accepted action, known owner and sufficient personal balance for exits",
+    "theorems": [
+      "LeanDeFi.transact_refines",
+      "LeanDeFi.post_refines",
+      "LeanDeFi.post_local",
+      "LeanDeFi.post_reconciles",
+      "LeanDeFi.placed_success",
+      "LeanDeFi.apply_refines",
+      "LeanDeFi.change_conserves",
+      "LeanDeFi.transact_balanced",
+      "LeanDeFi.owned_vault_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "donate",
+    "specification": "Increase assets without issuing claims",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "positive contribution, live vault and sum fits",
+    "theorems": [
+      "LeanDeFi.donate_refines",
+      "LeanDeFi.donation_balanced",
+      "LeanDeFi.owned_vault_history"
+    ],
+    "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
+    "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
+    "status": "implementation_refinement_proved",
+    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "tests": [
+      "crates/ledger/tests/positions.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py"
     ],
     "coverage": null
   }
