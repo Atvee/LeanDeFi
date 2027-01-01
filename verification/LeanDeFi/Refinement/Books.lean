@@ -55,7 +55,7 @@ def RoutesLP {N : Usize} (run : Result (Flow (LPBook N))) (b : LPBook N)
 theorem lp_defined {p : Ledger.Pool} {run : Result LPResult} {spec : Liquidity}
     (h : ReturnsLP p run spec) : ∃ r, run = ok r := by
   cases spec with
-  | moved .. =>
+  | moved =>
     obtain ⟨_, _, _, hr, _⟩ := h
     exact ⟨_, hr⟩
   | dust | insufficient | capacity | slippage =>
@@ -96,7 +96,7 @@ def RoutesVault {N : Usize} (run : Result (Flow (VBook N))) (b : VBook N)
 theorem vault_defined {run : Result ChangeResult} {spec : VaultResult}
     (h : Books run spec) : ∃ r, run = ok r := by
   cases spec with
-  | changed .. =>
+  | changed =>
     obtain ⟨_, hr, _⟩ := h
     exact ⟨_, hr⟩
   | invalid | dust | insufficient | overflow =>
@@ -110,19 +110,13 @@ theorem transact_refines {N : Usize} (b : VBook N) (who : Usize) (a : Ledger.Act
       RoutesVault (Ledger.positions.transact b who a) b who a r := by
   obtain ⟨r, hr⟩ := vault_defined (apply_refines b.state a)
   refine ⟨r, hr, ?_⟩
-  have direction :
-      (match a with
-       | .Deposit _ => ok true
-       | .Mint _ => ok true
-       | .Withdraw _ => ok false
-       | .Redeem _ => ok false) = (ok (increases (request a)) : Result Bool) := by
-    cases a <;> rfl
-  simp only [Ledger.positions.transact, direction, Aeneas.Std.bind_ok, hr]
   cases r with
-  | Err e => rfl
+  | Err e =>
+    cases a <;> simp only [Ledger.positions.transact, Aeneas.Std.bind_ok, hr] <;> rfl
   | Ok c =>
-    exact package_post b.balances who c.shares (increases (request a))
+    have pack := package_post b.balances who c.shares (increases (request a))
       (fun out => ((⟨c.next,out⟩ : VBook N), c.assets, c.shares))
+    cases a <;> simp only [Ledger.positions.transact, Aeneas.Std.bind_ok, hr] <;> exact pack
 
 def RoutesOrder {N : Usize} (run : Result (Exchange N)) (b : LPBook N) : FillResult → Prop
   | .Err e => run = ok (.Err (.Pool e))
@@ -131,7 +125,7 @@ def RoutesOrder {N : Usize} (run : Result (Exchange N)) (b : LPBook N) : FillRes
 theorem order_defined {p : Ledger.Pool} {run : Result FillResult} {spec : Receipt}
     (h : Reports p run spec) : ∃ r, run = ok r := by
   cases spec with
-  | filled .. =>
+  | filled =>
     obtain ⟨_, hr, _⟩ := h
     exact ⟨_, hr⟩
   | invalid | dust | slippage | capacity =>

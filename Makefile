@@ -26,6 +26,7 @@ test:
 	$(PYTHON) tests/liquidity.py
 	$(PYTHON) tests/limits.py
 	$(PYTHON) tests/vault.py
+	$(PYTHON) tests/ownership.py
 
 fmt:
 	cargo fmt --all -- --check
