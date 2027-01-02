@@ -4,17 +4,12 @@ from pathlib import Path
 import re
 import sys
 
+from targets import ROOTS as roots, targets
+
 base = Path(__file__).resolve().parents[1]
 research = base / "research"
 rows = json.loads((research / "registry.json").read_text())
 entries = set()
-# Protocol re-exports share their implementation with the translated ledger.
-roots = {
-    "positions": ("crates/ledger/src/positions.rs", "Ledger.positions."),
-    "ledger": ("crates/ledger/src/lib.rs", "Ledger."),
-    "leandefi-vault": ("crates/ledger/src/vault.rs", "Ledger.vault.Vault."),
-    "leandefi-amm": ("crates/ledger/src/pool.rs", "Ledger.pool.Pool."),
-}
 snapshot = (base / "verification/snapshots/Ledger.lean").read_text()
 decls = {}
 for path in (base / "verification/LeanDeFi").rglob("*.lean"):
@@ -75,6 +70,9 @@ public.update(("positions", name) for name in re.findall(
 if entries != public:
     raise SystemExit(f"Registry mismatch {entries ^ public}")
 if "--evidence" in sys.argv:
+    checked = json.loads((base / "evidence/contracts.json").read_text())
+    if {name: fields["target"] for name, fields in checked.items()} != targets(rows):
+        raise SystemExit("The elaborated contracts and registry disagree")
     proofs = json.loads((base / "evidence/proofs.json").read_text())
     if {k: r["file"] for k, r in proofs.items()} != decls:
         raise SystemExit("The audit and theorem inventory disagree")

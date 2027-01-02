@@ -1,0 +1,322 @@
+{
+  "revision": "8048fc6f0e49460411307b789dd54b7cc9f2f49d",
+  "hardware": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "memoryBytes": 16760320000
+  },
+  "first": {
+    "run": {
+      "startedUTC": "2027-01-02T15:07:59.734739+00:00",
+      "revision": "8048fc6f0e49460411307b789dd54b7cc9f2f49d",
+      "dirty": false,
+      "system": "Linux",
+      "release": "7.0.0-1020-azure",
+      "machine": "x86_64",
+      "logicalCPUs": 4,
+      "python": "3.12.16",
+      "threads": {
+        "CARGO_BUILD_JOBS": "2",
+        "LEAN_NUM_THREADS": "2"
+      },
+      "presentBefore": {
+        "target": false,
+        ".tools/aeneas": false,
+        "verification/.lake/packages": false,
+        "verification/.lake/build": false
+      },
+      "requested": [
+        "setup",
+        "fmt",
+        "lint",
+        "build",
+        "test",
+        "docs",
+        "verify",
+        "benchmark"
+      ],
+      "completed": true,
+      "results": [
+        {
+          "stage": "setup",
+          "exit": 0,
+          "elapsed_ns": 84508053761,
+          "ru_maxrss": 1258124,
+          "user_s": 45.776565,
+          "system_s": 16.447624
+        },
+        {
+          "stage": "fmt",
+          "exit": 0,
+          "elapsed_ns": 56610169,
+          "ru_maxrss": 98844,
+          "user_s": 0.035472,
+          "system_s": 0.021745
+        },
+        {
+          "stage": "lint",
+          "exit": 0,
+          "elapsed_ns": 516912753,
+          "ru_maxrss": 209624,
+          "user_s": 0.6480119999999999,
+          "system_s": 0.303
+        },
+        {
+          "stage": "build",
+          "exit": 0,
+          "elapsed_ns": 2253502076,
+          "ru_maxrss": 217472,
+          "user_s": 2.559286,
+          "system_s": 1.805533
+        },
+        {
+          "stage": "test",
+          "exit": 0,
+          "elapsed_ns": 1608035184,
+          "ru_maxrss": 164148,
+          "user_s": 1.246434,
+          "system_s": 0.38781299999999996
+        },
+        {
+          "stage": "docs",
+          "exit": 0,
+          "elapsed_ns": 976405864,
+          "ru_maxrss": 270720,
+          "user_s": 0.582089,
+          "system_s": 0.205943
+        },
+        {
+          "stage": "verify",
+          "exit": 0,
+          "elapsed_ns": 67377236911,
+          "ru_maxrss": 2374804,
+          "user_s": 48.564301,
+          "system_s": 26.72635
+        },
+        {
+          "stage": "benchmark",
+          "exit": 0,
+          "elapsed_ns": 310335269,
+          "ru_maxrss": 194276,
+          "user_s": 0.245196,
+          "system_s": 0.08495
+        }
+      ]
+    },
+    "benchmark": {
+      "operation": "mul_div_down",
+      "calls_per_sample": 1000000,
+      "warmup_ns": 2966304,
+      "samples_ns": [
+        3049400,
+        3118634,
+        2684389,
+        2494463,
+        2812553,
+        2911743,
+        2497998,
+        2857361,
+        2689458,
+        2899274,
+        2715927,
+        3021528,
+        3415623,
+        3332046,
+        3264425,
+        3180979,
+        3620913,
+        3568303,
+        3206938,
+        3236954,
+        3017562
+      ],
+      "summary_ns": {
+        "p25": 2812553,
+        "median": 3021528,
+        "p75": 3236954,
+        "iqr": 424401,
+        "p95": 3568303
+      }
+    },
+    "freeBeforeBytes": 90516176896,
+    "freeAfterBytes": 82401746944,
+    "llbc": "1690f99702b076364986ce71028c88d0af2c328398abe2fba770e10307a53847",
+    "observations": {
+      "rustTests": 38,
+      "testNames": "941beb867b3cd97249fac9457ac75c06c181c8164934b62f7757645794cfa414",
+      "comparisons": 90535,
+      "referenceSummaries": "2b957dcffb83df0724be1c76bc84f99adde79aeea8c0ddef10bea07c4a29468a",
+      "series": [
+        37175,
+        3600,
+        4096,
+        3711,
+        3520,
+        8201,
+        4108,
+        26124
+      ],
+      "theorems": 183,
+      "proofInventory": "eefc3a78a7e12f9dc5c9f4ec6dc2e54e667bf4bdd2718dc1db2158c98356d6b1",
+      "generated": "ffa24d2789d750cc8033ef2a910f3092aefc10755ff5ebdd6f775090b00f3c4d",
+      "operations": 41,
+      "contracts": 41,
+      "registry": "c9241d93865d25623cdccaed6809f7ed91a0871696c762ef5f6d0df28bd2c218",
+      "pins": "8d4fad2a744cec988e967ea9eed0aaa7e516d9eac26dd082871e6c9c0d1a5ba2"
+    }
+  },
+  "repeat": {
+    "run": {
+      "startedUTC": "2027-01-02T15:10:37.628801+00:00",
+      "revision": "8048fc6f0e49460411307b789dd54b7cc9f2f49d",
+      "dirty": false,
+      "system": "Linux",
+      "release": "7.0.0-1020-azure",
+      "machine": "x86_64",
+      "logicalCPUs": 4,
+      "python": "3.12.16",
+      "threads": {
+        "CARGO_BUILD_JOBS": "2",
+        "LEAN_NUM_THREADS": "2"
+      },
+      "presentBefore": {
+        "target": true,
+        ".tools/aeneas": true,
+        "verification/.lake/packages": true,
+        "verification/.lake/build": true
+      },
+      "requested": [
+        "fmt",
+        "lint",
+        "build",
+        "test",
+        "docs",
+        "verify",
+        "benchmark"
+      ],
+      "completed": true,
+      "results": [
+        {
+          "stage": "fmt",
+          "exit": 0,
+          "elapsed_ns": 56610040,
+          "ru_maxrss": 98880,
+          "user_s": 0.03109,
+          "system_s": 0.026119999999999997
+        },
+        {
+          "stage": "lint",
+          "exit": 0,
+          "elapsed_ns": 61607539,
+          "ru_maxrss": 92320,
+          "user_s": 0.021367,
+          "system_s": 0.04042
+        },
+        {
+          "stage": "build",
+          "exit": 0,
+          "elapsed_ns": 61504864,
+          "ru_maxrss": 89020,
+          "user_s": 0.022289999999999997,
+          "system_s": 0.037549
+        },
+        {
+          "stage": "test",
+          "exit": 0,
+          "elapsed_ns": 1425850360,
+          "ru_maxrss": 164292,
+          "user_s": 1.224498,
+          "system_s": 0.376565
+        },
+        {
+          "stage": "docs",
+          "exit": 0,
+          "elapsed_ns": 87241629,
+          "ru_maxrss": 30384,
+          "user_s": 0.062063999999999994,
+          "system_s": 0.025432999999999997
+        },
+        {
+          "stage": "verify",
+          "exit": 0,
+          "elapsed_ns": 68446611302,
+          "ru_maxrss": 2374984,
+          "user_s": 49.897475,
+          "system_s": 26.65196
+        },
+        {
+          "stage": "benchmark",
+          "exit": 0,
+          "elapsed_ns": 153051111,
+          "ru_maxrss": 89120,
+          "user_s": 0.109025,
+          "system_s": 0.044983999999999996
+        }
+      ]
+    },
+    "benchmark": {
+      "operation": "mul_div_down",
+      "calls_per_sample": 1000000,
+      "warmup_ns": 2725271,
+      "samples_ns": [
+        3316093,
+        2911674,
+        2703780,
+        2775638,
+        3035049,
+        2848718,
+        2716028,
+        3164915,
+        2831493,
+        2938323,
+        2774977,
+        2655156,
+        3253279,
+        3049331,
+        3107879,
+        2929540,
+        2847186,
+        2947707,
+        2711602,
+        3031864,
+        3054799
+      ],
+      "summary_ns": {
+        "p25": 2775638,
+        "median": 2929540,
+        "p75": 3049331,
+        "iqr": 273693,
+        "p95": 3253279
+      }
+    },
+    "freeBeforeBytes": 82401746944,
+    "freeAfterBytes": 82401509376,
+    "llbc": "1690f99702b076364986ce71028c88d0af2c328398abe2fba770e10307a53847",
+    "observations": {
+      "rustTests": 38,
+      "testNames": "941beb867b3cd97249fac9457ac75c06c181c8164934b62f7757645794cfa414",
+      "comparisons": 90535,
+      "referenceSummaries": "2b957dcffb83df0724be1c76bc84f99adde79aeea8c0ddef10bea07c4a29468a",
+      "series": [
+        37175,
+        3600,
+        4096,
+        3711,
+        3520,
+        8201,
+        4108,
+        26124
+      ],
+      "theorems": 183,
+      "proofInventory": "eefc3a78a7e12f9dc5c9f4ec6dc2e54e667bf4bdd2718dc1db2158c98356d6b1",
+      "generated": "ffa24d2789d750cc8033ef2a910f3092aefc10755ff5ebdd6f775090b00f3c4d",
+      "operations": 41,
+      "contracts": 41,
+      "registry": "c9241d93865d25623cdccaed6809f7ed91a0871696c762ef5f6d0df28bd2c218",
+      "pins": "8d4fad2a744cec988e967ea9eed0aaa7e516d9eac26dd082871e6c9c0d1a5ba2"
+    }
+  },
+  "evidence": {
+    "run": "https://github.com/Atvee/LeanDeFi/actions/runs/53315162023",
+    "job": "https://github.com/Atvee/LeanDeFi/actions/runs/53315162023/job/165110962633"
+  }
+}

@@ -39,6 +39,7 @@ verify: translate
 	$(PYTHON) scripts/check_lean.py
 	$(MAKE) audit
 	$(PYTHON) scripts/registry.py --check --evidence
+	$(PYTHON) scripts/review.py
 
 audit:
 	$(PYTHON) scripts/audit.py
@@ -66,6 +67,7 @@ variations:
 	$(PYTHON) tests/variations.py
 
 docs:
+	$(PYTHON) tests/test_replication.py
 	$(PYTHON) scripts/registry.py --check
 	$(PYTHON) scripts/observations.py research/evidence/*.json
 	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked --workspace
