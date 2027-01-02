@@ -62,3 +62,59 @@ fn one_share_left_at_word_limit() {
     assert_eq!(snapshot(q).0.totals(), (2, 1));
     assert_eq!(redeem_all(q, 1), Ok((open_vault(), 2, 1)));
 }
+
+#[test]
+fn completion_requires_exactly_the_initially_funded_slots_to_be_visited() {
+    // Enumerate all subsets of three funded holders. Slot 3 is always invalid.
+    let mut schedules = 0;
+    for mask in 0..8 {
+        let mut start = open_vault::<3>();
+        for (owner, weight) in [1, 2, 3].into_iter().enumerate() {
+            if mask & (1 << owner) != 0 {
+                start = transact(start, owner, Action::Deposit(weight)).unwrap().0;
+            }
+        }
+        if mask != 0 {
+            start = donate(start, 7).unwrap();
+        }
+        let (vault, initial) = snapshot(start);
+        let (assets, supply) = vault.totals();
+        for length in 0..=4 {
+            for mut code in 0..4_usize.pow(length) {
+                let mut book = start;
+                let mut visited = 0;
+                let (mut paid, mut burned) = (0, 0);
+                for _ in 0..length {
+                    let i = code % 4;
+                    code /= 4;
+                    let bit = 1 << i;
+                    let call = redeem_all(book, i);
+                    if i == 3 {
+                        assert_eq!(call, Err(PositionError::UnknownOwner));
+                    } else if mask & !visited & bit == 0 {
+                        assert_eq!(call, Err(PositionError::Vault(VaultError::Dust)));
+                    } else {
+                        let (next, u, v) = call.unwrap();
+                        assert_eq!(v, initial[i]);
+                        assert!(u >= v);
+                        book = next;
+                        paid += u;
+                        burned += v;
+                    }
+                    visited |= bit;
+                }
+                let (state, remaining) = snapshot(book);
+                for (j, h) in initial.into_iter().enumerate() {
+                    let expected = if visited & (1 << j) == 0 { h } else { 0 };
+                    assert_eq!(remaining[j], expected);
+                }
+                let covered = mask & !visited == 0;
+                assert_eq!(state.totals(), (assets - paid, supply - burned));
+                assert_eq!(state.totals() == (0, 0), covered);
+                assert_eq!((paid, burned) == (assets, supply), covered);
+                schedules += 1;
+            }
+        }
+    }
+    assert_eq!(schedules, 2728);
+}

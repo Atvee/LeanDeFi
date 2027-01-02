@@ -34,3 +34,4 @@ import LeanDeFi.Vault.Entitlement
 import LeanDeFi.Refinement.Redemption
 import LeanDeFi.Vault.Reachability
 import LeanDeFi.Vault.ExitHistory
+import LeanDeFi.Vault.Schedule

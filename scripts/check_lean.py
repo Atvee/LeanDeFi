@@ -56,6 +56,7 @@ modules = [
     "LeanDeFi/Refinement/Redemption",
     "LeanDeFi/Vault/Reachability",
     "LeanDeFi/Vault/ExitHistory",
+    "LeanDeFi/Vault/Schedule",
     "LeanDeFi",
 ]
 started = time.perf_counter()
