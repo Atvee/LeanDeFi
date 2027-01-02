@@ -101,6 +101,9 @@ for case in [
     ("transfer", "post(debited, recipient, amount, true)", "post(debited, sender, amount, true)",
      "positions.transfer_shares", "post next sender amount true", "Refinement/ShareTransfer",
      "transfer_shares_refines", "transfer_succeeds", "dst"),
+    ("redemption", "Action::Redeem(held)", "Action::Withdraw(held)", "positions.redeem_all",
+     "transact book owner (Action.Withdraw held)", "Refinement/Redemption",
+     "redeem_all_refines", "redemption_step", "Withdraw"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

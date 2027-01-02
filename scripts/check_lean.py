@@ -52,6 +52,8 @@ modules = [
     "LeanDeFi/Vault/Backing",
     "LeanDeFi/Vault/Live",
     "LeanDeFi/Specifications/Entitlement",
+    "LeanDeFi/Vault/Entitlement",
+    "LeanDeFi/Refinement/Redemption",
     "LeanDeFi",
 ]
 started = time.perf_counter()
