@@ -6,11 +6,13 @@ The ledger covers signed and decimal conversions, widened arithmetic, paired bal
 
 The [ownership study](research/ownership-results.md) adds indexed balances, the permanent LP lock, vault donations and finite-history proofs. The owned API composes the aggregate operations with guarded personal debits. It leaves authentication and external payments to the caller.
 
+The [transfer and backing study](research/transfer-results.md) connects holder-to-holder transfers to exact balance equations and extends reconciliation through those calls. The vault results give a strict one-step rounding bound and compare rates through finite intervals with positive supply. A complete exit and re-entry demonstrates why the interval stops at zero.
+
 ## Next experiments
 
-1. Extend the indexed books with explicit holder-to-holder share transfers. Specify self-transfer and rejection rules first. Prove that all unrelated balances, protocol fields and total supply remain unchanged. The existing two-register transfer theorem is a starting point.
-2. Derive a per-share backing bound for a nonempty vault across mixed actions and donations. Isolate full exits and fresh initialization, where the exchange rate is reset.
-3. Run the replication protocol on Apple Silicon and a fixed Linux worker. Collect developer time, change size and repeated timings before comparing costs. Review claims independently before an open-source release tag.
+1. Repeat the [measurement protocol](research/methodology.md) on Apple Silicon and a fixed Linux worker. Record cache state, setup, peak memory and developer time separately. The shared runner samples are a baseline for the procedure.
+2. Relate a holder's actual redeemable asset amount to the ideal fraction of vault assets at each step. Separate changes due to rounding from changes due to a transfer or an explicit donation. Characterize any refusal near a full exit.
+3. Have another reviewer reproduce the reported results from a clean checkout and examine the statement of each public contract before a release tag.
 
 ## Deferred
 
