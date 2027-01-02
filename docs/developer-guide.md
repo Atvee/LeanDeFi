@@ -106,3 +106,18 @@ printf 'deposit 0 3 0\ndonate 0 7 0\nvault_send 0 3 1\nredeem 1 3 0\ndeposit 0 1
 Read columns 9 and 10 as assets and supply. The pairs are (3,3), (10,3), (10,3), (0,0) and (1,1). Columns 19 and 20 show the first two vault holders. The third row changes who can redeem all three shares while leaving the price untouched. The fourth ends the first interval. The last starts a fresh one.
 
 The implementation moves the generic aggregate field into the returned value. No clone of that field is required. The fixed array is passed by value into each posting. A failed second posting exposes no intermediate array to the caller. The concrete pool and vault snapshots implement Copy, which allows the caller to retain the prior snapshot for use on failure. This does not serialize writers.
+
+## Compare a quoted exit with an actual exit
+
+```bash
+cargo test --locked -p ledger --test entitlements
+printf 'deposit 0 3 0\nvault_send 0 1 1\ndonate 0 7 0\nprobe 0 0 0\nprobe 1 0 0\nexit 0 0 0\nexit 1 0 0\n' |
+  cargo run --locked -q -p ledger --example ownership
+python3 tests/entitlements.py
+```
+
+Both `probe` and `exit` call [redeem_all](../crates/ledger/src/positions.rs). The caller supplies only the slot. The replay ignores its last two input fields. The output shows the candidate post-state in both cases. After printing a probe, the replay restores the saved input book. After an exit, it retains the candidate on success. This is possible because the concrete fixed-width book implements Copy. The probe is an example-level experiment and has no separate execution path in the verified kernel.
+
+Read columns two and three as assets paid and shares burned. For the two probes they are (6,2) and (3,1). For the two actual exits they are (6,2) and (4,1). With the exits reversed the receipts would be (3,1) and (7,2). A stale probe cannot be treated as a guaranteed payout after an arbitrary account change.
+
+The [reference experiment](../tests/entitlements.py) divides an initial issuance among eight slots using transfers, then donates surplus assets. It runs forward and reverse exit orders from the same allocation. Every refusal is checked against the unchanged input. All successful and rejected calls use synthetic assets.

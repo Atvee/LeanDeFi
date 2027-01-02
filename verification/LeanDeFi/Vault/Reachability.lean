@@ -4,12 +4,13 @@ open Aeneas Aeneas.Std Result
 
 namespace LeanDeFi
 
+def AtParity : VaultResult → Prop
+  | .changed x t _ _ => x = t
+  | _ => True
+
 /-- The first admitted action after any empty state restores a unit rate. -/
 theorem empty_price_parity {r : VaultResult} (q : VaultRequest)
-    (eq : vaultSpec 0 0 q = r) :
-    match r with
-    | .changed x t _ _ => x = t
-    | _ => True := by
+    (eq : vaultSpec 0 0 q = r) : AtParity r := by
   subst r
   cases q <;>
     simp only [vaultSpec, vaultPrice, pricedBook, book, closeTotals,
@@ -105,6 +106,7 @@ theorem reachable_exit {N : Usize} {b q : VBook N} {i : Usize} {h : Nat}
     (Nat.le_div_iff_mul_le live).2 (Nat.mul_le_mul_left h rate)
   have paid := redeem_all_exact hb hit
   unfold PaysOut at paid
+  dsimp only [] at paid
   split at paid
   · omega
   obtain ⟨next, x, y, hr, ex, ey, _, _, balances⟩ := paid

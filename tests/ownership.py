@@ -124,8 +124,11 @@ def replay(cases, label, seed, required):
     counts = Counter()
     spreads = Counter()
     live_pairs = 0
+    stable_claims = 0
+    increases = 0
     for step, (row, got) in enumerate(zip(cases, run.stdout.splitlines(), strict=True)):
         a, s = v
+        before = vs.copy()
         result = apply(p, v, lp, vs, *row)
         if isinstance(result, str):
             receipt = (result, 0, 0, 0)
@@ -139,6 +142,14 @@ def replay(cases, label, seed, required):
         x, t = map(int, got.split(",")[8:10])
         if s and t:
             live_pairs += 1
+            for old, new in zip(before, vs, strict=True):
+                if old == new and old:
+                    stable_claims += 1
+                    prev = int(Fraction(a * old, s))
+                    now = int(Fraction(x * new, t))
+                    if now < prev:
+                        raise SystemExit(f"step={step} fixed holding lost value on {row}")
+                    increases += now > prev
             if Fraction(x, t) < Fraction(a, s):
                 raise SystemExit(f"step={step} backing fell on {row}")
         op = row[0]
@@ -155,6 +166,7 @@ def replay(cases, label, seed, required):
         raise SystemExit(f"Missing nonempty conversion cases {spreads}")
     print(f"{label} seed={seed} matched={len(cases)} {dict(counts)}")
     print(f"{label} live_pairs={live_pairs} residuals={dict(spreads)}")
+    print(f"{label} fixed_positive={stable_claims} increased={increases}")
 
 
 def main():
