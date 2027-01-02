@@ -14,7 +14,12 @@ fn main() {
         let n = f.next().unwrap().parse::<u64>().unwrap();
         let lim = f.next().unwrap().parse::<u64>().unwrap();
         let side = if who % 2 == 0 { Side::X } else { Side::Y };
+        let saved = vault;
         let outcome = match op {
+            "exit" | "probe" => redeem_all(vault, who).map(|(b, x, y)| {
+                vault = b;
+                (x, y, 0)
+            }),
             "lp_send" => {
                 let dst = usize::try_from(lim).unwrap();
                 transfer_shares(pool, who, dst, n).map(|b| {
@@ -82,5 +87,8 @@ fn main() {
             print!(",{bal}");
         }
         println!();
+        if op == "probe" {
+            vault = saved;
+        }
     }
 }

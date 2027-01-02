@@ -27,6 +27,7 @@ test:
 	$(PYTHON) tests/limits.py
 	$(PYTHON) tests/vault.py
 	$(PYTHON) tests/ownership.py
+	$(PYTHON) tests/entitlements.py
 
 fmt:
 	cargo fmt --all -- --check

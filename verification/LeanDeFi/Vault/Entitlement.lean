@@ -80,8 +80,8 @@ theorem snapshot_shortfall {a s : Nat} {xs : List Nat}
       | cons y ys ih =>
         by_cases z : y = 0
         · subst y
-          simp [activeCount] at h
-          simpa using ih h
+          have noTail : activeCount ys = 0 := by simpa [activeCount] using h
+          simpa using ih noTail
         · simp [activeCount, z] at h
     by_contra bad
     have := aux xs (by omega)

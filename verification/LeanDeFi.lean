@@ -32,3 +32,4 @@ import LeanDeFi.Vault.Live
 import LeanDeFi.Specifications.Entitlement
 import LeanDeFi.Vault.Entitlement
 import LeanDeFi.Refinement.Redemption
+import LeanDeFi.Vault.Reachability
