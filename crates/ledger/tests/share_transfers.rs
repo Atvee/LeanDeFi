@@ -23,7 +23,10 @@ fn self_transfer_is_funded_and_zero_still_checks_indices() {
     assert_eq!(transfer_shares(b, 0, 0, 2), Err(Error::InsufficientShares));
     assert_eq!(transfer_shares(b, 1, 2, 1), Err(Error::UnknownOwner));
     assert_eq!(transfer_shares(b, 2, 0, 0), Err(Error::UnknownOwner));
-    assert_eq!(transfer_shares(b, 0, usize::MAX, 0), Err(Error::UnknownOwner));
+    assert_eq!(
+        transfer_shares(b, 0, usize::MAX, 0),
+        Err(Error::UnknownOwner)
+    );
     let z = open_vault::<0>();
     assert_eq!(transfer_shares(z, 0, 0, 0), Err(Error::UnknownOwner));
 }

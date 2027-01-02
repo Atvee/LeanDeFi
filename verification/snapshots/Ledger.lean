@@ -1013,6 +1013,27 @@ def positions.donate
         ok (core.result.Result.Ok
           { book with state := { book.state with assets } })
 
+/-- [ledger::positions::transfer_shares]:
+    Source: 'crates/ledger/src/positions.rs', lines 173:0-193:1
+    Visibility: public -/
+def positions.transfer_shares
+  {T : Type _} {N : Std.Usize} (book : Owned T N) (sender : Std.Usize)
+  (recipient : Std.Usize) (amount : Std.U64) :
+  Result (core.result.Result (Owned T N) PositionError)
+  := do
+  if recipient >= N
+  then ok (core.result.Result.Err PositionError.UnknownOwner)
+  else
+    let r ← positions.post book.balances sender amount false
+    match r with
+    | core.result.Result.Ok next =>
+      let r1 ← positions.post next recipient amount true
+      match r1 with
+      | core.result.Result.Ok balances =>
+        ok (core.result.Result.Ok { book with balances })
+      | core.result.Result.Err e => ok (core.result.Result.Err e)
+    | core.result.Result.Err e => ok (core.result.Result.Err e)
+
 /-- [ledger::vault::{ledger::Vault}::totals]:
     Source: 'crates/ledger/src/vault.rs', lines 77:4-79:5
     Visibility: public -/

@@ -46,6 +46,8 @@ modules = [
     "LeanDeFi/Invariants/Ownership",
     "LeanDeFi/Refinement/Ownership",
     "LeanDeFi/Refinement/Books",
+    "LeanDeFi/Invariants/ShareTransfer",
+    "LeanDeFi/Refinement/ShareTransfer",
     "LeanDeFi/Invariants/Books",
     "LeanDeFi",
 ]
