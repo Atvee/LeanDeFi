@@ -2,7 +2,7 @@ PYTHON ?= python3
 export LEAN_NUM_THREADS ?= 2
 export CARGO_BUILD_JOBS ?= 2
 
-.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs replicate
+.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs replicate pair
 
 setup:
 	$(PYTHON) scripts/setup.py --extract-only
@@ -48,6 +48,9 @@ check:
 
 replicate:
 	$(PYTHON) scripts/replicate.py --full
+
+pair:
+	$(PYTHON) scripts/pair.py
 
 benchmark:
 	$(PYTHON) scripts/benchmark.py

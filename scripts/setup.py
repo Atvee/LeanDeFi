@@ -38,7 +38,8 @@ def install():
     TOOLS.mkdir(exist_ok=True)
     if sys.argv[1:] == ["--ci-elan"]:
         with TemporaryDirectory(dir=TOOLS) as temp:
-            unpack("leanprover/elan", "elanRelease", "elan-x86_64-unknown-linux-gnu.tar.gz", Path(temp))
+            target = {"macos": "apple-darwin", "linux": "unknown-linux-gnu"}[PLATFORM]
+            unpack("leanprover/elan", "elanRelease", f"elan-{ARCH}-{target}.tar.gz", Path(temp))
             run(Path(temp) / "elan-init", "-y", "--no-modify-path", "--default-toolchain", "none")
         return
     a = TOOLS / "aeneas"

@@ -50,7 +50,7 @@ def stage(target, destination):
     destination.write_text(json.dumps(data) + "\n")
 
 
-def execute(stages, directory):
+def execute(stages, directory, *, capture=False):
     report = context(stages)
     directory.mkdir(parents=True, exist_ok=False)
     path = directory / "run.json"
@@ -58,12 +58,20 @@ def execute(stages, directory):
     print(f"Recording {path}", flush=True)
     for name in stages:
         reading = directory / f"{name}.json"
-        subprocess.run([sys.executable, __file__, "--worker", name,
-                        "--destination", reading], cwd=ROOT, check=True)
+        worker = [sys.executable, __file__, "--worker", name, "--destination", reading]
+        if capture:
+            print(f"Starting {name}", flush=True)
+            with (directory / f"{name}.log").open("wb") as log:
+                subprocess.run(worker, cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT)
+        else:
+            subprocess.run(worker, cwd=ROOT, check=True)
         data = json.loads(reading.read_text())
         report["results"].append(data)
         path.write_text(json.dumps(report, indent=2) + "\n")
         if data["exit"]:
+            if capture:
+                tail = (directory / f"{name}.log").read_text(errors="replace")[-4000:]
+                print(tail, file=sys.stderr)
             print(f"Failed stage {name}, see {path}", file=sys.stderr)
             return data["exit"]
     report["completed"] = True
