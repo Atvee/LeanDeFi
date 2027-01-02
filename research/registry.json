@@ -741,7 +741,9 @@
       "LeanDeFi.vault_spread",
       "LeanDeFi.change_spread",
       "LeanDeFi.transact_backing",
-      "LeanDeFi.live_history"
+      "LeanDeFi.live_history",
+      "LeanDeFi.redeem_decision",
+      "LeanDeFi.entitlement_limits"
     ],
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
@@ -752,7 +754,9 @@
       "crates/leandefi-vault/examples/flows.rs",
       "tests/vault.py",
       "crates/ledger/tests/share_transfers.rs",
-      "tests/ownership.py"
+      "tests/ownership.py",
+      "tests/entitlements.py",
+      "crates/ledger/tests/entitlements.rs"
     ],
     "coverage": null
   },
@@ -815,7 +819,12 @@
       "LeanDeFi.open_vault_refines",
       "LeanDeFi.claims_empty",
       "LeanDeFi.initial_vault_balanced",
-      "LeanDeFi.owned_vault_history"
+      "LeanDeFi.owned_vault_history",
+      "LeanDeFi.empty_price_parity",
+      "LeanDeFi.empty_transact_parity",
+      "LeanDeFi.empty_step_parity",
+      "LeanDeFi.reachable_backing",
+      "LeanDeFi.reachable_exit"
     ],
     "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
     "assumptions": "Fixed-size slot array with a representable layout. The vault history theorem requires a valid reconciled starting state.",
@@ -824,7 +833,9 @@
     "tests": [
       "crates/ledger/tests/positions.rs",
       "crates/ledger/examples/ownership.rs",
-      "tests/ownership.py"
+      "tests/ownership.py",
+      "tests/entitlements.py",
+      "crates/ledger/tests/entitlements.rs"
     ],
     "coverage": null
   },
@@ -932,7 +943,11 @@
       "LeanDeFi.backing_step",
       "LeanDeFi.backing_trans",
       "LeanDeFi.live_history",
-      "LeanDeFi.empty_reset_witness"
+      "LeanDeFi.empty_reset_witness",
+      "LeanDeFi.entitlement_mono",
+      "LeanDeFi.holder_monotone",
+      "LeanDeFi.held_redemption",
+      "LeanDeFi.reachable_backing"
     ],
     "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
     "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
@@ -942,7 +957,9 @@
       "crates/ledger/tests/positions.rs",
       "crates/ledger/examples/ownership.rs",
       "tests/ownership.py",
-      "crates/ledger/tests/share_transfers.rs"
+      "crates/ledger/tests/share_transfers.rs",
+      "tests/entitlements.py",
+      "crates/ledger/tests/entitlements.rs"
     ],
     "coverage": null
   },
@@ -957,7 +974,8 @@
       "LeanDeFi.donation_balanced",
       "LeanDeFi.owned_vault_history",
       "LeanDeFi.donation_strict",
-      "LeanDeFi.live_history"
+      "LeanDeFi.live_history",
+      "LeanDeFi.holder_monotone"
     ],
     "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
     "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
@@ -967,7 +985,9 @@
       "crates/ledger/tests/positions.rs",
       "crates/ledger/examples/ownership.rs",
       "tests/ownership.py",
-      "crates/ledger/tests/share_transfers.rs"
+      "crates/ledger/tests/share_transfers.rs",
+      "tests/entitlements.py",
+      "crates/ledger/tests/entitlements.rs"
     ],
     "coverage": null
   },
@@ -989,7 +1009,8 @@
       "LeanDeFi.owned_pool_history",
       "LeanDeFi.reconciled_transfer_iff",
       "LeanDeFi.backing_step",
-      "LeanDeFi.live_history"
+      "LeanDeFi.live_history",
+      "LeanDeFi.holder_monotone"
     ],
     "method": "Charon and Aeneas extraction, pointwise balance refinement and sum preservation in mixed histories",
     "assumptions": "Caller authenticates sender and commits only complete successes.",
@@ -1000,7 +1021,9 @@
       "crates/ledger/examples/ownership.rs",
       "tests/ownership.py",
       "tests/variations.py",
-      "tests/proof_variation.py"
+      "tests/proof_variation.py",
+      "tests/entitlements.py",
+      "crates/ledger/tests/entitlements.rs"
     ],
     "coverage": null
   },
@@ -1009,14 +1032,34 @@
     "rust_function": "redeem_all",
     "specification": "Burn the entire selected balance and pay its floor claim",
     "source": "crates/ledger/src/positions.rs",
-    "preconditions": "known index with a positive floor claim on a reconciled vault",
-    "theorems": [],
-    "method": "Awaiting translation and proof checks",
-    "assumptions": "Caller authenticates the holder, commits only complete successes and retains on refusal.",
-    "status": "implemented",
-    "limitations": "Internal accounting only. An empty account has no payable claim.",
+    "preconditions": "known holder and positive floor claim on a valid reconciled book",
+    "theorems": [
+      "LeanDeFi.redeem_all_refines",
+      "LeanDeFi.redeem_all_exact",
+      "LeanDeFi.held_redemption",
+      "LeanDeFi.holding_le_supply",
+      "LeanDeFi.redeem_decision",
+      "LeanDeFi.entitlement_limits",
+      "LeanDeFi.entitlement_error",
+      "LeanDeFi.redemption_step",
+      "LeanDeFi.reachable_exit",
+      "LeanDeFi.exit_receipt",
+      "LeanDeFi.later_exit_pays",
+      "LeanDeFi.quote_residues",
+      "LeanDeFi.snapshot_shortfall",
+      "LeanDeFi.exit_trace_conserves",
+      "LeanDeFi.full_exit_gap"
+    ],
+    "method": "Charon and Aeneas extraction, bounded array read and generated action refinement, induction on reachable states and accumulated exit receipts",
+    "assumptions": "Exact internal units, correct caller authentication and installation only on success. Positive holdings always pay on histories from open_vault. The floor bound uses positive supply.",
+    "status": "implementation_refinement_proved",
+    "limitations": "External payment is assumed. Full payout conservation requires an exit-only trace ending at zero supply. Order can change individual payouts. No universal claim for arbitrary loaded totals.",
     "tests": [
-      "crates/ledger/tests/entitlements.rs"
+      "crates/ledger/tests/entitlements.rs",
+      "tests/entitlements.py",
+      "crates/ledger/examples/ownership.rs",
+      "tests/variations.py",
+      "tests/proof_variation.py"
     ],
     "coverage": null
   }

@@ -8,11 +8,12 @@ The [ownership study](research/ownership-results.md) adds indexed balances, the 
 
 The [transfer and backing study](research/transfer-results.md) connects holder-to-holder transfers to exact balance equations and extends reconciliation through those calls. The vault results give a strict one-step rounding bound and compare rates through finite intervals with positive supply. A complete exit and re-entry demonstrates why the interval stops at zero.
 
-## Next experiments
+The [holder redemption study](research/entitlement-results.md) relates a full exit to its exact floor claim. It bounds the simultaneous quote shortfall, proves that reachable positive holdings have a positive payout and establishes conservation through sequential exits. Order sensitivity is measured on paired portfolios.
 
-1. Repeat the [measurement protocol](research/methodology.md) on Apple Silicon and a fixed Linux worker. Record cache state, setup, peak memory and developer time separately. The shared runner samples are a baseline for the procedure.
-2. Relate a holder's actual redeemable asset amount to the ideal fraction of vault assets at each step. Separate changes due to rounding from changes due to a transfer or an explicit donation. Characterize any refusal near a full exit.
-3. Have another reviewer reproduce the reported results from a clean checkout and examine the statement of each public contract before a release tag.
+## Release work remaining
+
+1. Repeat [the host protocol](research/methodology.md#host-replication) with `make replicate` on Apple Silicon and a fixed Linux worker. Compare cold and warm stages using matching revisions and thread limits. Record machine configuration, workload isolation, memory units and human effort separately. The shared Linux run provides a baseline.
+2. Obtain an independent reproduction from a clean checkout. Check the statement of every public result contract against its Rust signature and reviewed generated body. In particular examine treatment of empty supply, units, error order, payment assumptions and the trace completion hypothesis. Resolve any discrepancies before a release tag.
 
 ## Deferred
 

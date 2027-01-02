@@ -14,6 +14,8 @@ The intended user is a researcher working with synthetic local state. An invalid
 | Wrong owner credited or debited | Exact indexed array replacement, unchanged other slots and personal debit bound | Caller supplies the authenticated index and current book |
 | Share reassignment to the wrong recipient | Exact balance equations for both endpoints, checks for unrelated indices and a redirected-credit control | Authenticated sender, intended recipient, no external consideration modeled |
 | Comparing rates across empty states | Positive supply required throughout the interval, full redemption and re-entry regression | Caller tracks interval boundaries and supplies exact assets |
+| Wrong redemption units | Compare the generated action with a share balance and test a non-unit price | Correct slot, current snapshot and exact disbursement |
+| Treating simultaneous quotes as future receipts | Strict combined rounding bound and sequential conservation | No unmodeled asset changes and no assumption of order-independent payouts |
 | Misreported proof coverage | Re-extraction, snapshot comparison and transitive axiom audit | Reviewed specifications, registry and workflow |
 | Rounding drift | One-operation residual bounds and repeated synthetic transitions | No global bound on multi-asset portfolio loss |
 

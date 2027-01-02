@@ -6,7 +6,7 @@ LeanDeFi is a reproducible research engine for synthetic balances, constant-prod
 
 A debit illustrates the distinction. Rust's memory safety still permits a developer to choose saturating subtraction. That would quietly accept an overdraft. LeanDeFi specifies exactly when to reject and checks that contract against the function produced from the Rust crate by Charon and Aeneas.
 
-[CI runs](https://github.com/Atvee/LeanDeFi/actions?query=branch%3Abuild%2Fshare-transfers) · [Evidence](research/transfer-results.md) · [Verification matrix](research/verification-matrix.md) · [Mathematics](docs/mathematical-model.md) · [License](LICENSE)
+[CI runs](https://github.com/Atvee/LeanDeFi/actions?query=branch%3Abuild%2Fvault-entitlements) · [Evidence](research/entitlement-results.md) · [Verification matrix](research/verification-matrix.md) · [Mathematics](docs/mathematical-model.md) · [License](LICENSE)
 
 ## Run it
 
@@ -15,7 +15,7 @@ Start with rustup, Python 3.11+, Make and Git. The Rust workspace has no third-p
 ```bash
 git clone https://github.com/Atvee/LeanDeFi.git
 cd LeanDeFi
-git switch --detach e827ef08746eb99228b3898b9c7b11251a246a99
+git switch --detach c8c3d34089792d413d7b5119e3c71920b22626e9
 make build test
 make simulate
 ```
@@ -31,6 +31,8 @@ make benchmark
 ```
 
 Setup obtains the pinned tools and the math cache. After installation, `make verify` re-extracts the Rust kernel twice, checks it against the reviewed snapshot, compiles the Lean modules and audits the axioms. See the [verification guide](docs/verification-guide.md) for the Linux CI configuration and [developer guide](docs/developer-guide.md) for a memory-constrained Mac.
+
+For a complete measurement run, use `make replicate`. It runs setup, the six checks, both variation suites and the benchmark. See the [host protocol](research/methodology.md#host-replication) for interpreting per-stage resource readings.
 
 ## Try a swap
 
@@ -68,6 +70,12 @@ assert_eq!(snapshot(moved).1, [3, 2, 29]);
 
 The [indexed API](crates/ledger/src/positions.rs) combines the aggregate proposal and the account change in one immutable result. Keep the input on error. The caller must authenticate the supplied index. The lower-level pool and vault methods remain available for aggregate calculations. See the [worked vault example](docs/developer-guide.md#follow-an-owned-vault-withdrawal) for a withdrawal after a donation.
 
+## How much does a holder receive?
+
+A vault holding ten asset units has three outstanding shares. Two holders own two shares and one share. Independent full exits quoted at that snapshot pay six and three units. If the two-share holder exits first, the second receives four. Reversing the order pays the one-share holder three and leaves seven for the other. Both orders exhaust the ten units.
+
+Use [the replay](docs/developer-guide.md#compare-a-quoted-exit-with-an-actual-exit) to compare hypothetical and committed calls. For any nonempty reconciled book with $k$ positive balances, simultaneous quotes leave at most $k-1$ whole asset units unquoted. For any exit-only history ending at zero supply, the returned payouts exactly exhaust the starting assets.
+
 ## What the evidence covers
 
 | Layer | Result |
@@ -78,7 +86,7 @@ The [indexed API](crates/ledger/src/positions.rs) combines the aggregate proposa
 | [vault](crates/leandefi-vault/src/lib.rs) | All five public vault methods have implementation contracts. Every accepted change conserves the two reported flows. Across a valid owned interval with continuously positive supply, assets per share never fall. Full exit ends the interval. |
 | [positions](crates/ledger/src/positions.rs) | Indexed owner balances reconcile with pool supply minus one locked share and with all outstanding vault shares. A transfer preserves protocol state and moves precisely the funded shares. A donation changes backing while preserving claims. |
 
-The [transfer and backing study](research/transfer-results.md) records **162 audited Lean theorems, 34 Rust tests and 64,411 comparisons and replay steps**. Each of the 40 [registered operations](research/registry.json) has a contract over generated Lean code under its stated hypotheses. This count includes getters and wrappers. It measures the public API inventory. The [historical baseline](research/experimental-results.md) and [ownership study](research/ownership-results.md) show how that inventory changed.
+The [holder redemption study](research/entitlement-results.md) records **183 audited Lean theorems, 38 Rust tests and 90,535 comparisons and replay steps**. Each of the 41 [registered operations](research/registry.json) has a contract over generated Lean code under its stated hypotheses. This count includes getters and wrappers. It measures the public API inventory. The [historical baseline](research/experimental-results.md) and [ownership study](research/ownership-results.md) show how that inventory changed.
 
 ## Inspect a proof
 
@@ -92,6 +100,7 @@ The [transfer and backing study](research/transfer-results.md) records **162 aud
 8. Read the [vault action specification](verification/LeanDeFi/Specifications/Vault.lean), [generated-code contracts](verification/LeanDeFi/Vault/Refinement.lean) and [conservation proof](verification/LeanDeFi/Vault/History.lean).
 9. Trace the [array update](verification/LeanDeFi/Refinement/Ownership.lean) through [account-aware returns](verification/LeanDeFi/Refinement/Books.lean) and [owned histories](verification/LeanDeFi/Invariants/Books.lean).
 10. Follow the [share transfer contract](verification/LeanDeFi/Refinement/ShareTransfer.lean) from one generated operation to the [balance equations](verification/LeanDeFi/Invariants/ShareTransfer.lean). Compare the [one-step rounding bound](verification/LeanDeFi/Vault/Backing.lean) with the [interval theorem](verification/LeanDeFi/Vault/Live.lean).
+11. Compare [individual entitlements](verification/LeanDeFi/Vault/Entitlement.lean), [generated redemption results](verification/LeanDeFi/Refinement/Redemption.lean), [reachable states](verification/LeanDeFi/Vault/Reachability.lean) and [sequential exits](verification/LeanDeFi/Vault/ExitHistory.lean).
 
 This implementation makes no claims about compiled binary equivalence, external asset transfers, economic solvency, participant authorization or live deployment. Use synthetic assets only. See [the trust boundary](docs/threat-model.md) and [limitations](research/limitations.md).
 
