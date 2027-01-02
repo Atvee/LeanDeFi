@@ -49,6 +49,7 @@ modules = [
     "LeanDeFi/Invariants/ShareTransfer",
     "LeanDeFi/Refinement/ShareTransfer",
     "LeanDeFi/Invariants/Books",
+    "LeanDeFi/Vault/Backing",
     "LeanDeFi",
 ]
 started = time.perf_counter()

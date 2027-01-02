@@ -98,6 +98,9 @@ for case in [
     ("recipient", "post(book.balances, owner, mint, true)", "post(book.balances, 0, mint, true)",
      "positions.provide", "post book.balances 0#usize mint true", "Refinement/Books",
      "provide_refines", "remove_refines", "0#usize"),
+    ("transfer", "post(debited, recipient, amount, true)", "post(debited, sender, amount, true)",
+     "positions.transfer_shares", "post next sender amount true", "Refinement/ShareTransfer",
+     "transfer_shares_refines", "transfer_succeeds", "dst"),
 ]:
     with TemporaryDirectory() as temp:
         check(Path(temp), *case)

@@ -18,6 +18,8 @@ for old, new, test in [
     ("debit(old, amount)", "debit(old, 0)", "owner_debit_cannot_spend_other_claims"),
     ("post(book.balances, owner, mint, true)", "post(book.balances, 0, mint, true)",
      "equal_supply_does_not_identify_the_recipient"),
+    ("post(debited, recipient, amount, true)", "post(debited, sender, amount, true)",
+     "transfer_preserves_the_protocol_and_unrelated_accounts"),
 ]:
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
