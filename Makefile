@@ -59,4 +59,5 @@ variations:
 
 docs:
 	$(PYTHON) scripts/registry.py --check
+	$(PYTHON) scripts/observations.py research/evidence/*.json
 	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked --workspace

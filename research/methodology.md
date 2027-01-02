@@ -11,3 +11,7 @@ Freeze the Git revision and [tool versions](../versions.json). Report the runner
 The denominator for implementation refinement is the public-operation inventory in the registry. The numerator counts only entries with an explicit generated-program contract, including conditional contracts. Report each contract's domain alongside the count. Model properties cover mathematical definitions, even when similar Rust code appears in the same repository.
 
 Tests observe selected executions and can expose discrepancies between implementations. A theorem universally quantifies its stated domain and still relies on the translation and abstraction relation. Neither kind of evidence measures financial safety in an adversarial market. No time sheet, random population sample or controlled comparison with other tools has been collected.
+
+## Recounting stored runs
+
+Run `python3 scripts/observations.py research/evidence/*.json` or `make docs` to recount all archived studies. The [checker](../scripts/observations.py) verifies internal agreement of the recorded counts, checks axiom names and recomputes timing summaries where samples exist. `contracts_at_run` reports classifications at execution time. Early runs intentionally deferred some classifications until checks passed. Missing fields in the earliest schema appear as null. Repeated steps are observations, so the comparison count sums the matched rows across series. The rate and residual checks are subsets of those rows. The checker cannot authenticate a log or replace a fresh extraction and proof run.

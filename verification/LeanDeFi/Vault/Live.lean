@@ -53,7 +53,7 @@ theorem backing_step {N : Usize} {b q : VBook N} (hb : BalancedVault b)
   | transfer h =>
     unfold BackingLE
     rw [(transfer_retains h).1]
-  | @donate _ n r h =>
+  | @donate n r h =>
     cases r with
     | Err _ => exact le_rfl
     | Ok _ => exact Nat.le_of_lt (donation_strict h)
