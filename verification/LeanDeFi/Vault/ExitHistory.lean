@@ -71,9 +71,8 @@ theorem exit_trace_conserves {N : Usize} {b q : VBook N} {paid burned : Nat}
       b.state.shares.val = q.state.shares.val + burned := by
   induction path with
   | start => exact ⟨hb, rfl, rfl⟩
-  | refuse _ _ ih => exact ih hb
+  | refuse _ _ ih => exact ih
   | pay _ hr ih =>
-    specialize ih hb
     obtain ⟨_, _, a, s, _⟩ := exit_receipt ih.1 hr
     exact ⟨owned_vault_history (redemption_step hr) ih.1, by omega, by omega⟩
 

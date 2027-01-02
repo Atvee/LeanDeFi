@@ -77,6 +77,14 @@ def recount(data):
         if not 0 <= changed <= portfolios or gap >= 8 or portfolios * 36 > rows["Entitlements"]:
             raise ValueError("Inconsistent exit order counts")
         result.update(portfolios=portfolios, changed=changed, max_gap=gap)
+    if "replication" in data:
+        run = data["replication"]
+        stages = run["results"]
+        if (run["revision"] != data["revision"] or not run["completed"]
+                or run["requested"] != [row["stage"] for row in stages]
+                or not stages or any(row["exit"] or row["elapsed_ns"] <= 0 for row in stages)):
+            raise ValueError("Incomplete or mismatched stage report")
+        result["stages"] = len(stages)
     if "benchmark" in data:
         bench = data["benchmark"]
         stats = summary(bench["samples_ns"])
