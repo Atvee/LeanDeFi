@@ -59,7 +59,7 @@ def render(revision, contracts, files):
             rust = locate(r["source"], rf"^\s*pub fn {re.escape(fn)}\b")
             generated = locate(SNAPSHOT, rf"^def {re.escape(symbol)}\b")
             decl = locate(files[name], rf"^theorem {re.escape(proof)}\b")
-            premises = ", ".join("\x60" + " ".join(t.split()).replace("|", r"\|") + "\x60"
+            premises = ", ".join("`" + " ".join(t.split()).replace("|", r"\|") + "`"
                                  for t in entry["premises"]) or "—"
             lines.append(f"| [{fn}]({prefix}{rust}) | [{symbol}]({prefix}{generated}) | "
                          f"[{proof}]({prefix}{decl}) | {premises} |")

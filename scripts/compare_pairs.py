@@ -23,7 +23,8 @@ def positive(value):
 
 
 def fingerprint_check(observation):
-    for name in OBSERVATION_HASHES:
+    hashes = OBSERVATION_HASHES + (("contractInventory",) if "contractInventory" in observation else ())
+    for name in hashes:
         require(re.fullmatch("[a-f0-9]{64}", observation[name]), f"Invalid digest {name}")
     for name in ("rustTests", "comparisons", "theorems", "operations", "contracts"):
         require(positive(observation[name]), f"Invalid count {name}")
@@ -57,6 +58,11 @@ def validate_pass(record, revision, first):
             "Unexpected timing workload")
     require(positive(bench["warmup_ns"]) and all(map(positive, bench["samples_ns"]))
             and summary(bench["samples_ns"]) == bench["summary_ns"], "Invalid timing distribution")
+    if "contractInventory" in record["observations"] or "tools" in record:
+        require("contractInventory" in record["observations"] and "tools" in record,
+                "Missing tool or contract information")
+        require(all(record["tools"].get(k) for k in ("rustc", "lean", "extractor"))
+                and re.fullmatch("[a-f0-9]{64}", record["tools"]["bundle"]), "Missing tool identity")
     fingerprint_check(record["observations"])
     return {s["stage"]: s["elapsed_ns"] for s in stages}
 
@@ -70,6 +76,7 @@ def validate_pair(data):
     t1 = validate_pass(repeat, revision, False)
     for key in ("system", "release", "machine", "python", "logicalCPUs", "threads"):
         require(first["run"][key] == repeat["run"][key], f"Changed {key}")
+    require(first.get("tools") == repeat.get("tools"), "Changed toolchain")
     times = [datetime.fromisoformat(p["run"]["startedUTC"]) for p in (first, repeat)]
     require(all(t.tzinfo for t in times) and times[0] < times[1], "Invalid pass chronology")
     require(first["observations"] == repeat["observations"], "Results changed on repeat")
@@ -98,9 +105,14 @@ def main():
     parser.add_argument("files", type=Path, nargs="+")
     parser.add_argument("--recheck", action="store_true",
                         help="Recount the original stage files at their matching source revision")
+    parser.add_argument("--hosted", action="store_true",
+                        help="Require one Linux x86_64 and one Darwin arm64 pair")
     args = parser.parse_args()
     pairs = [json.loads(path.read_text()) for path in args.files]
     reports = compare(pairs)
+    if args.hosted:
+        require(sorted(r["host"] for r in reports) == ["Darwin/arm64", "Linux/x86_64"],
+                "Missing or duplicate hosted pair")
     if args.recheck:
         from pair import check_checkout, fingerprint
         for path, data in zip(args.files, pairs, strict=True):
@@ -110,6 +122,9 @@ def main():
                 require(fingerprint(directory) == data[key]["observations"], "Log recount mismatch")
                 require(json.loads((directory / "run.json").read_text()) == data[key]["run"],
                         "Run readings changed")
+                for stage in data[key]["run"]["results"]:
+                    reading = directory / (stage["stage"] + ".json")
+                    require(json.loads(reading.read_text()) == stage, "Stage reading changed")
                 translation = json.loads((directory / "translation.json").read_text())
                 require(translation["llbc_sha256"] == data[key]["llbc"], "Intermediate changed")
                 bench, = [json.loads(line.removeprefix("Benchmark "))

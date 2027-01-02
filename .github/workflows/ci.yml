@@ -17,6 +17,15 @@ jobs:
       - run: time make build test
       - run: make fmt lint docs
       - run: make simulate benchmark variations
+      - name: Measure line and region coverage on the Rust implementation
+        run: |
+          rustup component add llvm-tools-preview
+          make coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage
+          path: evidence/coverage
+          retention-days: 14
   lean:
     runs-on: ubuntu-24.04
     timeout-minutes: 75

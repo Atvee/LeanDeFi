@@ -2,7 +2,7 @@ PYTHON ?= python3
 export LEAN_NUM_THREADS ?= 2
 export CARGO_BUILD_JOBS ?= 2
 
-.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs replicate pair
+.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs replicate pair reference coverage
 
 setup:
 	$(PYTHON) scripts/setup.py --extract-only
@@ -21,6 +21,9 @@ build:
 
 test:
 	cargo test --workspace --locked
+	$(MAKE) reference
+
+reference:
 	$(PYTHON) tests/differential.py
 	$(PYTHON) tests/quotes.py
 	$(PYTHON) tests/liquidity.py
@@ -52,6 +55,9 @@ replicate:
 
 pair:
 	$(PYTHON) scripts/pair.py
+
+coverage:
+	$(PYTHON) scripts/coverage_study.py
 
 benchmark:
 	$(PYTHON) scripts/benchmark.py

@@ -72,6 +72,25 @@ class ReplicationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare([self.sample])
 
+    def test_contract_evidence_and_compilers_are_paired(self):
+        for label in ("first", "repeat"):
+            self.sample[label]["observations"]["contractInventory"] = "b" * 64
+            self.sample[label]["tools"] = dict(rustc="stable", lean="version", extractor="nightly",
+                                                bundle="e" * 64)
+        compare([self.sample])
+        other = deepcopy(self.sample)
+        other["repeat"]["tools"]["rustc"] = "different"
+        with self.assertRaisesRegex(ValueError, "Changed toolchain"):
+            compare([other])
+        for label in ("first", "repeat"):
+            other[label]["tools"]["rustc"] = "stable"
+            other[label]["observations"]["contractInventory"] = "d" * 64
+        with self.assertRaisesRegex(ValueError, "Cross-host evidence"):
+            compare([other, self.sample])
+        del self.sample["repeat"]["tools"]
+        with self.assertRaisesRegex(ValueError, "Missing tool"):
+            compare([self.sample])
+
     def test_intermediate_digest_is_observed_separately(self):
         self.sample["repeat"]["llbc"] = "a" * 64
         result, = compare([self.sample])

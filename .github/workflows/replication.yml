@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/replication.yml
       - scripts/pair.py
+      - scripts/compare_pairs.py
       - scripts/replicate.py
       - scripts/setup.py
       - versions.json
@@ -47,3 +48,20 @@ jobs:
           path: evidence/pairs
           retention-days: 14
           if-no-files-found: warn
+  compare:
+    needs: measure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: paired-*
+          path: evidence/hosts
+      - name: Reconcile both pairs against stage logs and source
+        run: python3 scripts/compare_pairs.py --hosted --recheck evidence/hosts/paired-*/*/pair.json
