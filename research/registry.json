@@ -1003,5 +1003,21 @@
       "tests/proof_variation.py"
     ],
     "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "redeem_all",
+    "specification": "Burn the entire selected balance and pay its floor claim",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "known index with a positive floor claim on a reconciled vault",
+    "theorems": [],
+    "method": "Awaiting translation and proof checks",
+    "assumptions": "Caller authenticates the holder, commits only complete successes and retains on refusal.",
+    "status": "implemented",
+    "limitations": "Internal accounting only. An empty account has no payable claim.",
+    "tests": [
+      "crates/ledger/tests/entitlements.rs"
+    ],
+    "coverage": null
   }
 ]

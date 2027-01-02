@@ -29,3 +29,4 @@ import LeanDeFi.Invariants.ShareTransfer
 import LeanDeFi.Refinement.ShareTransfer
 import LeanDeFi.Vault.Backing
 import LeanDeFi.Vault.Live
+import LeanDeFi.Specifications.Entitlement
