@@ -24,3 +24,4 @@ import LeanDeFi.Invariants.Ownership
 import LeanDeFi.Refinement.Ownership
 import LeanDeFi.Refinement.Books
 import LeanDeFi.Invariants.Books
+import LeanDeFi.Specifications.ShareTransfer

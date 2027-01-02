@@ -953,5 +953,21 @@
       "tests/ownership.py"
     ],
     "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "transfer_shares",
+    "specification": "Reassign shares between indices with no change to protocol state",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "valid slots, sufficient sender balance and representable destination",
+    "theorems": [],
+    "method": "Rust implementation awaiting checks",
+    "assumptions": "Caller authenticates sender and commits only complete successes.",
+    "status": "implemented",
+    "limitations": "Synthetic balances, fixed account count and no custody layer.",
+    "tests": [
+      "crates/ledger/tests/share_transfers.rs"
+    ],
+    "coverage": null
   }
 ]

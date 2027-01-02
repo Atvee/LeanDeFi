@@ -167,3 +167,27 @@ pub fn donate<const N: usize>(
         }),
     }
 }
+
+/// Reassign shares without touching the protocol state. The caller authenticates
+/// the sender. Even a self-transfer must be funded. Zero requires valid indices.
+pub fn transfer_shares<T, const N: usize>(
+    book: Owned<T, N>,
+    sender: usize,
+    recipient: usize,
+    amount: u64,
+) -> Result<Owned<T, N>, PositionError> {
+    if recipient >= N {
+        return Err(PositionError::UnknownOwner);
+    }
+    let debited = match post(book.balances, sender, amount, false) {
+        Ok(next) => next,
+        Err(e) => return Err(e),
+    };
+    match post(debited, recipient, amount, true) {
+        Ok(balances) => Ok(Owned {
+            state: book.state,
+            balances,
+        }),
+        Err(e) => Err(e),
+    }
+}

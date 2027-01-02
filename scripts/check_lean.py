@@ -42,6 +42,7 @@ modules = [
     "LeanDeFi/Vault/Refinement",
     "LeanDeFi/Vault/History",
     "LeanDeFi/Specifications/Ownership",
+    "LeanDeFi/Specifications/ShareTransfer",
     "LeanDeFi/Invariants/Ownership",
     "LeanDeFi/Refinement/Ownership",
     "LeanDeFi/Refinement/Books",
