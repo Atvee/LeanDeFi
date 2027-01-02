@@ -45,7 +45,7 @@ audit:
 check: fmt lint build test docs verify
 
 benchmark:
-	cargo run --locked -p leandefi-math --release --example bench
+	$(PYTHON) scripts/benchmark.py
 
 simulate:
 	cargo run --locked -p leandefi-math --example settle

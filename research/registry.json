@@ -736,7 +736,10 @@
       "LeanDeFi.booked_conserves",
       "LeanDeFi.vault_conserves",
       "LeanDeFi.change_conserves",
-      "LeanDeFi.vault_history"
+      "LeanDeFi.vault_history",
+      "LeanDeFi.book_spread",
+      "LeanDeFi.vault_spread",
+      "LeanDeFi.change_spread"
     ],
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
@@ -959,14 +962,28 @@
     "rust_function": "transfer_shares",
     "specification": "Reassign shares between indices with no change to protocol state",
     "source": "crates/ledger/src/positions.rs",
-    "preconditions": "valid slots, sufficient sender balance and representable destination",
-    "theorems": [],
-    "method": "Rust implementation awaiting checks",
+    "preconditions": "known indices and funded sender on reconciled books, including zero and self-transfers",
+    "theorems": [
+      "LeanDeFi.transfer_shares_refines",
+      "LeanDeFi.transfer_succeeds",
+      "LeanDeFi.share_transfer_admitted",
+      "LeanDeFi.share_transfer_effects",
+      "LeanDeFi.transfer_exact",
+      "LeanDeFi.transfer_zero_identity",
+      "LeanDeFi.transfer_retains",
+      "LeanDeFi.owned_vault_history",
+      "LeanDeFi.owned_pool_history"
+    ],
+    "method": "Charon and Aeneas extraction, pointwise balance refinement and sum preservation in mixed histories",
     "assumptions": "Caller authenticates sender and commits only complete successes.",
-    "status": "implemented",
-    "limitations": "Synthetic balances, fixed account count and no custody layer.",
+    "status": "implementation_refinement_proved",
+    "limitations": "For inconsistent books the destination may report Capacity. No authentication, exchange price or external settlement.",
     "tests": [
-      "crates/ledger/tests/share_transfers.rs"
+      "crates/ledger/tests/share_transfers.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py",
+      "tests/variations.py",
+      "tests/proof_variation.py"
     ],
     "coverage": null
   }

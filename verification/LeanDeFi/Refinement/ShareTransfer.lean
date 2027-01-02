@@ -68,6 +68,30 @@ theorem transfer_exact {T : Type} {N : Usize} {b q : Ledger.Owned T N}
   cases eq
   exact ⟨rfl, share_transfer_effects spec⟩
 
+/-- Reconciliation with a machine-word supply rules out capacity rejection.
+    The locked amount can be zero (vault) or one (pool). -/
+theorem reconciled_transfer_iff {T : Type} {N : Usize} (b : Ledger.Owned T N)
+    (src dst : Usize) (n supply : U64) (locked : Nat)
+    (balanced : Reconciles (claims b.balances) locked supply.val) :
+    (∃ q, Ledger.positions.transfer_shares b src dst n = ok (.Ok q)) ↔
+    dst.val < N.val ∧ (∃ a, (claims b.balances)[src.val]? = some a ∧ n.val ≤ a) := by
+  constructor
+  · rintro ⟨q, hr⟩
+    refine ⟨?_, (transfer_exact hr).2.2.1⟩
+    obtain ⟨_, _, recorded⟩ := placed_success (transfer_shares_refines b src dst n) hr
+    by_contra bad
+    have outside : (claims b.balances).length ≤ dst.val := by
+      simpa [claims] using Nat.le_of_not_lt bad
+    rw [shareTransferSpec, ite_eq_left outside] at recorded
+    contradiction
+  · rintro ⟨known, funded⟩
+    have cap : supply.val < 2^64 := supply.hBounds
+    have bound : (claims b.balances).sum ≤ limit := by
+      unfold Reconciles at balanced
+      unfold limit
+      omega
+    exact transfer_succeeds b src dst n bound known funded
+
 def transferAfter {T : Type} {N : Usize} (before : Ledger.Owned T N) :
     Reply (Ledger.Owned T N) → Ledger.Owned T N
   | .Err _ => before

@@ -12,6 +12,8 @@ The intended user is a researcher working with synthetic local state. An invalid
 | Dilution | Public LP refinement and normalized product bound across generated calls | Caller commits the returned state on success, retains the old one on refusal and enforces ownership and exact transfers |
 | One-sided vault totals | Exact generated action decisions, flow conservation and history proof | Consistent initial vault and installation of successful changes |
 | Wrong owner credited or debited | Exact indexed array replacement, unchanged other slots and personal debit bound | Caller supplies the authenticated index and current book |
+| Share reassignment to the wrong recipient | Exact balance equations for both endpoints, checks for unrelated indices and a redirected-credit control | Authenticated sender, intended recipient, no external consideration modeled |
+| Comparing rates across empty states | Positive supply required throughout the interval, full redemption and re-entry regression | Caller tracks interval boundaries and supplies exact assets |
 | Misreported proof coverage | Re-extraction, snapshot comparison and transitive axiom audit | Reviewed specifications, registry and workflow |
 | Rounding drift | One-operation residual bounds and repeated synthetic transitions | No global bound on multi-asset portfolio loss |
 

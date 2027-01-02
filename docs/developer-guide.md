@@ -93,4 +93,16 @@ printf 'deposit 0 2 0\nmint 1 1 0\ndonate 0 7 0\nwithdraw 1 4 0\nwithdraw 0 4 0\
 python3 tests/ownership.py
 ```
 
-The [replay binary](../crates/ledger/examples/ownership.rs) accepts four fields per line. They are operation, index, amount and limit. A donation ignores index and limit. For swaps, even indices select X input and odd indices Y input. `provide` uses the same maximum for both contributions. With eight slots per book, indices 8 and 9 exercise errors. Each output row has 26 comma-separated fields. The first four are status and three transfer fields. The next six are X, Y, LP supply, pool rate, vault assets and vault supply. The last sixteen are all LP balances followed by all vault balances. Error rows report zero flows. The [reference](../tests/ownership.py) reconstructs balances from signed changes of aggregate supply and checks the entire row.
+The [replay binary](../crates/ledger/examples/ownership.rs) accepts four fields per line. They are operation, index, amount and limit. For `lp_send` and `vault_send` the fourth field is the destination index. The first receipt amount echoes the moved shares. A donation ignores index and limit. For swaps, even indices select X input and odd indices Y input. `provide` uses the same maximum for both contributions. With eight slots per book, indices 8 and 9 exercise errors. Each output row has 26 comma-separated fields. The first four are status and three transfer fields. The next six are X, Y, LP supply, pool rate, vault assets and vault supply. The last sixteen are all LP balances followed by all vault balances. Error rows report zero flows. The [reference](../tests/ownership.py) reconstructs balances from signed changes of aggregate supply and checks the entire row.
+
+## Transfer shares and reset a vault
+
+```bash
+cargo test --locked -p ledger --test share_transfers
+printf 'deposit 0 3 0\ndonate 0 7 0\nvault_send 0 3 1\nredeem 1 3 0\ndeposit 0 1 0\n' |
+  cargo run --locked -q -p ledger --example ownership
+```
+
+Read columns 9 and 10 as assets and supply. The pairs are (3,3), (10,3), (10,3), (0,0) and (1,1). Columns 19 and 20 show the first two vault holders. The third row changes who can redeem all three shares while leaving the price untouched. The fourth ends the first interval. The last starts a fresh one.
+
+The implementation moves the generic aggregate field into the returned value. No clone of that field is required. The fixed array is passed by value into each posting. A failed second posting exposes no intermediate array to the caller. The concrete pool and vault snapshots implement Copy, which allows the caller to retain the prior snapshot for use on failure. This does not serialize writers.
