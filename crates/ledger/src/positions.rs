@@ -167,3 +167,27 @@ pub fn donate<const N: usize>(
         }),
     }
 }
+
+/// Reassign funded shares between known slots, including zero and self-transfers.
+#[expect(clippy::question_mark, reason = "Aeneas")]
+pub fn transfer_shares<T, const N: usize>(
+    book: Owned<T, N>,
+    sender: usize,
+    recipient: usize,
+    amount: u64,
+) -> Result<Owned<T, N>, PositionError> {
+    if recipient >= N {
+        return Err(PositionError::UnknownOwner);
+    }
+    let debited = match post(book.balances, sender, amount, false) {
+        Ok(next) => next,
+        Err(e) => return Err(e),
+    };
+    match post(debited, recipient, amount, true) {
+        Ok(balances) => Ok(Owned {
+            state: book.state,
+            balances,
+        }),
+        Err(e) => Err(e),
+    }
+}

@@ -99,6 +99,33 @@ $$
 \sum_j B'_j + B_i = \sum_j B_j + B'_i.
 $$
 
-[The list proof](../verification/LeanDeFi/Invariants/Ownership.lean) derives this by induction on the prefix before the selected index. Adding the same lock on both sides and using the exact change in $S$ proves reconciliation of the successor state. Trades and donations leave the entire array unchanged. In the pool, forgetting the balances maps every accepted owned transition to a public aggregate step. A refused transition maps to the empty path. This [projection](../verification/LeanDeFi/Invariants/Books.lean) transports the earlier fee and normalized product laws without treating a rejected proposal as a committed trade.
+[The list proof](../verification/LeanDeFi/Invariants/Ownership.lean) derives this by induction on the prefix before the selected index. Adding the same lock on both sides and using the exact change in $S$ proves reconciliation of the successor state. Trades and donations leave the entire array unchanged. In the pool, forgetting the balances maps a committed mint, burn or trade to a public aggregate step. A refused transition or a share transfer maps to the empty path. This [projection](../verification/LeanDeFi/Invariants/Books.lean) transports the earlier fee and normalized product laws without treating a rejected proposal as a committed trade.
 
 For example, let a vault have 10 assets, 3 shares and two holders with 2 and 1 shares. A withdrawal of 4 assets costs $\lceil 4\cdot3/10\rceil=2$ shares. Aggregate accounting accepts the request. Only the first holder can pay. The new totals would be 6 assets and 1 share, leaving the second holder's share untouched. An index represents a location in a trusted input book. Caller identity and custody require separate mechanisms.
+
+## Share reassignment
+
+Let $i$ be the sender and $j$ the recipient. For an admitted transfer of $n$ shares, the balance at any slot $k$ satisfies
+
+$$
+B'_k + n [k=i] = B_k + n [k=j].
+$$
+
+The brackets are indicator functions. Both terms appear for a self-transfer. Once both indices are known, the sender must hold at least $n$. The [transfer specification](../verification/LeanDeFi/Specifications/ShareTransfer.lean) first debits, then credits. If the initial sum fits the word, the post-debit sum is at most $2^{64}-1-n$. The post-debit destination balance is bounded by that sum, so even a maximum-size self-transfer fits. The [proof](../verification/LeanDeFi/Invariants/ShareTransfer.lean) gets the bound by replacing a single term in the list with zero and using nonnegativity of the remaining sum. Reconciliation implies the initial bound for both kinds of book. The unassigned LP share has no index.
+
+## Backing across nonempty intervals
+
+Write $(A,S)$ for the initial vault totals with $A,S>0$, $(X,T)$ for the final totals, $u$ for the magnitude of the asset flow and $v$ for the magnitude of the share flow. Define the signed residual $D=XS-AT$. The [one-step theorem](../verification/LeanDeFi/Vault/Backing.lean) uses two inequalities on natural numbers to avoid silently truncating negative differences.
+
+| Accepted action | Price | Residual | Strict bound |
+|---|---|---|---|
+| Deposit | $v=\lfloor uS/A\rfloor$ | $uS-vA$ | $0\le D<A$ |
+| Mint | $u=\lceil vA/S\rceil$ | $uS-vA$ | $0\le D<S$ |
+| Withdraw | $v=\lceil uS/A\rceil$ | $vA-uS$ | $0\le D<A$ |
+| Redeem | $u=\lfloor vA/S\rfloor$ | $vA-uS$ | $0\le D<S$ |
+
+For example, at $(10,3)$ a withdrawal of four assets burns two shares and leaves $(6,1)$. The residual is $6\cdot3-10\cdot1=8<10$. The rate increase is $D/(ST)=8/3$ assets per share. An error smaller than one unit of the quoted flow can have a large effect on the rate when few shares remain.
+
+For positive final supply, $X/T-A/S=D/(ST)$. A successful donation of $d$ assets adds exactly $d/S$ to the rate. A share transfer or a retained refusal leaves it unchanged. To compose comparisons through an intermediate state, multiply by the intermediate supply, rearrange and cancel that positive factor. The [history proof](../verification/LeanDeFi/Vault/Live.lean) repeats this step by induction. The strict residual bounds apply to individual conversions only.
+
+At a full exit both cross products vanish. A later initialization starts a new interval at one asset per share. In the [regression](../crates/ledger/tests/share_transfers.rs), $(10,3)$ becomes $(0,0)$ and then $(1,1)$. Each adjacent comparison holds by multiplication by zero, but the endpoint comparison would require $10\le3$. Reconciliation still holds across the whole history.

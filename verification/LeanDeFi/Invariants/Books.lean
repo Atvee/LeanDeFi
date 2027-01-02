@@ -1,23 +1,9 @@
 import LeanDeFi.Refinement.Books
+import LeanDeFi.Refinement.ShareTransfer
 
 open Aeneas Aeneas.Std Result
 
 namespace LeanDeFi
-
-/-- A public success fixes both the aggregate result and the entire account list. -/
-theorem placed_success {N : Usize} {α : Type} {run : Result (Reply α)}
-    {pack : Slots N → α} {spec : Posting} {v : α}
-    (h : Places run pack spec) (hr : run = ok (.Ok v)) :
-    ∃ out, pack out = v ∧ spec = .recorded (claims out) := by
-  cases spec with
-  | unknown | insufficient | capacity =>
-    simp only [Places, hr] at h
-    cases Result.ok_injective h
-  | recorded ys =>
-    obtain ⟨out, ho, eq⟩ := h
-    have same := Result.ok_injective (ho.symm.trans hr)
-    cases same
-    exact ⟨out, rfl, by rw [eq]⟩
 
 theorem initial_pool_balanced {N : Usize} {x y f : U64} {who : Usize} {b : LPBook N}
     (hr : Ledger.positions.open_pool N x y f who = ok (.Ok b)) : BalancedPool b := by
@@ -96,6 +82,8 @@ theorem donation_balanced {N : Usize} {b : VBook N} {n : U64} {r : Reply (VBook 
     omega
 
 inductive OwnedVaultStep {N : Usize} : VBook N → VBook N → Prop
+  | transfer {b src dst n r} (h : Ledger.positions.transfer_shares b src dst n = ok r) :
+      OwnedVaultStep b (transferAfter b r)
   | transact {b who a r} (h : Ledger.positions.transact b who a = ok r) :
       OwnedVaultStep b (flowAfter b r)
   | donate {b n r} (h : Ledger.positions.donate b n = ok r) :
@@ -108,6 +96,11 @@ theorem owned_vault_history {N : Usize} {b q : VBook N}
   | refl => exact hb
   | tail _ step ih =>
     cases step with
+    | transfer h =>
+      obtain ⟨state, total⟩ := transfer_retains h
+      unfold BalancedVault Reconciles
+      rw [state, total]
+      exact ih
     | transact h => exact transact_balanced ih h
     | donate h => exact (donation_balanced ih h).1
 
@@ -218,6 +211,8 @@ theorem exchange_balanced {N : Usize} {b : LPBook N} {side : Ledger.Side}
       exact hb.2
 
 inductive OwnedPoolStep {N : Usize} : LPBook N → LPBook N → Prop
+  | transfer {b src dst n r} (h : Ledger.positions.transfer_shares b src dst n = ok r) :
+      OwnedPoolStep b (transferAfter b r)
   | provide {b i m mx my r} (h : Ledger.positions.provide b i m mx my = ok r) :
       OwnedPoolStep b (flowAfter b r)
   | remove {b i n r} (h : Ledger.positions.remove b i n = ok r) :
@@ -228,6 +223,11 @@ inductive OwnedPoolStep {N : Usize} : LPBook N → LPBook N → Prop
 theorem step_projects {N : Usize} {b q : LPBook N} (step : OwnedPoolStep b q)
     (hb : BalancedPool b) : Projects b q := by
   cases step with
+  | transfer h =>
+    obtain ⟨state, total⟩ := transfer_retains h
+    unfold Projects BalancedPool Reconciles
+    rw [state, total]
+    exact ⟨hb, .refl⟩
   | provide h => exact provide_balanced hb h
   | remove h => exact remove_balanced hb h
   | exchange h => exact (exchange_balanced hb h).1

@@ -6,15 +6,16 @@ LeanDeFi is a reproducible research engine for synthetic balances, constant-prod
 
 A debit illustrates the distinction. Rust's memory safety still permits a developer to choose saturating subtraction. That would quietly accept an overdraft. LeanDeFi specifies exactly when to reject and checks that contract against the function produced from the Rust crate by Charon and Aeneas.
 
-[CI runs](https://github.com/Atvee/LeanDeFi/actions?query=branch%3Abuild%2Fshare-ownership) · [Evidence](research/ownership-results.md) · [Verification matrix](research/verification-matrix.md) · [Mathematics](docs/mathematical-model.md) · [License](LICENSE)
+[CI runs](https://github.com/Atvee/LeanDeFi/actions?query=branch%3Abuild%2Fshare-transfers) · [Evidence](research/transfer-results.md) · [Verification matrix](research/verification-matrix.md) · [Mathematics](docs/mathematical-model.md) · [License](LICENSE)
 
 ## Run it
 
-Start with rustup, Python 3.11+, Make and Git. The Rust workspace has no third-party Cargo dependencies.
+Start with rustup, Python 3.11+, Make and Git. The Rust workspace has no third-party Cargo dependencies. These commands check out the measured revision. The reporting commit adds the study and updates the matrix.
 
 ```bash
-git clone -b build/share-ownership https://github.com/Atvee/LeanDeFi.git
+git clone https://github.com/Atvee/LeanDeFi.git
 cd LeanDeFi
+git switch --detach e827ef08746eb99228b3898b9c7b11251a246a99
 make build test
 make simulate
 ```
@@ -51,7 +52,7 @@ To inspect a longer history, run `cargo run --locked -q -p leandefi-amm --exampl
 Suppose a pool starts with 30 X, 60 Y and 30 shares. The founder in slot 2 owns 29 shares. One share stays locked. Minting five shares for another participant brings the total to 35. Crediting the wrong person can preserve that total exactly.
 
 ```rust
-use ledger::positions::{open_pool, provide, remove, snapshot};
+use ledger::positions::{open_pool, provide, remove, snapshot, transfer_shares};
 use ledger::PositionError;
 
 let pool = open_pool::<3>(30, 60, 0, 2).unwrap();
@@ -59,6 +60,10 @@ let (next, dx, dy) = provide(pool, 1, 5, 5, 10).unwrap();
 assert_eq!((dx, dy), (5, 10));
 assert_eq!(snapshot(next).1, [0, 5, 29]);
 assert_eq!(remove(next, 0, 1), Err(PositionError::InsufficientShares));
+
+let moved = transfer_shares(next, 1, 0, 3).unwrap();
+assert_eq!(snapshot(moved).0, snapshot(next).0);
+assert_eq!(snapshot(moved).1, [3, 2, 29]);
 ```
 
 The [indexed API](crates/ledger/src/positions.rs) combines the aggregate proposal and the account change in one immutable result. Keep the input on error. The caller must authenticate the supplied index. The lower-level pool and vault methods remain available for aggregate calculations. See the [worked vault example](docs/developer-guide.md#follow-an-owned-vault-withdrawal) for a withdrawal after a donation.
@@ -70,10 +75,10 @@ The [indexed API](crates/ledger/src/positions.rs) combines the aggregate proposa
 | [ledger](crates/ledger/src/lib.rs) | Checked balance operations, transfer, paired issuance and widened arithmetic. The trade entry point settles either order type in both directions. |
 | [math](crates/leandefi-math/src/lib.rs) | Re-exports ledger arithmetic. Signed conversion and decimal rescaling have total value and error contracts. |
 | [AMM](crates/leandefi-amm/src/lib.rs) | All seven public pool methods have implementation contracts. Across swaps, mints and burns the pool maintains positive reserves and supply, preserves the configured rate and never decreases the reserve product per squared share under the stated commit rule. |
-| [vault](crates/leandefi-vault/src/lib.rs) | All five public vault methods have implementation contracts. Every accepted change conserves the two reported flows. A valid history keeps assets and shares either both positive or both zero. |
-| [positions](crates/ledger/src/positions.rs) | Indexed owner balances reconcile with pool supply minus one locked share and with all outstanding vault shares. A donation changes backing while preserving claims. |
+| [vault](crates/leandefi-vault/src/lib.rs) | All five public vault methods have implementation contracts. Every accepted change conserves the two reported flows. Across a valid owned interval with continuously positive supply, assets per share never fall. Full exit ends the interval. |
+| [positions](crates/ledger/src/positions.rs) | Indexed owner balances reconcile with pool supply minus one locked share and with all outstanding vault shares. A transfer preserves protocol state and moves precisely the funded shares. A donation changes backing while preserving claims. |
 
-The [current experiment](research/ownership-results.md) recorded 145 audited theorems and 30 passing Rust tests. Independent references checked 37,175 arithmetic and transfer cases, 3,600 trades, 4,096 successive pool states, 3,711 independent liquidity requests, 3,520 vault cases and 8,201 account history steps. All 39 registered public operations have a contract against generated Lean code, subject to each statement’s hypotheses. The denominator includes getters and protocol wrappers. The [historical baseline](research/experimental-results.md) provides a comparison. See the [machine-readable registry](research/registry.json) for the preconditions and limits of each claim.
+The [transfer and backing study](research/transfer-results.md) records **162 audited Lean theorems, 34 Rust tests and 64,411 comparisons and replay steps**. Each of the 40 [registered operations](research/registry.json) has a contract over generated Lean code under its stated hypotheses. This count includes getters and wrappers. It measures the public API inventory. The [historical baseline](research/experimental-results.md) and [ownership study](research/ownership-results.md) show how that inventory changed.
 
 ## Inspect a proof
 
@@ -86,6 +91,7 @@ The [current experiment](research/ownership-results.md) recorded 145 audited the
 7. Compare the [public pool methods](crates/ledger/src/pool.rs) and [liquidity rules](verification/LeanDeFi/Specifications/LP.lean). Follow [the two liquidity contracts](verification/LeanDeFi/AMM/LPRefinement.lean) and [public order contracts](verification/LeanDeFi/AMM/Pool.lean) into [the public history theorem](verification/LeanDeFi/AMM/PoolHistory.lean).
 8. Read the [vault action specification](verification/LeanDeFi/Specifications/Vault.lean), [generated-code contracts](verification/LeanDeFi/Vault/Refinement.lean) and [conservation proof](verification/LeanDeFi/Vault/History.lean).
 9. Trace the [array update](verification/LeanDeFi/Refinement/Ownership.lean) through [account-aware returns](verification/LeanDeFi/Refinement/Books.lean) and [owned histories](verification/LeanDeFi/Invariants/Books.lean).
+10. Follow the [share transfer contract](verification/LeanDeFi/Refinement/ShareTransfer.lean) from one generated operation to the [balance equations](verification/LeanDeFi/Invariants/ShareTransfer.lean). Compare the [one-step rounding bound](verification/LeanDeFi/Vault/Backing.lean) with the [interval theorem](verification/LeanDeFi/Vault/Live.lean).
 
 This implementation makes no claims about compiled binary equivalence, external asset transfers, economic solvency, participant authorization or live deployment. Use synthetic assets only. See [the trust boundary](docs/threat-model.md) and [limitations](research/limitations.md).
 

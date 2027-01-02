@@ -736,16 +736,23 @@
       "LeanDeFi.booked_conserves",
       "LeanDeFi.vault_conserves",
       "LeanDeFi.change_conserves",
-      "LeanDeFi.vault_history"
+      "LeanDeFi.vault_history",
+      "LeanDeFi.book_spread",
+      "LeanDeFi.vault_spread",
+      "LeanDeFi.change_spread",
+      "LeanDeFi.transact_backing",
+      "LeanDeFi.live_history"
     ],
     "method": "Charon and Aeneas translation of public Rust, Lean result refinement, transitive axiom audit and Rust tests",
     "assumptions": "Unsigned aggregate counters. The history theorem assumes a valid initial state. Caller commits successful changes and retains the prior state on refusal.",
     "status": "implementation_refinement_proved",
-    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation.",
+    "limitations": "Aggregate contract only. Indexed ownership and donations have separate contracts in positions. No external token behavior or claim about the derived Default implementation. Conversion with a zero denominator assumes an empty valid state for economic interpretation. The backing comparison requires positive supply throughout the interval.",
     "tests": [
       "crates/leandefi-vault/tests/flows.rs",
       "crates/leandefi-vault/examples/flows.rs",
-      "tests/vault.py"
+      "tests/vault.py",
+      "crates/ledger/tests/share_transfers.rs",
+      "tests/ownership.py"
     ],
     "coverage": null
   },
@@ -919,16 +926,23 @@
       "LeanDeFi.apply_refines",
       "LeanDeFi.change_conserves",
       "LeanDeFi.transact_balanced",
-      "LeanDeFi.owned_vault_history"
+      "LeanDeFi.owned_vault_history",
+      "LeanDeFi.change_spread",
+      "LeanDeFi.transact_backing",
+      "LeanDeFi.backing_step",
+      "LeanDeFi.backing_trans",
+      "LeanDeFi.live_history",
+      "LeanDeFi.empty_reset_witness"
     ],
     "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
     "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
     "status": "implementation_refinement_proved",
-    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "limitations": "No identity management, external token execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target. The backing comparison requires positive supply throughout the interval.",
     "tests": [
       "crates/ledger/tests/positions.rs",
       "crates/ledger/examples/ownership.rs",
-      "tests/ownership.py"
+      "tests/ownership.py",
+      "crates/ledger/tests/share_transfers.rs"
     ],
     "coverage": null
   },
@@ -941,16 +955,52 @@
     "theorems": [
       "LeanDeFi.donate_refines",
       "LeanDeFi.donation_balanced",
-      "LeanDeFi.owned_vault_history"
+      "LeanDeFi.owned_vault_history",
+      "LeanDeFi.donation_strict",
+      "LeanDeFi.live_history"
     ],
     "method": "Charon and Aeneas extraction of const-generic Rust, exact result contracts linked to the aggregate methods and a transitive axiom audit",
     "assumptions": "Fixed-size slot array. Caller authenticates the supplied index and installs only complete successes. Histories start from reconciled, valid snapshots.",
     "status": "implementation_refinement_proved",
-    "limitations": "No identity management, transfer execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target.",
+    "limitations": "No identity management, external token execution, dynamic resizing or concurrency. Histories concern generated transitions. Layout must fit the compilation target. The backing comparison requires positive supply throughout the interval.",
     "tests": [
       "crates/ledger/tests/positions.rs",
       "crates/ledger/examples/ownership.rs",
-      "tests/ownership.py"
+      "tests/ownership.py",
+      "crates/ledger/tests/share_transfers.rs"
+    ],
+    "coverage": null
+  },
+  {
+    "component": "positions",
+    "rust_function": "transfer_shares",
+    "specification": "Reassign shares between indices with no change to protocol state",
+    "source": "crates/ledger/src/positions.rs",
+    "preconditions": "known indices and funded sender on reconciled books, including zero and self-transfers",
+    "theorems": [
+      "LeanDeFi.transfer_shares_refines",
+      "LeanDeFi.transfer_succeeds",
+      "LeanDeFi.share_transfer_admitted",
+      "LeanDeFi.share_transfer_effects",
+      "LeanDeFi.transfer_exact",
+      "LeanDeFi.transfer_zero_identity",
+      "LeanDeFi.transfer_retains",
+      "LeanDeFi.owned_vault_history",
+      "LeanDeFi.owned_pool_history",
+      "LeanDeFi.reconciled_transfer_iff",
+      "LeanDeFi.backing_step",
+      "LeanDeFi.live_history"
+    ],
+    "method": "Charon and Aeneas extraction, pointwise balance refinement and sum preservation in mixed histories",
+    "assumptions": "Caller authenticates sender and commits only complete successes.",
+    "status": "implementation_refinement_proved",
+    "limitations": "For inconsistent books the destination may report Capacity. No authentication, exchange price or external settlement. The backing comparison requires positive supply throughout the interval.",
+    "tests": [
+      "crates/ledger/tests/share_transfers.rs",
+      "crates/ledger/examples/ownership.rs",
+      "tests/ownership.py",
+      "tests/variations.py",
+      "tests/proof_variation.py"
     ],
     "coverage": null
   }
