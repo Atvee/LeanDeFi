@@ -2,7 +2,7 @@ PYTHON ?= python3
 export LEAN_NUM_THREADS ?= 2
 export CARGO_BUILD_JOBS ?= 2
 
-.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs
+.PHONY: setup translate cache build test fmt proof-variation lint verify audit check benchmark simulate variations docs replicate
 
 setup:
 	$(PYTHON) scripts/setup.py --extract-only
@@ -27,6 +27,7 @@ test:
 	$(PYTHON) tests/limits.py
 	$(PYTHON) tests/vault.py
 	$(PYTHON) tests/ownership.py
+	$(PYTHON) tests/entitlements.py
 
 fmt:
 	cargo fmt --all -- --check
@@ -42,7 +43,11 @@ verify: translate
 audit:
 	$(PYTHON) scripts/audit.py
 
-check: fmt lint build test docs verify
+check:
+	$(PYTHON) scripts/replicate.py
+
+replicate:
+	$(PYTHON) scripts/replicate.py --full
 
 benchmark:
 	$(PYTHON) scripts/benchmark.py

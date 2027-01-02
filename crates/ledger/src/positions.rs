@@ -191,3 +191,16 @@ pub fn transfer_shares<T, const N: usize>(
         Err(e) => Err(e),
     }
 }
+
+/// Redeem a holder's entire balance at this snapshot. Validate the index before
+/// reading it. A known slot with a zero payout receives the vault's Dust error.
+pub fn redeem_all<const N: usize>(
+    book: Owned<Vault, N>,
+    owner: usize,
+) -> Result<(Owned<Vault, N>, u64, u64), PositionError> {
+    if owner >= N {
+        return Err(PositionError::UnknownOwner);
+    }
+    let held = book.balances[owner];
+    transact(book, owner, Action::Redeem(held))
+}

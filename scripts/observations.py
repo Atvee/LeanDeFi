@@ -37,7 +37,7 @@ def recount(data):
         if label in rows:
             raise ValueError(f"Duplicate comparison series {label}")
         rows[label] = count
-        if label in {"Ownership", "Transfers"}:
+        if label in {"Ownership", "Transfers", "Entitlements"}:
             outcomes = literal_eval(line[line.index("{"):])
             if sum(outcomes.values()) != count:
                 raise ValueError(f"Inconsistent outcome counts for {label}")
@@ -59,6 +59,32 @@ def recount(data):
             raise ValueError("Expected both account histories")
         result["live_pairs"] = sum(n for n, _ in rates.values())
         result["residuals"] = sum(n for _, n in rates.values())
+    if "Entitlements" in rows:
+        totals = {}
+        for line in data["fixedHoldings"]:
+            key, fixed, increased = re.fullmatch(
+                r"(\w+) fixed_positive=(\d+) increased=(\d+)", line).groups()
+            if key in totals or not 0 <= int(increased) <= int(fixed) <= rows[key] * 8:
+                raise ValueError("Inconsistent holder comparison counts")
+            totals[key] = int(fixed), int(increased)
+        if totals.keys() != {"Ownership", "Transfers"}:
+            raise ValueError("Missing fixed holding comparisons")
+        result["fixed_positive"] = sum(n for n, _ in totals.values())
+        result["increased"] = sum(n for _, n in totals.values())
+        portfolios, changed, gap = map(int, re.fullmatch(
+            r"Exit orders portfolios=(\d+) different_allocations=(\d+) max_gap=(\d+)",
+            data["exitOrders"]).groups())
+        if not 0 <= changed <= portfolios or gap >= 8 or portfolios * 36 > rows["Entitlements"]:
+            raise ValueError("Inconsistent exit order counts")
+        result.update(portfolios=portfolios, changed=changed, max_gap=gap)
+    if "replication" in data:
+        run = data["replication"]
+        stages = run["results"]
+        if (run["revision"] != data["revision"] or not run["completed"]
+                or run["requested"] != [row["stage"] for row in stages]
+                or not stages or any(row["exit"] or row["elapsed_ns"] <= 0 for row in stages)):
+            raise ValueError("Incomplete or mismatched stage report")
+        result["stages"] = len(stages)
     if "benchmark" in data:
         bench = data["benchmark"]
         stats = summary(bench["samples_ns"])

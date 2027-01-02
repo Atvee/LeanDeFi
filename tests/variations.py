@@ -20,6 +20,7 @@ for old, new, test in [
      "equal_supply_does_not_identify_the_recipient"),
     ("post(debited, recipient, amount, true)", "post(debited, sender, amount, true)",
      "transfer_preserves_the_protocol_and_unrelated_accounts"),
+    ("Action::Redeem(held)", "Action::Withdraw(held)", "redeem_in_shares_at_the_current_price"),
 ]:
     with TemporaryDirectory() as tmp:
         work = Path(tmp)

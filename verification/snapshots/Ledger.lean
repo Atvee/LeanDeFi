@@ -1034,6 +1034,20 @@ def positions.transfer_shares
       | core.result.Result.Err e => ok (core.result.Result.Err e)
     | core.result.Result.Err e => ok (core.result.Result.Err e)
 
+/-- [ledger::positions::redeem_all]:
+    Source: 'crates/ledger/src/positions.rs', lines 197:0-206:1
+    Visibility: public -/
+def positions.redeem_all
+  {N : Std.Usize} (book : Owned Vault N) (owner : Std.Usize) :
+  Result (core.result.Result ((Owned Vault N) × Std.U64 × Std.U64)
+    PositionError)
+  := do
+  if owner >= N
+  then ok (core.result.Result.Err PositionError.UnknownOwner)
+  else
+    let held ← Array.index_usize book.balances owner
+    positions.transact book owner (Action.Redeem held)
+
 /-- [ledger::vault::{ledger::Vault}::totals]:
     Source: 'crates/ledger/src/vault.rs', lines 77:4-79:5
     Visibility: public -/

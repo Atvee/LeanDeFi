@@ -129,3 +129,36 @@ For example, at $(10,3)$ a withdrawal of four assets burns two shares and leaves
 For positive final supply, $X/T-A/S=D/(ST)$. A successful donation of $d$ assets adds exactly $d/S$ to the rate. A share transfer or a retained refusal leaves it unchanged. To compose comparisons through an intermediate state, multiply by the intermediate supply, rearrange and cancel that positive factor. The [history proof](../verification/LeanDeFi/Vault/Live.lean) repeats this step by induction. The strict residual bounds apply to individual conversions only.
 
 At a full exit both cross products vanish. A later initialization starts a new interval at one asset per share. In the [regression](../crates/ledger/tests/share_transfers.rs), $(10,3)$ becomes $(0,0)$ and then $(1,1)$. Each adjacent comparison holds by multiplication by zero, but the endpoint comparison would require $10\le3$. Reconciliation still holds across the whole history.
+
+## What an individual can redeem
+
+Let $B_i=h$ be a known holder's balance. For assets $A$ and positive supply $S$, the [whole-balance specification](../verification/LeanDeFi/Specifications/Entitlement.lean) uses
+
+$$
+p_i = \left\lfloor \frac{hA}{S}\right\rfloor ,
+\qquad p_i S\le hA < (p_i+1)S .
+$$
+
+In an empty book all balances are zero. The model assigns a zero claim and the executable operation refuses a zero payment. An unknown index is rejected before this check. If the balance is the full positive supply, the division is exact and pays $A$. If $h<S$, then $hA<SA$ for $A>0$. A partial payment cannot exhaust the assets while shares remain. In particular, the check that prevents one-sided totals cannot reject a funded full-balance redemption with a positive payout.
+
+[The result contract](../verification/LeanDeFi/Refinement/Redemption.lean) first identifies the concrete word selected by the translated array read. It then uses the existing action and posting contracts. The receipt reports $p_i$ assets and $h$ shares. The totals become $(A-p_i,S-h)$ and the list becomes $B$ with slot $i$ set to zero. Reconciliation implies $h\le S$, so the payout is bounded by the stored assets even if the intermediate product needs 128 bits.
+
+### A condition that follows from the constructor
+
+Validity alone requires only that the two totals agree on emptiness. The mathematical state with one asset, two shares and balances $(1,1)$ satisfies that condition. Each floor claim is zero. No successful full exit is possible for either holder at that price.
+
+The [reachability proof](../verification/LeanDeFi/Vault/Reachability.lean) starts with the public empty constructor. The first successful issuance after any empty state creates as many assets as shares. For a live state, $A\ge S$ and $AT\le XS$ imply $ST\le XS$ and hence $T\le X$. The proof uses separate cases for empty and positive supply. Thus every generated history starting there has $A\ge S$. A positive holding has $p_i\ge h>0$ and can always be redeemed at that snapshot. This conclusion would need review if a new action could decrease assets without reducing supply.
+
+### Simultaneous quotes and sequential exits
+
+Let $k$ be the number of positive balances and $Q=\sum_i p_i$ at one nonempty reconciled snapshot. Every remainder $r_i=B_iA-p_iS$ is between zero and $S-1$, and zero at inactive slots. Sum before dividing.
+
+$$
+0 \le (A-Q)S = \sum_i r_i \le k(S-1) < kS .
+$$
+
+Therefore $Q\le A<Q+k$. The maximum shortfall of $k-1$ is attainable. With four single-share holders and seven assets, each simultaneous quote pays one, so the gap is three. The [list proof](../verification/LeanDeFi/Vault/Entitlement.lean) counts only positive balances, independent of spare array capacity.
+
+In a committed sequence, each call uses fresh totals. Let $P$ and $D$ be cumulative asset payments and share burns. The [trace invariant](../verification/LeanDeFi/Vault/ExitHistory.lean) proves $A=X+P$ and $S=T+D$ at every prefix, including refused calls. At zero final supply, $P=A$ and $D=S$. Consequently $Q\le P<Q+k$. This conclusion assumes completion. A trace that skips a funded slot need not empty the vault.
+
+At equal endpoint holdings and strictly positive supply throughout, the initial cross-product bound shows that the later floor claim cannot decrease. A pure transfer changes the balance term, a donation changes the numerator of the price, and rounding can raise the remaining rate even without a donation. The four-holder example pays $(1,2,2,2)$ sequentially. Conservation fixes the total without determining which holder receives the extra units.
