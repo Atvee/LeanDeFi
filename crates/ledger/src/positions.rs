@@ -169,7 +169,7 @@ pub fn donate<const N: usize>(
 }
 
 /// Reassign funded shares between known slots, including zero and self-transfers.
-#[expect(clippy::question_mark, reason = "Keep both Result branches explicit for Aeneas")]
+#[expect(clippy::question_mark, reason = "Aeneas")]
 pub fn transfer_shares<T, const N: usize>(
     book: Owned<T, N>,
     sender: usize,

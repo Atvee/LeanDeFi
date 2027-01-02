@@ -15,6 +15,20 @@ fn main() {
         let lim = f.next().unwrap().parse::<u64>().unwrap();
         let side = if who % 2 == 0 { Side::X } else { Side::Y };
         let outcome = match op {
+            "lp_send" => {
+                let dst = usize::try_from(lim).unwrap();
+                transfer_shares(pool, who, dst, n).map(|b| {
+                    pool = b;
+                    (n, 0, 0)
+                })
+            }
+            "vault_send" => {
+                let dst = usize::try_from(lim).unwrap();
+                transfer_shares(vault, who, dst, n).map(|b| {
+                    vault = b;
+                    (n, 0, 0)
+                })
+            }
             "provide" | "remove" => {
                 let result = if op == "provide" {
                     provide(pool, who, n, lim, lim)
